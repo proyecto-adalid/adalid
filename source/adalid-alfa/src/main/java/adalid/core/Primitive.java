@@ -13,6 +13,8 @@
 package adalid.core;
 
 import adalid.core.enums.*;
+import adalid.core.expressions.PredicateX;
+import adalid.core.expressions.XB;
 import adalid.core.interfaces.*;
 import adalid.core.sql.*;
 import java.util.ArrayList;
@@ -206,14 +208,15 @@ public abstract class Primitive extends AbstractDataArtifact implements Expressi
         }
         return ok;
     }
-//
-    // <editor-fold defaultstate="collapsed">
-//  @Override
-//  public String getSqlExpression() {
-//      SqlProgrammer sqlProgrammer = ChiefProgrammer.getSqlProgrammer();
-//      return sqlProgrammer == null ? null : sqlProgrammer.getSqlExpression(this);
-//  }
-    // </editor-fold>
+
+    public PredicateX evaluate(String y) {
+        return XB.evaluate(this, y);
+    }
+
+    @Override
+    public boolean containsPredicate() {
+        return false;
+    }
 
     // <editor-fold defaultstate="collapsed" desc="tag fields getters and setters">
     /**

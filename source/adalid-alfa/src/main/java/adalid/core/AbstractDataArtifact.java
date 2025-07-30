@@ -141,6 +141,11 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
     /**
      *
      */
+    private boolean _hiddenWhenNullField;
+
+    /**
+     *
+     */
     private Boolean _createField;
 
     /**
@@ -1114,6 +1119,18 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
 
     protected void setHiddenField(boolean hiddenField) {
         _hiddenField = hiddenField;
+    }
+
+    /**
+     * @return the hidden when null field indicator
+     */
+    @Override
+    public boolean isHiddenWhenNullField() {
+        return _hiddenWhenNullField;
+    }
+
+    protected void setHiddenWhenNullField(boolean hiddenWhenNullField) {
+        _hiddenWhenNullField = hiddenWhenNullField;
     }
 
     /**
@@ -2928,7 +2945,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isRenderingFilterReadOnly() {
-        return _renderingFilterReadOnly;
+        return (_renderingFilterReadOnly)
+            || (_hiddenWhenNullField && _renderingFilter == null && isProperty()); // since 19/05/2024
     }
 
     /**
@@ -2936,7 +2954,28 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public BooleanExpression getRenderingFilter() {
+        // since 19/05/2024
+        if (_hiddenWhenNullField && isProperty()) {
+            if (_renderingFilter == null) {
+                return isNotNull();
+            } else if (isHiddenWhenNull()) {
+                return _renderingFilter;
+            } else if (_renderingFilterReadOnly) {
+                return isNotNull().or(_renderingFilter);
+            }
+        }
+        /**/
         return _renderingFilter;
+    }
+
+    /**
+     * @return true if the rendering filter is "this is not null"
+     */
+    private boolean isHiddenWhenNull() {
+        Operator operator = _renderingFilter.getOperator();
+        Object[] operands = _renderingFilter.getOperands();
+        return operator instanceof ComparisonOp cop && cop.equals(ComparisonOp.IS_NOT_NULL)
+            && operands != null && operands.length == 1 && operands[0] == this;
     }
 
     /**
@@ -4692,6 +4731,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             && XS1.checkFieldAnnotation(log, field, annotationClass, validTypes);
         /**/
         DateData data = null;
+        boolean disabledDays = false;
+        boolean disabledDates = false;
         boolean disabledWeekends = false;
         boolean disabledWeekdays = false;
         boolean disabledHolidays = false;
@@ -4700,6 +4741,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
         String validator = "";
         if (this instanceof DateData dateData) {
             data = dateData;
+            disabledDays = data.isDisabledDays();
+            disabledDates = data.isDisabledDates();
             disabledWeekends = data.isDisabledWeekends();
             disabledWeekdays = data.isDisabledWeekdays();
             disabledHolidays = data.isDisabledHolidays();
@@ -4711,6 +4754,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
         if (aye) {
             _annotatedWithDateField = true;
             DateField annotation = field.getAnnotation(DateField.class);
+            disabledDays = annotation.disabledDays().toBoolean(disabledDays);
+            disabledDates = annotation.disabledDates().toBoolean(disabledDates);
             disabledWeekends = annotation.disabledWeekends().toBoolean(disabledWeekends);
             disabledWeekdays = annotation.disabledWeekdays().toBoolean(disabledWeekdays);
             disabledHolidays = annotation.disabledHolidays().toBoolean(disabledHolidays);
@@ -4746,6 +4791,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
                     }
                 }
             }
+            data.setDisabledDays(disabledDays);
+            data.setDisabledDates(disabledDates);
             data.setDisabledWeekends(disabledWeekends);
             data.setDisabledWeekdays(disabledWeekdays);
             data.setDisabledHolidays(disabledHolidays);
@@ -4941,6 +4988,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             && XS1.checkFieldAnnotation(log, field, annotationClass, validTypes);
         /**/
         TimestampData data = null;
+        boolean disabledDays = false;
+        boolean disabledDates = false;
         boolean disabledWeekends = false;
         boolean disabledWeekdays = false;
         boolean disabledHolidays = false;
@@ -4959,6 +5008,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
         String validator = "";
         if (this instanceof TimestampData timestampData) {
             data = timestampData;
+            disabledDays = data.isDisabledDays();
+            disabledDates = data.isDisabledDates();
             disabledWeekends = data.isDisabledWeekends();
             disabledWeekdays = data.isDisabledWeekdays();
             disabledHolidays = data.isDisabledHolidays();
@@ -4980,6 +5031,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
         if (aye) {
             _annotatedWithTimestampField = true;
             TimestampField annotation = field.getAnnotation(TimestampField.class);
+            disabledDays = annotation.disabledDays().toBoolean(disabledDays);
+            disabledDates = annotation.disabledDates().toBoolean(disabledDates);
             disabledWeekends = annotation.disabledWeekends().toBoolean(disabledWeekends);
             disabledWeekdays = annotation.disabledWeekdays().toBoolean(disabledWeekdays);
             disabledHolidays = annotation.disabledHolidays().toBoolean(disabledHolidays);
@@ -5115,6 +5168,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             }
         }
         if (data != null && (aye || !casting(field))) {
+            data.setDisabledDays(disabledDays);
+            data.setDisabledDates(disabledDates);
             data.setDisabledWeekends(disabledWeekends);
             data.setDisabledWeekdays(disabledWeekdays);
             data.setDisabledHolidays(disabledHolidays);
@@ -5268,6 +5323,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             StringData data = (StringData) this;
             FileReference annotation = field.getAnnotation(FileReference.class);
             Boolean autoStart = annotation.autoStart().toBoolean(data.fileUploadAutoStart());
+            Boolean autoProcess = annotation.autoProcess().toBoolean(data.fileUploadAutoProcess());
             Boolean virusScan = annotation.virusScan().toBoolean(data.fileUploadVirusScan());
             int fileLimit = specified(annotation.fileLimit(), data.getFileUploadFileLimit());
             int undoLimit = specified(annotation.undoLimit(), data.getFileUploadUndoLimit());
@@ -5321,6 +5377,9 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             }
             if (autoStart != null) {
                 data.setFileUploadAutoStart(autoStart);
+            }
+            if (autoProcess != null) {
+                data.setFileUploadAutoProcess(autoProcess);
             }
             if (virusScan != null) {
                 data.setFileUploadVirusScan(virusScan);
@@ -5827,6 +5886,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             _password = annotation.password().toBoolean(_password);
             _required = annotation.required().toBoolean(_required);
             _hiddenField = annotation.hidden().toBoolean(_hiddenField);
+            _hiddenWhenNullField = annotation.hiddenWhenNull().toBoolean(_hiddenWhenNullField);
             _createField = annotation.create().toBoolean(_createField);
             _updateField = annotation.update().toBoolean(_updateField);
             _createFieldViaAPI = annotation.create().toBoolean(_createFieldViaAPI);

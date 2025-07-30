@@ -237,6 +237,8 @@ public class Funcion extends meta.entidad.comun.configuracion.basica.Funcion {
         esConstructor.setDefaultValue(false);
         esHeredada.setInitialValue(false);
         esHeredada.setDefaultValue(false);
+        esCompleja.setInitialValue(false);
+        esCompleja.setDefaultValue(false);
         /**/
         tipoRastroFun.setInitialValue(tipoRastroFun.NINGUNO);
         tipoRastroFun.setDefaultValue(tipoRastroFun.NINGUNO);
@@ -296,6 +298,9 @@ public class Funcion extends meta.entidad.comun.configuracion.basica.Funcion {
         /**/
         esHeredada.setLocalizedLabel(ENGLISH, "inherited");
         esHeredada.setLocalizedLabel(SPANISH, "heredada");
+        /**/
+        esCompleja.setLocalizedLabel(ENGLISH, "complex");
+        esCompleja.setLocalizedLabel(SPANISH, "compleja");
         /**/
         tipoFuncion.setLocalizedLabel(ENGLISH, "function type");
         tipoFuncion.setLocalizedLabel(SPANISH, "tipo de función");
@@ -539,7 +544,7 @@ public class Funcion extends meta.entidad.comun.configuracion.basica.Funcion {
         tab110.newTabField(descripcionFuncion, tipoFuncion, tipoRastroFun, dominio, clase, rango, grupoProceso);
         /**/
         tab120.newTabField(nombreJava, nombreSql, clausulaWhere, clausulaOrder, transiciones);
-        tab120.newTabField(esPublica, esProgramatica, esProtegida, esPersonalizable, esSegmentable, esSupervisable, esConstructor, esHeredada, esMetodoClase, esMetodoInstancia);
+        tab120.newTabField(esPublica, esProgramatica, esProtegida, esPersonalizable, esSegmentable, esSupervisable, esConstructor, esHeredada, esCompleja, esMetodoClase, esMetodoInstancia);
         /**/
         tab130.newTabField(minutos, prioridad);
         tab130.newTabField(asuncionAutomatica);

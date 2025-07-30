@@ -56,11 +56,22 @@ public class RunPlantUML extends Utility {
     }
 
     public static boolean run(String path) {
-        return run(path, false);
+        return run(path, "png");
+    }
+
+    public static boolean run(String path, String format) {
+        logger.info("run(" + path + ", " + format + ")");
+        try {
+            RunPlantUML runner = new RunPlantUML(path, format);
+            return runner.run();
+        } catch (IllegalArgumentException e) {
+            logger.error(ThrowableUtils.getString(e));
+        }
+        return false;
     }
 
     public static boolean run(String path, boolean detail) {
-        logger.info("run(" + path + ")");
+        logger.info("run(" + path + ", " + detail + ")");
         try {
             RunPlantUML runner = new RunPlantUML(path, detail);
             return runner.run();
@@ -100,6 +111,8 @@ public class RunPlantUML extends Utility {
 
     private final Map<String, Integer> fileTypes;
 
+    private String format;
+
     private boolean detailAll;
 
     private List<String> detailPatterns;
@@ -110,13 +123,14 @@ public class RunPlantUML extends Utility {
     // </editor-fold>
 
     private RunPlantUML(String path) {
+        String lastSelectedPath = FilUtils.replaceSlashes(StringUtils.defaultIfBlank(path, lastSelectedPath()));
         rootFolder = PropertiesHandler.getRootFolder();
         if (rootFolder == null) {
             throw new RuntimeException("root folder is missing or invalid");
         }
         rootFolderPath = Paths.get(rootFolder.getPath());
         logger.info("root-folder=" + rootFolderPath);
-        String from = StringUtils.defaultIfBlank(FilUtils.replaceSlashes(path), rootFolder.getPath());
+        String from = StringUtils.defaultIfBlank(lastSelectedPath, rootFolder.getPath());
         logger.info("from-folder=" + from);
         from = chooseFileOrDirectory(from, false, new FileNameRegexFilter("directories or text files", "^.*\\.txt$", true));
         if (from == null) {
@@ -148,6 +162,18 @@ public class RunPlantUML extends Utility {
         fileTypes = new TreeMap<>();
     }
 
+    private String lastSelectedPath() {
+        ProjectBuilderDictionary pbd = ProjectBuilderDictionary.load();
+        String lastSelectedPath = pbd.getLastSelectedPath();
+        File lastSelectedPathFile = new File(lastSelectedPath);
+        return lastSelectedPathFile.isDirectory() ? lastSelectedPath : lastSelectedPathFile.getParentFile().getAbsolutePath();
+    }
+
+    private RunPlantUML(String path, String format) {
+        this(path);
+        this.format = format;
+    }
+
     private RunPlantUML(String path, boolean detail) {
         this(path);
         this.detailAll = detail;
@@ -165,8 +191,15 @@ public class RunPlantUML extends Utility {
         init();
         readFiles();
         printSummary();
-        updateProjectBuilderDictionary(RunPlantUML.class);
+        updateProjectBuilderDictionary();
         return readingErrors == 0;
+    }
+
+    private void updateProjectBuilderDictionary() {
+        ProjectBuilderDictionary pbd = ProjectBuilderDictionary.load();
+        pbd.setLastExecutedUtilityClassName(getClass().getCanonicalName());
+        pbd.setLastSelectedPath(resourcesFolder.getPath());
+        pbd.store();
     }
 
     private void init() {
@@ -205,7 +238,7 @@ public class RunPlantUML extends Utility {
                 files.put(sf.getPath(), sf);
                 updateFileTypes(charset + "");
                 updateFileTypes(charset + " / " + extension);
-                File image = PlantUML.generateImage(file);
+                File image = PlantUML.generateImage(file, format);
                 if (image == null) {
                     writingErrors++;
                     logger.error(name + " could not be generated ");

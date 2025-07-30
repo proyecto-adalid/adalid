@@ -43,7 +43,7 @@ public class GrupoProceso extends AbstractPersistentEntity {
 
     @Override
     public ViewMenuOption getTableViewMenuOption() {
-        return TLC.getProject().getProcessingGroups().isEmpty() ? ViewMenuOption.NONE : ViewMenuOption.ALL;
+        return TLC.getProject().getProcessingGroups().isEmpty() ? ViewMenuOption.NONE : super.getTableViewMenuOption();
     }
 
     @PrimaryKey

@@ -76,6 +76,11 @@ public interface PersistentEntity extends DatabaseEntity {
     /**
      * @return the table indicator
      */
+    PersistentEntity getSingleParent();
+
+    /**
+     * @return the table indicator
+     */
     boolean isNotTable();
 
     /**
@@ -110,6 +115,11 @@ public interface PersistentEntity extends DatabaseEntity {
      * @return the properties that are columns
      */
     List<Property> getColumnsList();
+
+    /**
+     * @return the properties that can be used as key columns
+     */
+    List<Property> getValidKeyColumnsList();
 
     /**
      * @return the properties that are columns of a unique key

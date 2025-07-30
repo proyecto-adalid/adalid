@@ -18,7 +18,7 @@ import adalid.util.*;
  * instrucciones para la generación del diagrama utilizando PlantUML. Los archivos se almacenan en el subdirectorio
  * /source/development/resources/documents/uml/state del proyecto generado.
  *
- * @author ADALID meta-jee2-archetype, version 6.1.0
+ * @author ADALID meta-jee2-archetype, version 6.2.0
  */
 @RunnableClass
 public class MetaDataUmlState extends adalid.util.Utility {

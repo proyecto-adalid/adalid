@@ -297,6 +297,15 @@ public abstract class ProyectoBase extends Project implements DatabaseProject, S
     }
 
     /**
+     * @return the role entity
+     */
+//  @Override
+    public Entity getRoleEntity() {
+        Class<? extends Entity> entityClass = getRoleEntityClass();
+        return entityClass == null ? null : getEntity(entityClass);
+    }
+
+    /**
      * @return the version entity
      */
 //  @Override
@@ -357,6 +366,16 @@ public abstract class ProyectoBase extends Project implements DatabaseProject, S
     @Override
     public void setUserEntityClass(Class<? extends Entity> clazz) {
         specialEntityPack.setUserEntityClass(clazz);
+    }
+
+    @Override
+    public Class<? extends Entity> getRoleEntityClass() {
+        return specialEntityPack.getRoleEntityClass();
+    }
+
+    @Override
+    public void setRoleEntityClass(Class<? extends Entity> clazz) {
+        specialEntityPack.setRoleEntityClass(clazz);
     }
 
     @Override

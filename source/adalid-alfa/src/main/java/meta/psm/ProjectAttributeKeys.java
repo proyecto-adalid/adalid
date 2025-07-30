@@ -159,6 +159,12 @@ public class ProjectAttributeKeys {
     public static final String HTTP_BASIC_AUTHENTICATION_FOR_WEB_API = "http_basic_authentication_for_web_api";
 
     /**
+     * true si las páginas web de la aplicación generada deben abortar si ya existe otra ventana abierta para la sesión actual; de lo contrario false.
+     * El valor por omisión es true.
+     */
+    public static final String CURRENT_SESSION_VALIDATION_ENABLED = "current_session_validation_enabled";
+
+    /**
      * Nombre de la página inicial predeterminada de la interfaz gráfica de la aplicación generada. El valor predeterminado es Menu
      */
     public static final String INITIAL_PAGE_NAME = "initial_page_name";
@@ -337,6 +343,18 @@ public class ProjectAttributeKeys {
      * true si desea que el gestor de tareas envíe mensajes de texto por cada tipo de tarea; de lo contrario false. El valor predeterminado es false.
      */
     public static final String TASK_TEXT_PER_TYPE = "task_text_per_type";
+
+    /**
+     * true si desea que la aplicación grabe una pista de auditoría cada vez que se detecta un intento fallido de inicio de sesión de trabajo; de lo
+     * contrario false. El valor predeterminado es false.
+     */
+    public static final String INVALID_LOGIN_LOGGING = "invalid_login_logging";
+
+    /**
+     * true si desea que la aplicación grabe una pista de auditoría cada vez que se da inicio a una sesión de trabajo; de lo contrario false. El valor
+     * predeterminado es false.
+     */
+    public static final String LOGIN_LOGGING = "login_logging";
 
     /**
      * true si desea que la aplicación envíe una notificación al usuario cada vez que se detecta un intento fallido de inicio de sesión de trabajo con

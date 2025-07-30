@@ -36,11 +36,15 @@ public class ControlAcceso {
             + "pertenecen a los usuarios que supervisa, directa e indirectamente. "
             + "Por otra parte, al asignar una función a un rol se puede especificar si la función es o no una tarea de los usuarios asignados al rol; "
             + "esto permite diferenciar quien puede y quien \"puede y debe\" ejecutar una función. "
-            + "El módulo provee un mecanismo de autenticación, muy útil para ambientes de desarrollo y pruebas. "
-            + "En el ambiente de producción se debe utilizar un mecanismo de autenticación estándar, tal como LDAP."
+            + "El módulo de control de acceso provee un mecanismo de autenticación que incluye definición de reglas para validar contraseñas, "
+            + "autenticación de dos fases (2FA, por las siglas en inglés de 2-Factor Authentication), notificación de inicios de sesión exitosos y/o fallidos, "
+            + "monitoreo de accesos anómalos y generación de mensajes de alerta y/o alarma para los siguientes eventos: "
+            + "fallos al iniciar sesión o al verificar la identidad, éxitos tras varios intentos fallidos, intentos de usuarios inactivos o desconocidos. "
+            + "Alternativamente, también puede utilizar un mecanismo de autenticación estándar, tal como LDAP. "
             + BR + BR
             + "El módulo de Control de Acceso incluye consolas de procesamiento y páginas de consulta y registro para las siguientes clases de entidades: "
             + ul(
+                "Accesos Anómalos",
                 "Conjuntos de Segmentos",
                 "Elementos de Conjuntos de Segmentos",
                 "Roles",
@@ -54,7 +58,7 @@ public class ControlAcceso {
                 "Usuarios",
                 "Funciones por Usuario",
                 "Parámetros de Funciones por Usuario",
-                "Roles por Usuario",
+                "Módulos por Usuario",
                 "Grupos de Usuarios"
             )
             + "";

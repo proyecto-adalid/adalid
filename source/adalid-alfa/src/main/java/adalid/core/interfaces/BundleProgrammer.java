@@ -25,6 +25,8 @@ public interface BundleProgrammer extends Programmer {
 
     String getValueString(String string);
 
+    String getValueString(String string, boolean accentuate, boolean ion);
+
     String getSqlSchemaQualifiedKey(PersistentEntity entity);
 
     String getSqlSchemaQualifiedShortKey(PersistentEntity entity);

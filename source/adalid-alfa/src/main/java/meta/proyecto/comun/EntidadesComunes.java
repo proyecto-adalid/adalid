@@ -58,6 +58,8 @@ import meta.entidad.comun.configuracion.basica.TipoRastroFun;
 import meta.entidad.comun.configuracion.basica.TipoRecurso;
 import meta.entidad.comun.configuracion.basica.TipoValor;
 import meta.entidad.comun.configuracion.basica.VersionAdalid;
+import meta.entidad.comun.control.acceso.AccesoAnomalo;
+import meta.entidad.comun.control.acceso.AtributoAplicacionAjustable;
 import meta.entidad.comun.control.acceso.ClaseFabricador;
 import meta.entidad.comun.control.acceso.ColumnasOcultas;
 import meta.entidad.comun.control.acceso.ConjuntoSegmento;
@@ -74,6 +76,8 @@ import meta.entidad.comun.control.acceso.RolPaginaEspecial;
 import meta.entidad.comun.control.acceso.RolUsuario;
 import meta.entidad.comun.control.acceso.RolVistaFuncion;
 import meta.entidad.comun.control.acceso.Segmento;
+import meta.entidad.comun.control.acceso.SeveridadAccesoAnomalo;
+import meta.entidad.comun.control.acceso.TipoAccesoAnomalo;
 import meta.entidad.comun.control.acceso.TipoRestriccionFormatos;
 import meta.entidad.comun.control.acceso.TipoRol;
 import meta.entidad.comun.control.acceso.TipoUsuario;
@@ -81,7 +85,9 @@ import meta.entidad.comun.control.acceso.Usuario;
 import meta.entidad.comun.control.acceso.UsuarioFuncion;
 import meta.entidad.comun.control.acceso.UsuarioFuncionPar;
 import meta.entidad.comun.control.acceso.UsuarioModulo;
+import meta.entidad.comun.control.acceso.UsuarioPassword;
 import meta.entidad.comun.control.acceso.UsuarioSegmento;
+import meta.entidad.comun.control.acceso.UsuarioTipoAccesoAnomalo;
 import meta.entidad.comun.control.prueba.AmbientePrueba;
 import meta.entidad.comun.control.prueba.CasoPrueba;
 import meta.entidad.comun.control.prueba.DocumentoPrueba;
@@ -195,6 +201,16 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
     }
 
     @Override
+    public Class<? extends Entity> getRoleEntityClass() {
+        return specialEntityPack.getRoleEntityClass();
+    }
+
+    @Override
+    public void setRoleEntityClass(Class<? extends Entity> clazz) {
+        specialEntityPack.setRoleEntityClass(clazz);
+    }
+
+    @Override
     public Class<? extends Entity> getVersionEntityClass() {
         return specialEntityPack.getVersionEntityClass();
     }
@@ -209,6 +225,10 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
         return specialEntityPack.unsetSpecialEntityClasses();
     }
     // </editor-fold>
+
+    protected AccesoAnomalo AccesoAnomalo;
+
+    protected AtributoAplicacionAjustable AtributoAplicacionAjustable;
 
     protected AccionArchivoCargado AccionArchivoCargado;
 
@@ -227,6 +247,8 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
     protected ClaseJava ClaseJava;
 
     protected ClaseFabricador ClaseFabricador;
+
+//  protected ClienteServicioWeb ClienteServicioWeb;
 
     protected ClaseRecurso ClaseRecurso;
 
@@ -346,6 +368,8 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
 
     protected Segmento Segmento;
 
+    protected SeveridadAccesoAnomalo SeveridadAccesoAnomalo;
+
     protected SeveridadMensaje SeveridadMensaje;
 
     protected SubtipoGrafico SubtipoGrafico;
@@ -355,6 +379,8 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
     protected TareaUsuarioCorreo TareaUsuarioCorreo;
 
     protected TareaVirtual TareaVirtual;
+
+    protected TipoAccesoAnomalo TipoAccesoAnomalo;
 
     protected TipoAgregacion TipoAgregacion;
 
@@ -410,7 +436,11 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
 
     protected UsuarioModulo UsuarioModulo;
 
+    protected UsuarioPassword UsuarioPassword;
+
     protected UsuarioSegmento UsuarioSegmento;
+
+    protected UsuarioTipoAccesoAnomalo UsuarioTipoAccesoAnomalo;
 
     protected VersionAdalid VersionAdalid;
 

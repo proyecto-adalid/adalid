@@ -106,7 +106,6 @@ public class CondicionEjeFun extends AbstractPersistentEnumerationEntity {
         severidadMensaje.setLocalizedShortLabel(ENGLISH, "severity");
         severidadMensaje.setLocalizedShortLabel(SPANISH, "severidad");
         /**/
- /**/
         // </editor-fold>
     }
 

@@ -328,7 +328,7 @@ public class Key extends AbstractArtifact {
         if (_containsNullProperties) {
             return false;
         }
-        List<Property> columns = entity.getColumnsList();
+        List<Property> columns = entity.getValidKeyColumnsList(); // revised on 19/04/2025
         List<KeyField> fields = getKeyFieldsList();
         Property property;
         for (KeyField field : fields) {
@@ -356,7 +356,7 @@ public class Key extends AbstractArtifact {
     }
 
     public List<Property> invalidProperties(PersistentEntity entity) {
-        List<Property> columns = entity.getColumnsList();
+        List<Property> columns = entity.getValidKeyColumnsList(); // revised on 19/04/2025
         List<KeyField> fields = getKeyFieldsList();
         List<Property> properties = new ArrayList<>();
         Property property;
@@ -391,7 +391,7 @@ public class Key extends AbstractArtifact {
         Any row that contains nulls in all key columns satisfies the constraint; hence, any unique key made up of a single column can contain nulls.
         Two rows that contain nulls for one or more key columns and the same combination of values for the other key columns violate the constraint.
         /**/
-        List<Property> columns = entity.getColumnsList();
+        List<Property> columns = entity.getValidKeyColumnsList(); // revised on 19/04/2025
         List<KeyField> fields = getKeyFieldsList();
         List<Property> properties = new ArrayList<>();
         Property property;

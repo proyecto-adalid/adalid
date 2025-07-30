@@ -28,8 +28,6 @@ public abstract class AbstractOrderedPairX extends AbstractExpression implements
     protected AbstractOrderedPairX(Object x, OrderedPairOp operator, Object y) {
         super();
         _operator = operator;
-//      _x = x instanceof ScalarX ? (ScalarX) x : VariantScalarX.instanceOf(x);
-//      _y = y instanceof ScalarX ? (ScalarX) y : VariantScalarX.instanceOf(y);
         _x = x;
         _y = y;
         initDataType();
@@ -81,7 +79,7 @@ public abstract class AbstractOrderedPairX extends AbstractExpression implements
             switch (_operator) {
                 case COALESCE, NULLIF, MAXIMUM, MINIMUM ->
                     copyDataType(operand);
-                case AND, NAND, OR, NOR, XOR, XNOR, X_IMPLIES_Y ->
+                case EVALUATE_PREDICATE, AND, NAND, OR, NOR, XOR, XNOR, X_IMPLIES_Y ->
                     setDataType(Boolean.class);
                 case ASCII, DIACRITICLESS_ASCII, CONCAT, CONCATENATE, FORMAT, LEFT, RIGHT, SUBSTR, TO_ZERO_PADDED_STRING ->
                     setDataType(String.class);

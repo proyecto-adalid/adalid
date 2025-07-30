@@ -38,6 +38,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -47,6 +48,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
@@ -644,8 +646,10 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     /**
      * businessKeyType: character key, numeric key or unspecified
      */
+    /* until 21/05/2025
     private final BusinessKeyType _businessKeyType = BusinessKeyType.UNSPECIFIED;
 
+    /**/
     /**
      *
      */
@@ -705,6 +709,11 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
      *
      */
     private final String _propertiesSuffix = "";
+
+    /**
+     *
+     */
+    private String _hierarchicalKey = "";
 
     /**
      *
@@ -1324,6 +1333,11 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     /**
      *
      */
+    private boolean _dubiousKeyFieldsWarningsEnabled = true;
+
+    /**
+     *
+     */
     private boolean _bplCodeGenEnabled = Project.getDefaultEntityCodeGenBPL();
 
     /**
@@ -1380,6 +1394,26 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
      *
      */
     private boolean _entityUpdateActivityDiagramGenEnabled = true;
+
+    /**
+     *
+     */
+    private boolean _entityCustomMadeClassDiagram = false;
+
+    /**
+     *
+     */
+    private boolean _entityCustomMadeStateDiagram = false;
+
+    /**
+     *
+     */
+    private boolean _entityCustomMadeInsertActivityDiagram = false;
+
+    /**
+     *
+     */
+    private boolean _entityCustomMadeUpdateActivityDiagram = false;
 
     /**
      *
@@ -3028,11 +3062,13 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     /**
      * @return the businessKeyType
      */
+    /* until 21/05/2025
     @Override
     public BusinessKeyType getBusinessKeyType() {
         return _businessKeyType;
     }
 
+    /**/
     /**
      * @return the basic operation entity indicator
      */
@@ -3113,6 +3149,22 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     @Override
     public String getPropertiesSuffix() {
         return _propertiesSuffix;
+    }
+
+    /**
+     * @return the hierarchical key
+     */
+    @Override
+    public String getHierarchicalKey() {
+        return StringUtils.isBlank(_hierarchicalKey) ? defaultHierarchicalKey() : _hierarchicalKey;
+    }
+
+    private String defaultHierarchicalKey() {
+        return this instanceof PersistentEntity p ? StringUtils.trimToEmpty(p.getDiscriminatorValue()) : "";
+    }
+
+    protected void setHierarchicalKey(String hierarchicalKey) {
+        _hierarchicalKey = StringUtils.trimToEmpty(hierarchicalKey);
     }
 
     /**
@@ -5030,6 +5082,13 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     }
 
     /**
+     * @return the dubious key fields warnings enabled indicator
+     */
+    public boolean isDubiousKeyFieldsWarningsEnabled() {
+        return _dubiousKeyFieldsWarningsEnabled;
+    }
+
+    /**
      * @return the business process logic code generation enabled indicator
      */
     @Override
@@ -5216,6 +5275,38 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     @Override
     public boolean isEntityUpdateActivityDiagramGenEnabled() {
         return _entityUpdateActivityDiagramGenEnabled;
+    }
+
+    /**
+     * @return the entity custom class diagram generation indicator
+     */
+//  @Override
+    public boolean isEntityCustomMadeClassDiagram() {
+        return _entityCustomMadeClassDiagram;
+    }
+
+    /**
+     * @return the entity custom state diagram generation indicator
+     */
+//  @Override
+    public boolean isEntityCustomMadeStateDiagram() {
+        return _entityCustomMadeStateDiagram;
+    }
+
+    /**
+     * @return the entity custom insert activity diagram generation indicator
+     */
+//  @Override
+    public boolean isEntityCustomMadeInsertActivityDiagram() {
+        return _entityCustomMadeInsertActivityDiagram;
+    }
+
+    /**
+     * @return the entity custom update activity diagram generation indicator
+     */
+//  @Override
+    public boolean isEntityCustomMadeUpdateActivityDiagram() {
+        return _entityCustomMadeUpdateActivityDiagram;
     }
 
     /**
@@ -5775,7 +5866,11 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
      */
     @Override
     public BooleanExpression getSearchQueryFilter() {
-        BooleanExpression exp = isInstanceReferenceField() ? defaultInstanceParameterSearchQueryFilter() : null;
+        return getSearchQueryFilter(false);
+    }
+
+    public BooleanExpression getSearchQueryFilter(boolean predicateless) { // since 23/04/2025 to exclude predicates from XCBB
+        BooleanExpression exp = isInstanceReferenceField() ? defaultInstanceParameterSearchQueryFilter(predicateless) : null;
         if (exp != null) {
             return _searchQueryFilter == null ? exp : exp.and(_searchQueryFilter);
         }
@@ -5806,9 +5901,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         return _searchQueryFilter;
     }
 
-    private BooleanExpression defaultInstanceParameterSearchQueryFilter() {
+    private BooleanExpression defaultInstanceParameterSearchQueryFilter(boolean predicateless) {
         BooleanExpression states = operationInitialStatesDisjunction();
-        BooleanExpression checks = _searchQueryFilter == null ? instanceParameterChecksConjunction() : null;
+        BooleanExpression checks = _searchQueryFilter == null ? instanceParameterChecksConjunction(predicateless) : null;
         return states == null && checks == null ? null : states == null ? checks : checks == null ? states : and(states, checks);
     }
 
@@ -5841,9 +5936,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         };
     }
 
-    private BooleanExpression instanceParameterChecksConjunction() {
+    private BooleanExpression instanceParameterChecksConjunction(boolean predicateless) {
         Operation operation = getDeclaringOperation();
-        List<Check> list = operation.getInstanceParameterChecksList();
+        List<Check> list = operation.getInstanceParameterChecksList(predicateless);
         int size = list.size();
         if (size == 0) {
             return null;
@@ -11051,6 +11146,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
 
     private void setBusinessKey() {
         if (_businessKeyFieldName == null || _businessKeyField == null) {
+            /* until 21/05/2025
             switch (_businessKeyType) {
                 case CHARACTER_KEY_PROPERTY -> {
                     if (_characterKeyField != null) {
@@ -11074,12 +11170,19 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
                     }
                 }
             }
+            /**/
+            if (_characterKeyField != null) {
+                _businessKeyFieldName = _characterKeyFieldName;
+                _businessKeyField = _characterKeyField;
+            }
+            /**/
         }
     }
 
     private void annotateEntityClass(Class<?> type) {
         Class<?> annotatedClass = XS1.getAnnotatedClass(type, EntityClass.class);
         if (annotatedClass != null) {
+            boolean sameName = annotatedClass.getSimpleName().equals(type.getSimpleName());
             EntityClass annotation = annotatedClass.getAnnotation(EntityClass.class);
             if (annotation != null) {
                 _basicOperationEntity = annotation.base().toBoolean(_basicOperationEntity);
@@ -11091,6 +11194,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
                 _resourceGender = annotation.resourceGender();
 //              _propertiesPrefix = annotation.propertiesPrefix();
 //              _propertiesSuffix = annotation.propertiesSuffix();
+                if (sameName) {
+                    _hierarchicalKey = specified(annotation.hierarchicalKey(), _hierarchicalKey);
+                }
                 _collectionName = specified(annotation.collectionName(), _collectionName);
                 _startWith = Math.max(0, annotation.startWith());
                 _annotatedWithEntityClass = true;
@@ -11586,6 +11692,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
                         _stepUpdatableFieldsWarningsEnabled = annotation.aboutStepUpdatableFields().toBoolean(_stepUpdatableFieldsWarningsEnabled);
                         _specialExpressionsWarningsEnabled = annotation.aboutSpecialExpressions().toBoolean(_specialExpressionsWarningsEnabled);
                         _unusualExpressionsWarningsEnabled = annotation.aboutUnusualExpressions().toBoolean(_unusualExpressionsWarningsEnabled);
+                        _dubiousKeyFieldsWarningsEnabled = annotation.aboutDubiousKeyFields().toBoolean(_dubiousKeyFieldsWarningsEnabled);
                     } else {
                         _businessKeyWarningsEnabled = false;
                         _discriminatorPropertyWarningsEnabled = false;
@@ -11598,6 +11705,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
                         _stepUpdatableFieldsWarningsEnabled = false;
                         _specialExpressionsWarningsEnabled = false;
                         _unusualExpressionsWarningsEnabled = false;
+                        _dubiousKeyFieldsWarningsEnabled = false;
                     }
                     _annotatedWithEntityWarnings = true;
                 }
@@ -11632,6 +11740,10 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
                 _entityStateDiagramGenEnabled = annotation.stateDiagram().toBoolean(_entityStateDiagramGenEnabled);
                 _entityInsertActivityDiagramGenEnabled = annotation.insertActivityDiagram().toBoolean(_entityInsertActivityDiagramGenEnabled);
                 _entityUpdateActivityDiagramGenEnabled = annotation.updateActivityDiagram().toBoolean(_entityUpdateActivityDiagramGenEnabled);
+                _entityCustomMadeClassDiagram = annotation.customMadeClassDiagram().toBoolean(_entityCustomMadeClassDiagram);
+                _entityCustomMadeStateDiagram = annotation.customMadeStateDiagram().toBoolean(_entityCustomMadeStateDiagram);
+                _entityCustomMadeInsertActivityDiagram = annotation.customMadeInsertActivityDiagram().toBoolean(_entityCustomMadeInsertActivityDiagram);
+                _entityCustomMadeUpdateActivityDiagram = annotation.customMadeUpdateActivityDiagram().toBoolean(_entityCustomMadeUpdateActivityDiagram);
                 _annotatedWithEntityDocGen = true;
             }
         }
@@ -11752,6 +11864,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
 
     @SuppressWarnings("deprecation")
     private void annotateFilter(Field field) {
+        assert field != null;
         /*
         _annotatedWithFilter = field.isAnnotationPresent(Filter.class);
         if (_annotatedWithFilter) {
@@ -11898,7 +12011,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
      */
     @Override
     public List<Entity> getExtensionsList() {
-        return new ArrayList<>(getExtensionsMap().values());
+        return getSortedExtensionsList();
     }
 
     /**
@@ -11906,6 +12019,52 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
      */
     @Override
     public Map<String, Entity> getExtensionsMap() {
+        return getSortedExtensionsMap();
+    }
+
+    public List<Entity> getSortedExtensionsList() {
+        return new ArrayList<>(getSortedExtensionsMap().values());
+    }
+
+    public Map<String, Entity> getSortedExtensionsMap() {
+        Map<String, Entity> unsorted = getUnsortedExtensionsMap();
+        if (unsorted == null || unsorted.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<String, Entity> sorted = sort(unsorted);
+        return sorted == null || sorted.isEmpty() ? new TreeMap<>(unsorted) : sorted;
+    }
+
+    private Map<String, Entity> sort(Map<String, Entity> unsorted) {
+        Entity base;
+        Entity root = getRoot();
+        Map<String, Entity> sorted = new TreeMap<>();
+        for (Entity entity : unsorted.values()) {
+            base = entity.getBaseRoot();
+            if (base == root || unsorted.containsValue(base)) {
+                String key = entity.getHierarchicalKey() + "!" + entity.getName();
+                sorted.put(key, entity);
+            } else {
+                return null;
+            }
+        }
+        /*
+        for (String key : sorted.keySet()) {
+            System.out.println(key);
+        }
+        /**/
+        Map<String, Entity> entities = new LinkedHashMap<>();
+        for (Entity entity : sorted.values()) {
+            entities.put(entity.getDataType().getName(), entity);
+        }
+        return entities;
+    }
+
+    public List<Entity> getUnsortedExtensionsList() {
+        return new ArrayList<>(getUnsortedExtensionsMap().values());
+    }
+
+    public Map<String, Entity> getUnsortedExtensionsMap() {
         Map<String, Entity> entities = new LinkedHashMap<>();
         Entity ext;
         List<Class<?>> subclasses = getMainInstanceSubclassesList();
@@ -12517,6 +12676,11 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
 
     // <editor-fold defaultstate="collapsed" desc="EntityExpression">
     @Override
+    public PredicateX evaluate(String y) {
+        return XB.evaluate(this, y);
+    }
+
+    @Override
     public BooleanComparisonX isNull() {
         return XB.Entity.Comparison.isNull(this);
     }
@@ -12796,6 +12960,8 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
 
     protected static final NumericScalarX CURRENT_USER_ID = XB.CURRENT_USER_ID;
 
+    protected static final NumericScalarX LONG_NUMERIC_ID = XB.LONG_NUMERIC_ID;
+
     protected static final TemporalScalarX NULL_TEMPORAL = XB.NULL_TEMPORAL;
 
     protected static final TemporalScalarX CURRENT_DATE = XB.CURRENT_DATE;
@@ -12886,6 +13052,10 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
 
     protected static NumericScalarX currentUserId() {
         return CURRENT_USER_ID;
+    }
+
+    protected static NumericScalarX longNumericId() {
+        return LONG_NUMERIC_ID;
     }
 
     protected static TemporalScalarX nullTemporal() {
@@ -13158,7 +13328,6 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
                     string += fee + tab + "userProperty" + faa + _userProperty + foo;
                     string += fee + tab + "segmentProperty" + faa + _segmentProperty + foo;
                     string += fee + tab + "businessKeyProperty" + faa + _businessKeyProperty + foo;
-                    string += fee + tab + "businessKeyType" + faa + _businessKeyType + foo;
                     string += fee + tab + "existentiallyIndependent" + faa + _existentiallyIndependent + foo;
                     string += fee + tab + "viewType" + faa + _entityViewType + foo;
                     string += fee + tab + "resourceType" + faa + _resourceType + foo;

@@ -148,4 +148,14 @@ public @interface EntityWarnings {
      */
     Kleenean aboutUnusualExpressions() default Kleenean.UNSPECIFIED; // TRUE
 
+    /**
+     * aboutDubiousKeyFields indica si se debe, o no, emitir mensajes de advertencia si existen campos considerados dudosos en las claves de acceso de
+     * la entidad. Este elemento es relevante solo si el valor especificado, o determinado, para el elemento enabled es TRUE. Su valor es uno de los
+     * elementos de la enumeración Kleenean. Seleccione TRUE para emitir los mensajes; en caso contrario, seleccione FALSE. Alternativamente, omita el
+     * elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor predeterminado del atributo es TRUE.
+     *
+     * @return aboutDubiousKeyFields
+     */
+    Kleenean aboutDubiousKeyFields() default Kleenean.UNSPECIFIED; // TRUE
+
 }

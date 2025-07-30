@@ -80,6 +80,11 @@ public interface Property extends DataArtifact, ValuedArtifact {
     boolean isHiddenEntityReferenceField();
 
     /**
+     * @return the hidden when null field indicator
+     */
+    boolean isHiddenWhenNullField();
+
+    /**
      * @return the GUI-creatable field indicator
      */
     boolean isCreateField();

@@ -188,10 +188,18 @@ class SysCmdCommand {
             String x1 = StringUtils.substringAfterLast(batName, ".");
             String x2 = x1.isBlank() ? x1 : "." + x1;
             return new File(RUNTIME, SysCmdRunner.class.getCanonicalName() + x2);
+        } else if (SysCmd.hashedRuntimeFile) {
+            return new File(RUNTIME, hashedFileName(dir, batName)); // since 31/05/2025
         } else {
             String dp = delimitedPath(cf.getParentFile());
             return new File(RUNTIME, dp + batName);
         }
+    }
+
+    private String hashedFileName(File dir, String batName) {
+        return StringUtils.substringBeforeLast(batName, ".")
+            + "@" + Integer.toHexString(dir.getAbsolutePath().hashCode())
+            + "." + StringUtils.substringAfterLast(batName, ".");
     }
 
     private String delimitedPath(File dir) {

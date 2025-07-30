@@ -89,4 +89,42 @@ public class GoogleMapsConstants {
         + "finalmente haga clic en \"COPIAR HTML\" para copiar el código y regrese a esta página para pegarlo. "
         + "";
 
+    public static final int MAX_COORDINATE_LENGTH = 50;
+
+    public static final String COORDINATE_REGEX = "[-+]?\\d{1,2}(\\.\\d{1,15})?\\s*,\\s*[-+]?\\d{1,3}(\\.\\d{1,15})?";
+
+    public static final String COORDINATE_CONVERTER = "convertidorCoordenada";
+
+    public static final String COORDINATE_VALIDATOR = "coordinateValidator";
+
+    public static final String COORDINATE_REGEX_ENGLISH_DESCRIPTION = ""
+        + "this is a geographic coordinate; "
+        + "it must include latitude and longitude in decimal degrees, in that order and separated by a comma; "
+        + "the latitude must be in the range from -90 to 90; "
+        + "the longitude must be in the range from -180 to 180; "
+        + "for example: 10.498430406747026, -66.85666273368281"
+        + "";
+
+    public static final String COORDINATE_REGEX_SPANISH_DESCRIPTION = ""
+        + "esta es una coordenada geográfica; "
+        + "debe incluir latitud y longitud en grados decimales (usando punto como separador decimal), en ese orden y separadas por una coma; "
+        + "la latitud debe estar en el rango de -90 a 90; "
+        + "la longitud debe estar en el rango de -180 a 180; "
+        + "por ejemplo: 10.498430406747026, -66.85666273368281"
+        + "";
+
+    public static final String COORDINATE_REGEX_ENGLISH_ERROR_MESSAGE = ""
+        + "the coordinate does not match the required pattern; "
+        + "it must include latitude and longitude in decimal degrees, in that order and separated by a comma; "
+        + "latitude must be in the range from -90 to 90; "
+        + "longitude must be in the range from -180 to 180"
+        + "";
+
+    public static final String COORDINATE_REGEX_SPANISH_ERROR_MESSAGE = ""
+        + "la coordenada no cumple con el patrón requerido; "
+        + "debe incluir latitud y longitud en grados decimales (usando punto como separador decimal), en ese orden y separadas por una coma; "
+        + "la latitud debe estar en el rango de -90 a 90; "
+        + "la longitud debe estar en el rango de -180 a 180"
+        + "";
+
 }

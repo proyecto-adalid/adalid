@@ -15,7 +15,7 @@ import adalid.jee2.constants.*;
 import meta.psm.ProjectAttributeKeys;
 
 /**
- * @author ADALID meta-jee2-archetype, version 6.1.0
+ * @author ADALID meta-jee2-archetype, version 6.2.0
  */
 @MasterProject(acronym = Maestro.ACRONYM, alias = Maestro111.ALIAS, helpFile = Maestro111.ALIAS)
 public class Maestro111 extends Maestro {
@@ -101,7 +101,6 @@ public class Maestro111 extends Maestro {
 //      setProjectRecaptchaSiteVerificationEnabled(true);
 //      setGoogleRecaptchaSiteKey("su_clave_de_sitio_de_Google_reCAPTCHA");
 //      setProjectStage(ProjectStage.PRODUCTION);
-//      setDatabaseName(ALIAS);
 //      setWebAuthMethod(WebLoginAuthMethod.FORM);
 //      setWebApiAuthMethod(WebLoginAuthMethod.BASIC);
 //      setSecurityRealmName(ALIAS + "-auth-realm");
@@ -116,6 +115,7 @@ public class Maestro111 extends Maestro {
 //      setSqlAgentShellEnabled(true);
 //      setOperatingSystemShellKeepTempFiles(true);
 //      setVersion("1.0.0");
+//      strongPasswordValidatorRules.enabled = false;
 //      taskNotifierSchedule.minute = "*/15";
 //      addProjectDependency(dependencia adicional, tipo del módulo al que se debe agregar la dependencia adicional);
 //      por ejemplo: addProjectDependency(MavenDependencies.PrimeFaces.freya(), ProjectModuleType.WEB);

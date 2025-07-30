@@ -36,11 +36,15 @@ public class ControlAcceso {
             + "belong to the users he or she supervises, directly and/or indirectly. "
             + "On the other hand, when assigning a function to a role you can specify whether or not the function is a task of the users assigned to the role; "
             + "this allows to differentiate who can and who \"can and should\" execute a function. "
-            + "The module provides an authentication mechanism, very useful for development and test environments. "
-            + "In the production environment a standard authentication mechanism should be used, such as LDAP. "
+            + "The access control module provides an authentication mechanism that includes password validation rule definition, "
+            + "two-factor authentication (2FA), successful and/or failed login notifications, "
+            + "anomalous access monitoring, and alert and/or alarm generation for the following events: "
+            + "login or identity verification failures, success after several failed attempts, and attempts from inactive or unknown users. "
+            + "Alternatively, you can also use a standard authentication mechanism, such as LDAP. "
             + BR + BR
             + "The Access Control module includes processing consoles and query and registration pages for the following classes of entities: "
             + ul(
+                "Anomalous Accesses",
                 "Segment Sets",
                 "Elements of Segment Sets",
                 "Roles",
@@ -54,7 +58,7 @@ public class ControlAcceso {
                 "Users",
                 "Functions by User",
                 "Parameters of Functions by User",
-                "Roles by User",
+                "Modules by User",
                 "User Groups"
             )
             + "";

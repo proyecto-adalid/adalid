@@ -122,4 +122,6 @@ public interface Expression extends TypedArtifact {
 
     boolean isSingleEntityExpression(Entity declaringEntity);
 
+    boolean containsPredicate();
+
 }

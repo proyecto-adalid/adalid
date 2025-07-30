@@ -35,6 +35,16 @@ public class SpanishLinguist implements Linguist {
     }
 
     @Override
+    public String accentuate(String string) {
+        return SpanishNoun.accentuate(string);
+    }
+
+    @Override
+    public String accentuate(String string, boolean ion) {
+        return SpanishNoun.accentuate(string, ion);
+    }
+
+    @Override
     public String capitalize(String noun) {
         return SpanishNoun.capitalize(noun);
     }

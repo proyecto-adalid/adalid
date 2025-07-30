@@ -19,6 +19,7 @@ import adalid.core.interfaces.*;
  */
 public enum OrderedPairOp implements Operator {
 
+    EVALUATE_PREDICATE,
     /**
      * El operador COALESCE devuelve el primero de sus operandos que no es nulo. Solo devuelve nulo si ambos operandos son nulos.
      */

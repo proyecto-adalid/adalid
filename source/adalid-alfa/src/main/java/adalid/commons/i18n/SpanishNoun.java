@@ -13,6 +13,8 @@
 package adalid.commons.i18n;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.WordUtils;
@@ -64,6 +66,79 @@ public class SpanishNoun {
 
     public static Set<String> getPrepositions() {
         return Set.of(prepositions);
+    }
+
+    /**
+     * Accentuate the string.
+     *
+     * @param string to accentuate
+     * @return the accentuated string
+     */
+    public static String accentuate(String string) {
+        return accentuate(string, false);
+    }
+
+    public static String accentuate(String string, boolean ion) {
+        final String[] sinAcento = {"ano", "codigo", "descripcion", "identificacion", "numero", "opcion", "version"};
+        final String[] conAcento = {"año", "código", "descripción", "identificación", "número", "opción", "versión"};
+        return accentuate(string, ion, sinAcento, conAcento);
+    }
+
+    public static String accentuate(String string, boolean ion, String[] source, String[] target) {
+        if (StringUtils.isBlank(string)) {
+            return string;
+        }
+        String accentuated = ion ? string.replaceAll("(\\w+)ion\\b", "$1ión").replaceAll("(\\w+)ION\\b", "$1IÓN") : string;
+        if (source != null && target != null && source.length == target.length) {
+            for (int i = 0; i < source.length; i++) {
+                accentuated = accentuate(accentuated, source[i], target[i]);
+            }
+        }
+        return accentuated;
+    }
+
+    /**
+     * Replaces full-word matches of source with target, preserving the original word's letter casing.
+     *
+     * @param text the input text
+     * @param source the source word (without accent)
+     * @param target the target word (with accent)
+     * @return the transformed text
+     */
+    private static String accentuate(String text, String source, String target) {
+        // \b ensures word boundaries; UNICODE_CASE allows matching Unicode letters
+        Pattern pattern = Pattern.compile("\\b" + Pattern.quote(source) + "\\b", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+        Matcher matcher = pattern.matcher(text);
+        StringBuffer result = new StringBuffer();
+        while (matcher.find()) {
+            String matchedWord = matcher.group();
+            String replacement = applyLetterCase(matchedWord, target);
+            matcher.appendReplacement(result, Matcher.quoteReplacement(replacement));
+        }
+        matcher.appendTail(result);
+        return result.toString();
+    }
+
+    /**
+     * Applies the case style of 'original' to 'replacement', character by character.
+     *
+     * @param matchedWord the original matched word
+     * @param replacement the replacement word
+     * @return the replacement word with casing matched to the original
+     */
+    private static String applyLetterCase(String matchedWord, String replacement) {
+        StringBuilder result = new StringBuilder();
+        int len = Math.min(matchedWord.length(), replacement.length());
+        for (int i = 0; i < len; i++) {
+            char c = replacement.charAt(i);
+            char o = matchedWord.charAt(i);
+            result.append(Character.isUpperCase(o) ? Character.toUpperCase(c) : Character.toLowerCase(c));
+        }
+        // append remaining chars from replacement if it's longer than original
+        if (replacement.length() > len) {
+            result.append(replacement.substring(len));
+        }
+        return result.toString();
     }
 
     /**

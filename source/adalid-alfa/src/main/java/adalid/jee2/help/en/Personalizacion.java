@@ -28,7 +28,6 @@ public class Personalizacion extends AbstractHelpWriter {
 
     @Override
     public String getHelpPageText() {
-        String url = "/" + getWebProjectName() + directory + "entity/PaginaEspecial." + getWebPageFileExtension();
         String bid = b("Settings");
         String str = ""
             + "The page " + bid + " is an special " + i("Processing Console") + " "
@@ -36,6 +35,8 @@ public class Personalizacion extends AbstractHelpWriter {
             + ul(
                 b("Change settings") + ": Change your personal settings, that is, your start page, GUI theme, etc.",
                 b("Change password") + ": Change your password to access the application.",
+                b("Change e-mail") + ": Change the e-mail account you have registered in the application.",
+                b("Change phone numbers") + ": Change the phone numbers you have registered in the application.",
                 b("Upload portrait") + ": Upload an image file (usually your portrait) "
                 + "to display as button image in the " + i("Page Header") + ".",
                 b("Crop portrait") + ": Crop the previously loaded image.",
@@ -59,8 +60,6 @@ public class Personalizacion extends AbstractHelpWriter {
                     + "Usually this would be a generated page that can also be opened from the " + b("Start Menu") + ".",
                     u("Other page") + ": opens the page specified in the parameter " + b("other page") + ". "
                     + "Usually this would be a special (non-generated) page that cannot be opened from the " + b("Start Menu") + ". "
-                    + "Special pages are defined using the registration page of " + a(url, "Special Pages") + " "
-                    + "from the " + b("Configuration") + " menu of the " + b("Access Control") + " module."
                 ),
                 b("theme") + ": specifies the theme of the interface. "
                 + "A theme is a series of graphic elements that modify the external appearance of the application. "
@@ -80,8 +79,19 @@ public class Personalizacion extends AbstractHelpWriter {
             + "Such an authentication mechanism is very useful for development and test environments. "
             + "In production environments another authentication mechanism is normally used, such as LDAP."
             + BR + BR
-            + "To change your password, type your current password in the field " + b("password") + ", "
-            + "and then type your new password twice, in the fields " + b("new password") + ". "
+            + "To change your password, "
+            + "type your current password in the " + b("password") + " field, "
+            + "and then type your new password twice, in the " + b("new password") + " and " + b("password confirmation") + " fields. "
+            + "Finally click the button " + b("Process") + " on the toolbar."
+            + h3("Change e-mail")
+            + "To change the e-mail account you have registered in the application, "
+            + "type your current password in the " + b("password") + " field, "
+            + "and then enter your new e-mail address twice, in the " + b("new e-mail") + " and " + b("e-mail confirmation") + " fields. "
+            + "Finally click the button " + b("Process") + " on the toolbar."
+            + h3("Change phone numbers")
+            + "To change the phone numbers you have registered in the application, "
+            + "type your current password in the " + b("password") + " field, "
+            + "and then your phone numbers in the " + b("WhatsApp number") + " and " + b("SMS number") + " fields. "
             + "Finally click the button " + b("Process") + " on the toolbar."
             + "";
         /**/

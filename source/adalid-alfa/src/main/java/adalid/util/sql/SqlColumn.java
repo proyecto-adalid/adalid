@@ -24,6 +24,8 @@ public class SqlColumn extends SqlArtifact {
 
     private String _defaultLabel;
 
+    private String _category;
+
     private String _type;
 
     private String _sqlDataType;
@@ -108,6 +110,20 @@ public class SqlColumn extends SqlArtifact {
      */
     void setDefaultLabel(String defaultLabel) {
         _defaultLabel = defaultLabel;
+    }
+
+    /**
+     * @return the category
+     */
+    public String getCategory() {
+        return _category;
+    }
+
+    /**
+     * @param category the category to set
+     */
+    void setCategory(SqlDataCategory category) {
+        _category = category == null ? null : category.name();
     }
 
     /**

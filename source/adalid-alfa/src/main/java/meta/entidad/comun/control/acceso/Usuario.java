@@ -57,7 +57,7 @@ public class Usuario extends AbstractPersistentEntity {
     @NameProperty
     public StringProperty nombreUsuario;
 
-    @PropertyField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, hidden = Kleenean.TRUE, filter = Kleenean.FALSE, sort = Kleenean.FALSE)
+    @PropertyField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, hidden = Kleenean.TRUE)
     @StringField(maxLength = 128, displayLength = 36)
     public StringProperty passwordUsuario;
 
@@ -78,6 +78,25 @@ public class Usuario extends AbstractPersistentEntity {
     @PropertyField(create = Kleenean.TRUE, update = Kleenean.TRUE, table = Kleenean.FALSE, report = Kleenean.FALSE)
     public StringProperty archivo;
 
+    @ColumnField(nullable = Kleenean.FALSE)
+    @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
+    @ManyToOne(view = MasterDetailView.NONE)
+    @PropertyField(create = Kleenean.TRUE, update = Kleenean.TRUE)
+    public Metodo2fa metodo2fa;
+
+    @StringField(maxLength = 64)
+    @PropertyField(hidden = Kleenean.TRUE)
+    public StringProperty codigo2fa;
+
+    @StringField(maxLength = 32)
+    @PropertyField(hidden = Kleenean.TRUE)
+    public StringProperty vector2fa;
+
+    @ColumnField(calculable = Kleenean.TRUE)
+    @BooleanField(displayType = BooleanDisplayType.TOGGLE)
+    @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE, anchorType = AnchorType.INLINE, anchor = "metodo2fa")
+    public BooleanProperty vinculado2fa;
+
     @PropertyField(create = Kleenean.TRUE, overlay = Kleenean.TRUE, table = Kleenean.FALSE, report = Kleenean.FALSE, search = Kleenean.TRUE)
     public EmailAddressProperty correoElectronico;
 
@@ -92,34 +111,41 @@ public class Usuario extends AbstractPersistentEntity {
     public BooleanProperty esSuperUsuario;
 
     @ColumnField(nullable = Kleenean.FALSE)
-    @PropertyField(responsivePriority = 6, create = Kleenean.FALSE, update = Kleenean.FALSE, table = Kleenean.TRUE, report = Kleenean.TRUE)
+    @PropertyField(responsivePriority = 6, create = Kleenean.FALSE, update = Kleenean.FALSE, table = Kleenean.TRUE, report = Kleenean.TRUE, anchorType = AnchorType.INLINE, anchor = "esSuperUsuario")
     public BooleanProperty esSuperAuditor;
 
     @ColumnField(nullable = Kleenean.FALSE)
-    @PropertyField(responsivePriority = 6, create = Kleenean.FALSE, update = Kleenean.FALSE, table = Kleenean.TRUE, report = Kleenean.TRUE)
+    @PropertyField(responsivePriority = 6, create = Kleenean.FALSE, update = Kleenean.FALSE, table = Kleenean.TRUE, report = Kleenean.TRUE, anchorType = AnchorType.INLINE, anchor = "esSuperUsuario")
     public BooleanProperty esUsuarioEspecial;
 
     @InactiveIndicator
     @ColumnField(nullable = Kleenean.FALSE)
-    @PropertyField(responsivePriority = 6, create = Kleenean.FALSE, update = Kleenean.FALSE, table = Kleenean.TRUE, report = Kleenean.TRUE, overlay = Kleenean.TRUE, heading = Kleenean.FALSE)
+    @PropertyField(responsivePriority = 6, create = Kleenean.FALSE, update = Kleenean.FALSE, table = Kleenean.TRUE, report = Kleenean.TRUE, anchorType = AnchorType.INLINE, anchor = "esSuperUsuario", overlay = Kleenean.TRUE, heading = Kleenean.FALSE)
     public BooleanProperty esUsuarioInactivo;
 
     @ColumnField(nullable = Kleenean.FALSE)
-    @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE, hidden = Kleenean.TRUE)
+//  @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE, anchorType = AnchorType.INLINE, anchor = "esSuperUsuario")
+    @PropertyField(hidden = Kleenean.TRUE)
     public BooleanProperty esUsuarioModificado;
 
     @ColumnField(nullable = Kleenean.FALSE)
-    @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE)
+    @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE, anchorType = AnchorType.INLINE, anchor = "esSuperUsuario")
     public BooleanProperty esUsuarioAutomatico;
 
     @ColumnField(nullable = Kleenean.TRUE)
-    @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE)
+    @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE, hiddenWhenNull = Kleenean.TRUE)
     public TimestampProperty fechaHoraRegistro;
 
     @ColumnField(nullable = Kleenean.TRUE)
-    @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE)
+    @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE, hiddenWhenNull = Kleenean.TRUE)
     public TimestampProperty fechaHoraSincronizacion;
 
+    /*
+    @ColumnField(nullable = Kleenean.TRUE)
+    @PropertyField(hidden = Kleenean.TRUE)
+    public DateProperty fechaPassword;
+
+    /**/
     @ColumnField(nullable = Kleenean.FALSE)
     @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
     @ManyToOne(view = MasterDetailView.NONE)
@@ -188,6 +214,11 @@ public class Usuario extends AbstractPersistentEntity {
         esUsuarioAutomatico.setInitialValue(false);
         esUsuarioAutomatico.setDefaultValue(false);
         /**/
+        metodo2fa.setInitialValue(metodo2fa.NINGUNO);
+        metodo2fa.setDefaultValue(metodo2fa.NINGUNO);
+        /**/
+        vinculado2fa.setCalculableValueExpression(or(codigo2fa.isNotNull(), vector2fa.isNotNull()));
+        /**/
         tipoUsuario.setInitialValue(tipoUsuario.Local);
         tipoUsuario.setDefaultValue(tipoUsuario.Local);
         /**/
@@ -232,6 +263,28 @@ public class Usuario extends AbstractPersistentEntity {
         archivo.setLocalizedTooltip(ENGLISH, "user portrait");
         archivo.setLocalizedTooltip(SPANISH, "retrato del usuario");
         /**/
+        metodo2fa.setLocalizedLabel(ENGLISH, "2FA method");
+        metodo2fa.setLocalizedLabel(SPANISH, "método 2FA");
+        metodo2fa.setLocalizedAnchorLabel(ENGLISH, "two-factor authentication");
+        metodo2fa.setLocalizedAnchorLabel(SPANISH, "autenticación de dos fases");
+        metodo2fa.setLocalizedAnchoredLabel(ENGLISH, "method");
+        metodo2fa.setLocalizedAnchoredLabel(SPANISH, "método");
+        metodo2fa.setLocalizedDescription(ENGLISH, "two-factor authentication method");
+        metodo2fa.setLocalizedDescription(SPANISH, "método de autenticación de dos fases");
+        /**/
+        vinculado2fa.setLocalizedLabel(ENGLISH, "linked to Google Authenticator");
+        vinculado2fa.setLocalizedLabel(SPANISH, "vínculado a Google Authenticator");
+        vinculado2fa.setLocalizedAnchoredLabel(ENGLISH, "linked to Google Authenticator");
+        vinculado2fa.setLocalizedAnchoredLabel(SPANISH, "vínculado a Google Authenticator");
+        vinculado2fa.setLocalizedDescription(ENGLISH, "user account is linked to Google Authenticator");
+        vinculado2fa.setLocalizedDescription(SPANISH, "cuenta de usuario vinculada a Google Authenticator");
+        /**/
+        codigo2fa.setLocalizedLabel(ENGLISH, "2FA code");
+        codigo2fa.setLocalizedLabel(SPANISH, "código 2FA");
+        /**/
+        vector2fa.setLocalizedLabel(ENGLISH, "2FA vector");
+        vector2fa.setLocalizedLabel(SPANISH, "vector 2FA");
+        /**/
         correoElectronico.setLocalizedLabel(ENGLISH, "email");
         correoElectronico.setLocalizedLabel(SPANISH, "correo electrónico");
         correoElectronico.setLocalizedAnchorLabel(ENGLISH, "email");
@@ -250,14 +303,14 @@ public class Usuario extends AbstractPersistentEntity {
         numeroTelefonoInteligente.setMobileNumber(true);
         numeroTelefonoInteligente.setSmsNumber(false);
         /**/
-        numeroTelefonoInteligente.setLocalizedLabel(ENGLISH, "WhatsApp phone number");
-        numeroTelefonoInteligente.setLocalizedLabel(SPANISH, "número de teléfono WhatsApp");
-        numeroTelefonoInteligente.setLocalizedShortLabel(ENGLISH, "WhatsApp number");
-        numeroTelefonoInteligente.setLocalizedShortLabel(SPANISH, "número WhatsApp");
-        numeroTelefonoInteligente.setLocalizedDescription(ENGLISH, "mobile phone number capable of running WhatsApp; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
-        numeroTelefonoInteligente.setLocalizedDescription(SPANISH, "número de teléfono móvil capaz de ejecutar WhatsApp; " + PHONE_REGEX_SPANISH_DESCRIPTION);
-        numeroTelefonoInteligente.setLocalizedShortDescription(ENGLISH, "mobile phone number capable of running WhatsApp; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
-        numeroTelefonoInteligente.setLocalizedShortDescription(SPANISH, "número de teléfono móvil capaz de ejecutar WhatsApp; " + PHONE_REGEX_SPANISH_DESCRIPTION);
+        numeroTelefonoInteligente.setLocalizedLabel(ENGLISH, "smartphone number");
+        numeroTelefonoInteligente.setLocalizedLabel(SPANISH, "número de teléfono inteligente");
+        numeroTelefonoInteligente.setLocalizedShortLabel(ENGLISH, "smartphone");
+        numeroTelefonoInteligente.setLocalizedShortLabel(SPANISH, "teléfono inteligente");
+        numeroTelefonoInteligente.setLocalizedDescription(ENGLISH, "number of a mobile phone capable of running apps (Google Authenticator, WhatsApp, etc.); " + PHONE_REGEX_ENGLISH_DESCRIPTION);
+        numeroTelefonoInteligente.setLocalizedDescription(SPANISH, "número de un teléfono móvil capaz de ejecutar aplicaciones (Autenticador de Google, WhatsApp, etc.); " + PHONE_REGEX_SPANISH_DESCRIPTION);
+        numeroTelefonoInteligente.setLocalizedShortDescription(ENGLISH, "number of a mobile phone capable of running apps; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
+        numeroTelefonoInteligente.setLocalizedShortDescription(SPANISH, "número de un teléfono móvil capaz de ejecutar aplicaciones; " + PHONE_REGEX_SPANISH_DESCRIPTION);
         /*
         numeroTelefonoInteligente.setLocalizedRegexErrorMessage(ENGLISH, PHONE_REGEX_ENGLISH_ERROR_MESSAGE);
         numeroTelefonoInteligente.setLocalizedRegexErrorMessage(SPANISH, PHONE_REGEX_SPANISH_ERROR_MESSAGE);
@@ -265,31 +318,33 @@ public class Usuario extends AbstractPersistentEntity {
         numeroTelefonoMovil.setMobileNumber(true);
         numeroTelefonoMovil.setDefaultValue(numeroTelefonoInteligente);
         /**/
-        numeroTelefonoMovil.setLocalizedLabel(ENGLISH, "SMS phone number");
-        numeroTelefonoMovil.setLocalizedLabel(SPANISH, "número de teléfono SMS");
-        numeroTelefonoMovil.setLocalizedShortLabel(ENGLISH, "SMS number");
-        numeroTelefonoMovil.setLocalizedShortLabel(SPANISH, "número SMS");
-        numeroTelefonoMovil.setLocalizedDescription(ENGLISH, "mobile phone number capable of receiving SMS messages; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
-        numeroTelefonoMovil.setLocalizedDescription(SPANISH, "número de teléfono móvil capaz de recibir mensajes SMS; " + PHONE_REGEX_SPANISH_DESCRIPTION);
-        numeroTelefonoMovil.setLocalizedShortDescription(ENGLISH, "mobile phone number capable of receiving SMS messages; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
-        numeroTelefonoMovil.setLocalizedShortDescription(SPANISH, "número de teléfono móvil capaz de recibir mensajes SMS; " + PHONE_REGEX_SPANISH_DESCRIPTION);
-        /**/
+        numeroTelefonoMovil.setLocalizedLabel(ENGLISH, "mobile phone number");
+        numeroTelefonoMovil.setLocalizedLabel(SPANISH, "número de teléfono móvil");
+        numeroTelefonoMovil.setLocalizedShortLabel(ENGLISH, "mobile phone");
+        numeroTelefonoMovil.setLocalizedShortLabel(SPANISH, "teléfono móvil");
+        numeroTelefonoMovil.setLocalizedDescription(ENGLISH, "number of a mobile phone capable of receiving SMS messages; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
+        numeroTelefonoMovil.setLocalizedDescription(SPANISH, "número de un teléfono móvil capaz de recibir mensajes de texto (SMS); " + PHONE_REGEX_SPANISH_DESCRIPTION);
+        numeroTelefonoMovil.setLocalizedShortDescription(ENGLISH, "number of a mobile phone capable of receiving SMS messages; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
+        numeroTelefonoMovil.setLocalizedShortDescription(SPANISH, "número de un teléfono móvil capaz de recibir mensajes de texto (SMS); " + PHONE_REGEX_SPANISH_DESCRIPTION);
+        /*
         numeroTelefonoMovil.setLocalizedRegexErrorMessage(ENGLISH, PHONE_REGEX_ENGLISH_ERROR_MESSAGE);
         numeroTelefonoMovil.setLocalizedRegexErrorMessage(SPANISH, PHONE_REGEX_SPANISH_ERROR_MESSAGE);
         /**/
+        esSuperUsuario.setLocalizedAnchorLabel(ENGLISH, "status markers");
+        esSuperUsuario.setLocalizedAnchorLabel(SPANISH, "marcas de gestión");
         esSuperUsuario.setLocalizedLabel(ENGLISH, "super-user");
         esSuperUsuario.setLocalizedLabel(SPANISH, "súper-usuario");
-        esSuperUsuario.setLocalizedShortLabel(ENGLISH, "super");
-        esSuperUsuario.setLocalizedShortLabel(SPANISH, "súper");
         esSuperUsuario.setLocalizedDescription(ENGLISH, "designated as super-user");
         esSuperUsuario.setLocalizedDescription(SPANISH, "designado como súper-usuario");
+        esSuperUsuario.setLocalizedShortDescription(ENGLISH, "super-user");
+        esSuperUsuario.setLocalizedShortDescription(SPANISH, "súper-usuario");
         /**/
         esSuperAuditor.setLocalizedLabel(ENGLISH, "super-auditor");
         esSuperAuditor.setLocalizedLabel(SPANISH, "súper-auditor");
-        esSuperAuditor.setLocalizedShortLabel(ENGLISH, "auditor");
-        esSuperAuditor.setLocalizedShortLabel(SPANISH, "auditor");
         esSuperAuditor.setLocalizedDescription(ENGLISH, "designated as super-auditor");
         esSuperAuditor.setLocalizedDescription(SPANISH, "designado como súper-auditor");
+        esSuperAuditor.setLocalizedShortDescription(ENGLISH, "super-auditor");
+        esSuperAuditor.setLocalizedShortDescription(SPANISH, "súper-auditor");
         /**/
         esUsuarioEspecial.setLocalizedLabel(ENGLISH, "special user");
         esUsuarioEspecial.setLocalizedLabel(SPANISH, "usuario especial");
@@ -318,6 +373,8 @@ public class Usuario extends AbstractPersistentEntity {
         esUsuarioAutomatico.setLocalizedShortLabel(SPANISH, "automático");
         esUsuarioAutomatico.setLocalizedDescription(ENGLISH, "automatically registered user");
         esUsuarioAutomatico.setLocalizedDescription(SPANISH, "usuario registrado automáticamente");
+        esUsuarioAutomatico.setLocalizedShortDescription(ENGLISH, "automatic user");
+        esUsuarioAutomatico.setLocalizedShortDescription(SPANISH, "usuario automático");
         /**/
         fechaHoraRegistro.setLocalizedLabel(ENGLISH, "automatic registration timestamp");
         fechaHoraRegistro.setLocalizedLabel(SPANISH, "fecha/hora registro automático");
@@ -332,6 +389,11 @@ public class Usuario extends AbstractPersistentEntity {
         fechaHoraSincronizacion.setLocalizedShortLabel(SPANISH, "fecha/hora sincronización");
         fechaHoraSincronizacion.setLocalizedDescription(ENGLISH, "timestamp of last synchronization");
         fechaHoraSincronizacion.setLocalizedDescription(SPANISH, "fecha/hora de la última sincronización");
+        /*
+        fechaPassword.setLocalizedLabel(ENGLISH, "password date");
+        fechaPassword.setLocalizedLabel(SPANISH, "fecha de la contraseña");
+        fechaPassword.setLocalizedShortLabel(ENGLISH, "date");
+        fechaPassword.setLocalizedShortLabel(SPANISH, "fecha");
         /**/
         tipoUsuario.setLocalizedLabel(ENGLISH, "user type");
         tipoUsuario.setLocalizedLabel(SPANISH, "tipo de usuario");
@@ -408,11 +470,13 @@ public class Usuario extends AbstractPersistentEntity {
         return OPERADOR;
     }
 
+    protected static final int ID_ADMINISTRADOR = 101, ID_AUDITOR = 102, ID_OPERADOR = 103;
+
     @Override
     protected void settleInstances() {
         super.settleInstances();
         /**/
-        ADMINISTRADOR.newInstanceField(id, 101);
+        ADMINISTRADOR.newInstanceField(id, ID_ADMINISTRADOR);
         ADMINISTRADOR.newInstanceField(codigoUsuario, "admin");
         ADMINISTRADOR.newInstanceField(nombreUsuario, "Administrador");
         ADMINISTRADOR.newInstanceField(passwordUsuario, "sesamo");
@@ -420,7 +484,7 @@ public class Usuario extends AbstractPersistentEntity {
         ADMINISTRADOR.newInstanceField(esSuperAuditor, false);
         ADMINISTRADOR.newInstanceField(esUsuarioEspecial, true);
         /**/
-        AUDITOR.newInstanceField(id, 102);
+        AUDITOR.newInstanceField(id, ID_AUDITOR);
         AUDITOR.newInstanceField(codigoUsuario, "audit");
         AUDITOR.newInstanceField(nombreUsuario, "Auditor");
         AUDITOR.newInstanceField(passwordUsuario, "sesamo");
@@ -428,7 +492,7 @@ public class Usuario extends AbstractPersistentEntity {
         AUDITOR.newInstanceField(esSuperAuditor, true);
         AUDITOR.newInstanceField(esUsuarioEspecial, true);
         /**/
-        OPERADOR.newInstanceField(id, 103);
+        OPERADOR.newInstanceField(id, ID_OPERADOR);
         OPERADOR.newInstanceField(codigoUsuario, "oper");
         OPERADOR.newInstanceField(nombreUsuario, "Operador");
 //      OPERADOR.newInstanceField(passwordUsuario, "sesamo");

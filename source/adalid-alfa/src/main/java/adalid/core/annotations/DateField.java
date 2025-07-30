@@ -28,6 +28,26 @@ import java.lang.annotation.Target;
 public @interface DateField {
 
     /**
+     * disabledDays indica si el valor de la propiedad o parámetro puede ser, o no, cualquier día de la semana que no sea excluído por otro elemento
+     * de esta anotación. Su valor es uno de los elementos de la enumeración Kleenean. Seleccione FALSE si el valor de la propiedad o parámetro puede
+     * ser cualquier día de la semana; en caso contrario, seleccione TRUE. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar
+     * el valor predeterminado del atributo. El valor predeterminado del atributo es FALSE.
+     *
+     * @return disabledDays
+     */
+    Kleenean disabledDays() default Kleenean.UNSPECIFIED; // FALSE
+
+    /**
+     * disabledDates indica si el valor de la propiedad o parámetro puede ser, o no, cualquier fecha que no sea excluída por otro elemento de esta
+     * anotación. Su valor es uno de los elementos de la enumeración Kleenean. Seleccione FALSE si el valor de la propiedad o parámetro puede ser
+     * cualquier fecha; en caso contrario, seleccione TRUE. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el valor
+     * predeterminado del atributo. El valor predeterminado del atributo es FALSE.
+     *
+     * @return disabledDates
+     */
+    Kleenean disabledDates() default Kleenean.UNSPECIFIED; // FALSE
+
+    /**
      * disabledWeekends indica si el valor de la propiedad o parámetro puede ser, o no, un día de fin de semana (Sábado o Domingo). Su valor es uno de
      * los elementos de la enumeración Kleenean. Seleccione FALSE si el valor de la propiedad o parámetro puede ser un día de fin de semana; en caso
      * contrario, seleccione TRUE. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El

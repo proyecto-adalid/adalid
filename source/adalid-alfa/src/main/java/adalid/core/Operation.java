@@ -22,6 +22,7 @@ import adalid.core.exceptions.*;
 import adalid.core.expressions.*;
 import adalid.core.interfaces.*;
 import adalid.core.operations.*;
+import adalid.core.parameters.*;
 import adalid.core.wrappers.*;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
@@ -315,6 +316,10 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
 
     int _dialogSize = -1; // menor que 0 equivale al valor predeterminado
 
+    int _dialogWidth = -1; // menor que 0 equivale al valor predeterminado
+
+    int _dialogHeight = -1; // menor que 0 equivale al valor predeterminado
+
     private OperationLogging _operationLogging = OperationLogging.UNSPECIFIED;
 
     private boolean _operationActivityDiagramGenEnabled = true;
@@ -409,6 +414,21 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
         return getInstanceParameter() != null;
     }
 
+    public boolean isAutoProcess() {
+        int auto = 0;
+        List<Parameter> parameters = getParametersList();
+        if (parameters != null && !parameters.isEmpty()) {
+            for (Parameter parameter : parameters) {
+                if (parameter.isFileReferenceField() && parameter instanceof StringParameter sp) {
+                    if (sp.isFileUploadAutoProcess() && sp.getFileUploadFileLimit() == 1) {
+                        auto++;
+                    }
+                }
+            }
+        }
+        return auto == 1;
+    }
+
     /**
      * @return the expressions
      */
@@ -472,6 +492,9 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
         List<Check> list = new ArrayList<>();
         for (Expression expression : _expressions.values()) {
             if (expression instanceof Check check) {
+                if (check.containsPredicate()) {
+                    continue;
+                }
                 field = expression.getDeclaringField();
                 clazz = field.getType();
                 if (Check.class.isAssignableFrom(clazz)) {
@@ -505,6 +528,10 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
     }
 
     public List<Check> getInstanceParameterChecksList() {
+        return getInstanceParameterChecksList(false);
+    }
+
+    public List<Check> getInstanceParameterChecksList(boolean predicateless) {
         Field field;
         Class<?> clazz;
         List<Check> list = new ArrayList<>();
@@ -512,6 +539,9 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
         if (instanceParameter != null) {
             for (Expression expression : _expressions.values()) {
                 if (expression instanceof Check check) {
+                    if (predicateless && check.containsPredicate()) {
+                        continue;
+                    }
                     field = expression.getDeclaringField();
                     clazz = field.getType();
                     if (Check.class.isAssignableFrom(clazz)) {
@@ -727,6 +757,28 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
 
     public void setDialogSize(int percentage) {
         _dialogSize = percentage; // Math.min(100, Math.max(0, percentage));
+    }
+
+    /**
+     * @return the operation dialog width
+     */
+    public int getDialogWidth() {
+        return _dialogWidth < 640 || _dialogWidth > 1920 ? 0 : _dialogWidth;
+    }
+
+    public void setDialogWidth(int pixels) {
+        _dialogWidth = pixels;
+    }
+
+    /**
+     * @return the operation dialog height
+     */
+    public int getDialogHeight() {
+        return _dialogHeight < 480 || _dialogHeight > 1080 ? 0 : _dialogHeight;
+    }
+
+    public void setDialogHeight(int pixels) {
+        _dialogHeight = pixels;
     }
 
     /**
@@ -1285,12 +1337,6 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
         if (key == null || _parameters.containsKey(key)) {
             return;
         }
-//      if (field.isAnnotationPresent(CastingField.class)) {
-////        if (!isPrepared()) {
-//          XS1.annotateCastingField(field, parameter);
-////        }
-//          return;
-//      }
         if (parameter.isNotDeclared()) {
 //          parameter.setDeclared(key, this, field);
             XS1.declare(parameter, this, field);
@@ -1567,6 +1613,8 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
                 _confirmationRequired = annotation.confirmation().toBoolean(_confirmationRequired);
                 _complex = annotation.complex().toBoolean(_complex);
                 _dialogSize = annotation.dialogSize(); // Math.min(100, Math.max(0, annotation.dialogSize()));
+                _dialogWidth = annotation.dialogWidth();
+                _dialogHeight = annotation.dialogHeight();
                 _operationLogging = specified(annotation.logging(), _operationLogging);
                 _annotatedWithOperationClass = true;
             }
@@ -1649,6 +1697,8 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
     protected static final NumericScalarX NULL_NUMBER = XB.NULL_NUMBER;
 
     protected static final NumericScalarX CURRENT_USER_ID = XB.CURRENT_USER_ID;
+
+    protected static final NumericScalarX LONG_NUMERIC_ID = XB.LONG_NUMERIC_ID;
 
     protected static final TemporalScalarX NULL_TEMPORAL = XB.NULL_TEMPORAL;
 
@@ -1740,6 +1790,10 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
 
     protected static NumericScalarX currentUserId() {
         return CURRENT_USER_ID;
+    }
+
+    protected static NumericScalarX longNumericId() {
+        return LONG_NUMERIC_ID;
     }
 
     protected static TemporalScalarX nullTemporal() {

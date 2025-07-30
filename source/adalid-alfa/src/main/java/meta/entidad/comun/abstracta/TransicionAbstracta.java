@@ -63,7 +63,7 @@ public abstract class TransicionAbstracta extends PersistentEntityBase {
     @PropertyField(sequence = 1020, report = Kleenean.TRUE, search = Kleenean.TRUE, update = Kleenean.FALSE, table = Kleenean.FALSE)
     public Usuario usuario;
 
-    @PropertyField(sequence = 1030)
+    @PropertyField(sequence = 1030, hiddenWhenNull = Kleenean.TRUE)
     @StringField(maxLength = 0)
     public StringProperty comentarios;
 

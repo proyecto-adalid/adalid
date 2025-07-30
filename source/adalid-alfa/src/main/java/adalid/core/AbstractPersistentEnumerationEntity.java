@@ -133,10 +133,20 @@ public abstract class AbstractPersistentEnumerationEntity extends AbstractPersis
             }
             // tagging since 22/08/2022
             _customTagging = true;
+            // min/max since 24/06/2025
+            _minimumNumber = null;
+            _maximumNumber = null;
             for (Instance instance : instances) {
                 _customTagging &= instance.getCustomTag() != null;
+                if (instance.getInstanceKeyValue() instanceof Integer keyValue) {
+                    if (_minimumNumber == null || _minimumNumber > keyValue) {
+                        _minimumNumber = keyValue;
+                    }
+                    if (_maximumNumber == null || _maximumNumber < keyValue) {
+                        _maximumNumber = keyValue;
+                    }
+                }
             }
-            /**/
         }
     }
 
@@ -144,6 +154,16 @@ public abstract class AbstractPersistentEnumerationEntity extends AbstractPersis
 
     public boolean isCustomTagging() {
         return _customTagging;
+    }
+
+    private Integer _minimumNumber, _maximumNumber;
+
+    public Integer getMinimumNumber() {
+        return _minimumNumber;
+    }
+
+    public Integer getMaximumNumber() {
+        return _maximumNumber;
     }
 
     /**

@@ -24,7 +24,13 @@ import java.util.Map;
  */
 public class BooleanOrderedPairX extends AbstractOrderedPairX implements Check, State {
 
+    /* until 23/04/2025; replaced to accommodate PredicateX
     BooleanOrderedPairX(BooleanExpression x, OrderedPairOp operator, BooleanExpression y) {
+        super(x, operator, y);
+    }
+
+    /**/
+    BooleanOrderedPairX(Object x, OrderedPairOp operator, Object y) {
         super(x, operator, y);
     }
 

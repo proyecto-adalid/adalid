@@ -636,8 +636,10 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
     /**
      * @return the business key type
      */
+    /* until 21/05/2025
     BusinessKeyType getBusinessKeyType();
 
+    /**/
     /**
      * @return the state property
      */
@@ -757,6 +759,11 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
      * @return the properties suffix
      */
     String getPropertiesSuffix();
+
+    /**
+     * @return the hierarchical key
+     */
+    String getHierarchicalKey();
 
     /**
      * @return the collection name
@@ -1538,6 +1545,15 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
      * contains the properties that should not be excluded from the heading.
      */
     boolean isRemovePropertiesInRemoveHeadingPropertyArray();
+
+    /**
+     * El método <b>evaluate</b> contruye una expresión lógica que genera la evaluación de esta expresión (operando X) utiliando el predicado cuyo
+     * nombre recibe como argumento (operando Y).
+     *
+     * @param y operando Y
+     * @return expresión lógica que genera la evaluación.
+     */
+    PredicateX evaluate(String y);
 
     /**
      * El método <b>isNull</b> contruye una expresión lógica que genera la comparación de esta entidad con el valor nulo. La comparación resulta en

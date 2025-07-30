@@ -110,13 +110,13 @@ public class TipoDocumentoPrueba extends PersistentEnumerationEntityBase {
         PROGRAMA.newInstanceField(codigo, "Programa", SPANISH);
         /**/
         LINEA.newInstanceField(codigo, "Line", ENGLISH);
-        LINEA.newInstanceField(codigo, "Linea", SPANISH);
+        LINEA.newInstanceField(codigo, "Línea", SPANISH);
         /**/
         EJECUCION_PROGRAMA.newInstanceField(codigo, "Program execution", ENGLISH);
-        EJECUCION_PROGRAMA.newInstanceField(codigo, "Ejecucion programa", SPANISH);
+        EJECUCION_PROGRAMA.newInstanceField(codigo, "Ejecución de programa", SPANISH);
         /**/
         EJECUCION_LINEA.newInstanceField(codigo, "Line execution", ENGLISH);
-        EJECUCION_LINEA.newInstanceField(codigo, "Ejecucion linea", SPANISH);
+        EJECUCION_LINEA.newInstanceField(codigo, "Ejecución de línea", SPANISH);
         // </editor-fold>
     }
 

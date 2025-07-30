@@ -687,7 +687,7 @@ public class Writer {
                     }
 //                  templateProperties = PropertiesHandler.loadProperties(templatePropertiesFile);
                     templateProperties = mergeProperties(platformContext, templatePropertiesFile);
-                    disabled = templateProperties.getProperty(TP_DISABLED, Boolean.FALSE.toString());
+                    disabled = disabled(templateProperties);
                     disabledMissing = templateProperties.getProperty(TP_DISABLED_MISSING);
                     disabledForeign = templateProperties.getProperty(TP_DISABLED_FOREIGN);
                     disabledPrivate = templateProperties.getProperty(TP_DISABLED_PRIVATE);
@@ -750,6 +750,26 @@ public class Writer {
             error(throwable);
         }
         printSummary();
+    }
+
+    private static final String SI = Boolean.TRUE.toString();
+
+    private static final String NO = Boolean.FALSE.toString();
+
+    private String disabled(Properties templateProperties) {
+        String disabled = templateProperties.getProperty(TP_DISABLED, NO);
+        if (disabled.contains("|")) {
+            String[] tokens = StringUtils.split(disabled, " |");
+            for (String token : tokens) {
+                if (BitUtils.valueOf(token)) {
+//                  logger.warn(TP_DISABLED + " = " + disabled + " -> " + Arrays.toString(tokens) + " -> " + SI);
+                    return SI;
+                }
+            }
+//          logger.warn(TP_DISABLED + " = " + disabled + " -> " + Arrays.toString(tokens) + " -> " + NO);
+            return NO;
+        }
+        return disabled;
     }
 
     private boolean reject(File templatePropertiesFile, String[] pathfilters) {
@@ -1905,7 +1925,7 @@ public class Writer {
         if (errors == 0) {
             logger.info("errors=" + errors);
         } else {
-            logger.warn("errors=" + errors);
+            logger.error("errors=" + errors);
         }
     }
 

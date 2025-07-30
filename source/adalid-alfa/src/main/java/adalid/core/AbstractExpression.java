@@ -340,6 +340,10 @@ public abstract class AbstractExpression extends AbstractArtifact implements Nar
             for (Object operand : operands) {
                 if (operand instanceof Property property) {
                     map.put(property.getPathString(), property);
+                } else if (operand instanceof EntityReference[] references) { // since 19/04/2025
+                    for (EntityReference reference : references) {
+                        map.put(reference.getPathString(), reference);
+                    }
                 } else if (operand instanceof Expression expression) {
                     map.putAll(expression.getReferencedColumnsMap());
                 }
@@ -486,6 +490,22 @@ public abstract class AbstractExpression extends AbstractArtifact implements Nar
     }
 
     /**
+     * @return true if is this expression is or contains a Predicate expression; otherwise false
+     */
+    @Override
+    public boolean containsPredicate() {
+        if (this instanceof PredicateX) {
+            return true;
+        }
+        for (Object operand : getOperands()) {
+            if (operand instanceof Expression e && e.containsPredicate()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * @return true if is a BooleanExpression; otherwise false
      */
     public boolean isBooleanExpression() {
@@ -597,7 +617,8 @@ public abstract class AbstractExpression extends AbstractArtifact implements Nar
     }
 
     protected void checkUnusualArguments(String expression, Level level) {
-        for (Object operand : getOperands()) {
+        Object[] operands = getOperands();
+        for (Object operand : operands) {
             if (operand instanceof Instance instance) {
                 checkUnusualInstance(expression, level, instance);
             } else if (operand instanceof AbstractExpression abstractExpression) {

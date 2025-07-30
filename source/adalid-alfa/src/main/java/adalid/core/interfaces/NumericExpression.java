@@ -208,6 +208,15 @@ public interface NumericExpression extends Expression {
     BooleanComparisonX isIn(NumericExpression... y);
 
     /**
+     * El método <b>isIn</b> contruye una expresión lógica que genera la comparación de esta expresión (operando X) con el conjunto de números que
+     * recibe como argumento (operando Y). La comparación resulta en verdadero si X es igual a algún elemento de Y.
+     *
+     * @param y operando Y
+     * @return expresión lógica que genera la comparación de los operandos.
+     */
+    BooleanComparisonX isIn(Number... y);
+
+    /**
      * El método <b>isIn</b> contruye una expresión lógica que genera la comparación de esta expresión (operando X) con el conjunto de instancias que
      * se obtiene ejecutando la instrucción SELECT de SQL que recibe como argumento (operando Y). La comparación resulta en verdadero si X es igual a
      * algún elemento de Y.
@@ -225,6 +234,15 @@ public interface NumericExpression extends Expression {
      * @return expresión lógica que genera la comparación de los operandos.
      */
     BooleanComparisonX isNotIn(NumericExpression... y);
+
+    /**
+     * El método <b>isNotIn</b> contruye una expresión lógica que genera la comparación de esta expresión (operando X) con el conjunto de números que
+     * recibe como argumento (operando Y). La comparación resulta en verdadero si X no es igual a algún elemento de Y.
+     *
+     * @param y operando Y
+     * @return expresión lógica que genera la comparación de los operandos.
+     */
+    BooleanComparisonX isNotIn(Number... y);
 
     /**
      * El método <b>isNotIn</b> contruye una expresión lógica que genera la comparación de esta expresión (operando X) con el conjunto de instancias
@@ -435,6 +453,16 @@ public interface NumericExpression extends Expression {
     BooleanComparisonX isNullOrIn(NumericExpression... y);
 
     /**
+     * El método <b>isNullOrIn</b> contruye una expresión lógica que genera la comparación de esta expresión (operando X) con el conjunto de números
+     * que recibe como argumento (operando Y). La comparación resulta en verdadero si el valor del operando X es nulo o si X es igual a algún elemento
+     * de Y.
+     *
+     * @param y operando Y
+     * @return expresión lógica que genera la comparación de los operandos.
+     */
+    BooleanComparisonX isNullOrIn(Number... y);
+
+    /**
      * El método <b>isNullOrIn</b> contruye una expresión lógica que genera la comparación de esta expresión (operando X) con el conjunto de
      * instancias que se obtiene ejecutando la instrucción SELECT de SQL que recibe como argumento (operando Y). La comparación resulta en verdadero
      * si el valor del operando X es nulo o si X es igual a algún elemento de Y.
@@ -453,6 +481,16 @@ public interface NumericExpression extends Expression {
      * @return expresión lógica que genera la comparación de los operandos.
      */
     BooleanComparisonX isNullOrNotIn(NumericExpression... y);
+
+    /**
+     * El método <b>isNullOrNotIn</b> contruye una expresión lógica que genera la comparación de esta expresión (operando X) con el conjunto de
+     * números que recibe como argumento (operando Y). La comparación resulta en verdadero si el valor del operando X es nulo o si X no es igual a
+     * algún elemento de Y.
+     *
+     * @param y operando Y
+     * @return expresión lógica que genera la comparación de los operandos.
+     */
+    BooleanComparisonX isNullOrNotIn(Number... y);
 
     /**
      * El método <b>isNullOrNotIn</b> contruye una expresión lógica que genera la comparación de esta expresión (operando X) con el conjunto de

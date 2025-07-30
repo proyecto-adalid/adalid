@@ -927,6 +927,10 @@ public class XB {
                 return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_IN, y);
             }
 
+            public BooleanComparisonX isIn(CharacterExpression x, String... y) {
+                return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_IN, y);
+            }
+
             public BooleanComparisonX isIn(CharacterExpression x, String y) {
                 return isIn(x, NativeQuery.of(y));
             }
@@ -936,6 +940,10 @@ public class XB {
             }
 
             public BooleanComparisonX isNotIn(CharacterExpression x, CharacterExpression... y) {
+                return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NOT_IN, y);
+            }
+
+            public BooleanComparisonX isNotIn(CharacterExpression x, String... y) {
                 return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NOT_IN, y);
             }
 
@@ -1103,6 +1111,10 @@ public class XB {
                 return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NULL_OR_IN, y);
             }
 
+            public BooleanComparisonX isNullOrIn(CharacterExpression x, String... y) {
+                return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NULL_OR_IN, y);
+            }
+
             public BooleanComparisonX isNullOrIn(CharacterExpression x, String y) {
                 return isNullOrIn(x, NativeQuery.of(y));
             }
@@ -1112,6 +1124,10 @@ public class XB {
             }
 
             public BooleanComparisonX isNullOrNotIn(CharacterExpression x, CharacterExpression... y) {
+                return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NULL_OR_NOT_IN, y);
+            }
+
+            public BooleanComparisonX isNullOrNotIn(CharacterExpression x, String... y) {
                 return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NULL_OR_NOT_IN, y);
             }
 
@@ -1607,6 +1623,10 @@ public class XB {
                 return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_IN, y);
             }
 
+            public BooleanComparisonX isIn(NumericExpression x, Number... y) {
+                return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_IN, y);
+            }
+
             public BooleanComparisonX isIn(NumericExpression x, String y) {
                 return isIn(x, NativeQuery.of(y));
             }
@@ -1616,6 +1636,10 @@ public class XB {
             }
 
             public BooleanComparisonX isNotIn(NumericExpression x, NumericExpression... y) {
+                return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NOT_IN, y);
+            }
+
+            public BooleanComparisonX isNotIn(NumericExpression x, Number... y) {
                 return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NOT_IN, y);
             }
 
@@ -1711,6 +1735,10 @@ public class XB {
                 return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NULL_OR_IN, y);
             }
 
+            public BooleanComparisonX isNullOrIn(NumericExpression x, Number... y) {
+                return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NULL_OR_IN, y);
+            }
+
             public BooleanComparisonX isNullOrIn(NumericExpression x, String y) {
                 return isNullOrIn(x, NativeQuery.of(y));
             }
@@ -1720,6 +1748,10 @@ public class XB {
             }
 
             public BooleanComparisonX isNullOrNotIn(NumericExpression x, NumericExpression... y) {
+                return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NULL_OR_NOT_IN, y);
+            }
+
+            public BooleanComparisonX isNullOrNotIn(NumericExpression x, Number... y) {
                 return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NULL_OR_NOT_IN, y);
             }
 
@@ -2218,6 +2250,10 @@ public class XB {
                 return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_IN, y);
             }
 
+            public BooleanComparisonX isIn(TemporalExpression x, java.util.Date... y) {
+                return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_IN, y);
+            }
+
             public BooleanComparisonX isIn(TemporalExpression x, String y) {
                 return isIn(x, NativeQuery.of(y));
             }
@@ -2227,6 +2263,10 @@ public class XB {
             }
 
             public BooleanComparisonX isNotIn(TemporalExpression x, TemporalExpression... y) {
+                return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NOT_IN, y);
+            }
+
+            public BooleanComparisonX isNotIn(TemporalExpression x, java.util.Date... y) {
                 return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NOT_IN, y);
             }
 
@@ -2322,6 +2362,10 @@ public class XB {
                 return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NULL_OR_IN, y);
             }
 
+            public BooleanComparisonX isNullOrIn(TemporalExpression x, java.util.Date... y) {
+                return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NULL_OR_IN, y);
+            }
+
             public BooleanComparisonX isNullOrIn(TemporalExpression x, String y) {
                 return isNullOrIn(x, NativeQuery.of(y));
             }
@@ -2331,6 +2375,10 @@ public class XB {
             }
 
             public BooleanComparisonX isNullOrNotIn(TemporalExpression x, TemporalExpression... y) {
+                return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NULL_OR_NOT_IN, y);
+            }
+
+            public BooleanComparisonX isNullOrNotIn(TemporalExpression x, java.util.Date... y) {
                 return x == null || y == null ? null : new BooleanComparisonX(x, ComparisonOp.IS_NULL_OR_NOT_IN, y);
             }
 
@@ -2901,6 +2949,16 @@ public class XB {
     }
     // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Predicate expressions">
+    public static PredicateX evaluate(Primitive x, String y) {
+        return x == null || y == null || y.isBlank() ? null : new PredicateX(x, y);
+    }
+
+    public static PredicateX evaluate(Entity x, String y) {
+        return x == null || y == null || y.isBlank() ? null : new PredicateX(x, y);
+    }
+    // </editor-fold>
+
     // <editor-fold defaultstate="collapsed" desc="Scalar Expressions">
     public static EntityScalarX toEntity(Instance x) {
         return Entity.Scalar.cast(x);
@@ -3076,6 +3134,8 @@ public class XB {
 
     public static final NumericScalarX CURRENT_USER_ID = new NumericScalarX(null, SpecialNumericValue.CURRENT_USER_ID);
 
+    public static final NumericScalarX LONG_NUMERIC_ID = new NumericScalarX(null, SpecialNumericValue.LONG_NUMERIC_ID);
+
     public static final TemporalScalarX NULL_TEMPORAL = new TemporalScalarX(null, SpecialTemporalValue.NULL);
 
     public static final TemporalScalarX CURRENT_DATE = new TemporalScalarX(null, SpecialTemporalValue.CURRENT_DATE);
@@ -3104,6 +3164,8 @@ public class XB {
         CURRENT_USER_CODE.setLocalizedLabel(Bundle.SPANISH, "código del usuario actual");
         CURRENT_USER_ID.setLocalizedLabel(Bundle.ENGLISH, "current user ID");
         CURRENT_USER_ID.setLocalizedLabel(Bundle.SPANISH, "ID del usuario actual");
+        LONG_NUMERIC_ID.setLocalizedLabel(Bundle.ENGLISH, "long numeric ID");
+        LONG_NUMERIC_ID.setLocalizedLabel(Bundle.SPANISH, "ID numérico largo");
         TRUTH.setLocalizedLabel(Bundle.ENGLISH, "always");
         TRUTH.setLocalizedLabel(Bundle.SPANISH, "siempre");
         UNTRUTH.setLocalizedLabel(Bundle.ENGLISH, "never");
@@ -3151,6 +3213,10 @@ public class XB {
 
     public static NumericScalarX currentUserId() {
         return CURRENT_USER_ID;
+    }
+
+    public static NumericScalarX longNumericId() {
+        return LONG_NUMERIC_ID;
     }
 
     public static TemporalScalarX nullTemporal() {

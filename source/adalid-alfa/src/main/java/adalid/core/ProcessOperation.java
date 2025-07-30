@@ -501,13 +501,17 @@ public abstract class ProcessOperation extends Operation {
 
     @Override
     public int getDialogSize() {
-        /*
-        return _dialogSize < 0 // menor que 0 equivale al valor predeterminado
-            && _constructionType != null
-            && _onConstructionSuccess != null
-            && _onConstructionSuccess.equals(OnConstructionOperationSuccess.DISPLAY_NEW_INSTANCE) ? 0 : super.getDialogSize();
-        /**/
-        return _dialogSize < 0 && _constructionType != null ? 0 : super.getDialogSize();
+        return _constructionType != null ? 0 : super.getDialogSize();
+    }
+
+    @Override
+    public int getDialogWidth() {
+        return _constructionType != null ? 0 : super.getDialogWidth();
+    }
+
+    @Override
+    public int getDialogHeight() {
+        return _constructionType != null ? 0 : super.getDialogHeight();
     }
 
     /**

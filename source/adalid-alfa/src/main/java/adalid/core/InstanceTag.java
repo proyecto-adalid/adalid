@@ -16,6 +16,29 @@ import adalid.core.enums.*;
 import java.awt.Color;
 
 /**
+ * Lista de etiquetas ordenadas por la longitud de onda del color de fondo, de menor a mayor: (violeta → azul → verde → amarillo → naranja → rojo)
+ *
+ * Aproximación basada en la percepción visual humana del color de fondo.
+ *
+ * <ul>
+ * <li>{@link #PURPLISH} — #ECCFFF (violeta claro, ~400–420 nm)</li>
+ * <li>{@link #PURPLE} — #694382 (violeta, ~420–450 nm)</li>
+ * <li>{@link #BLUISH} — #B3E5FC (azul claro, ~450–475 nm)</li>
+ * <li>{@link #BLUE} — #2196F3 (azul, ~450–475 nm)</li>
+ * <li>{@link #CYANISH} — #B2FFFF (cian claro, ~480–490 nm)</li>
+ * <li>{@link #CYAN} — #00FFFF (cian, ~490–500 nm)</li>
+ * <li>{@link #GREENISH} — #C8E6C9 (verde muy claro, ~500–530 nm)</li>
+ * <li>{@link #LIGHT_GREEN} — #90EE90 (verde claro, ~500–550 nm)</li>
+ * <li>{@link #GREEN} — #689F38 (verde, ~520–560 nm)</li>
+ * <li>{@link #YELLOWISH} — #FEEDAF (amarillo claro, ~570–580 nm)</li>
+ * <li>{@link #YELLOW} — #FBC02D (amarillo, ~570–590 nm)</li>
+ * <li>{@link #SANDY_BEACH} — #FFD8B2 (arena/anaranjado claro, ~590–600 nm)</li>
+ * <li>{@link #ORANGISH} — #FFAD33 (anaranjado, ~600–610 nm)</li>
+ * <li>{@link #ORANGE} — #FF9900 (naranja, ~610–620 nm)</li>
+ * <li>{@link #REDISH} — #FFCDD2 (rojo claro, ~620–650 nm)</li>
+ * <li>{@link #RED} — #D32F2F (rojo, ~650–700 nm)</li>
+ * </ul>
+ *
  * @author Jorge Campins
  */
 public class InstanceTag {

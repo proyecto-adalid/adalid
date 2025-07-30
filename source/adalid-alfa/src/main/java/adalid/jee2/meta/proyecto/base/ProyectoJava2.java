@@ -49,9 +49,12 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
     };
 
     private static final String[] NECESSARY_DAO_ENTITY_NAMES = {
+        "AccesoAnomalo",
+        "AtributoAplicacionAjustable",
         "AccionArchivoCargado",
         "ArchivoAdjunto",
         "ClaseRecurso",
+        // "ClienteServicioWeb",
         "ColumnasOcultas",
         "ConjuntoSegmento",
         "DialogoDinamicoRemoto",
@@ -78,19 +81,25 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
         "RolPaginaEspecial",
         "RolUsuario",
         "RolVistaFuncion",
+        "SeveridadAccesoAnomalo",
         "TareaUsuario",
         "TareaUsuarioCorreo",
+        "TipoAccesoAnomalo",
         "Usuario",
         "UsuarioModulo",
+        "UsuarioPassword",
         "UsuarioSegmento",
+        "UsuarioTipoAccesoAnomalo",
         "VistaFuncion"
     };
 
     // Found 54 matches of import (\w+\.)+\w+Facade\w+; in 17 files.
     // Among them are the following 20 non-enumeration entities.
     private static final String[] NECESSARY_DAF_ENTITY_NAMES = {
+        "AccesoAnomalo",
         "ArchivoAdjunto",
         "ClaseRecurso",
+        // "ClienteServicioWeb",
         "ColumnasOcultas",
         "ConjuntoSegmento",
         "DialogoDinamicoRemoto",
@@ -109,7 +118,9 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
         "RolAplicacion",
         "TareaUsuario",
         "TareaUsuarioCorreo",
+        "TipoAccesoAnomalo",
         "Usuario",
+        "UsuarioTipoAccesoAnomalo",
         "VistaFuncion"
     };
 
@@ -122,6 +133,7 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
         "RastroInforme",
         "RastroProceso",
         "TareaUsuario",
+        "Usuario",
         "VistaFuncionCol"
     };
 
@@ -355,7 +367,8 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
         addSpecialPageCalendarioProcesos();
         addSpecialPageDistribucionTareas();
         addSpecialPageIndicadoresGestion();
-        addSpecialPageMapaSitio();
+        addSpecialPageMapa();
+        addSpecialPageMapaGoogle();
     }
 
     protected final SpecialPage paginaCalendarioProcesos = SpecialPage.of("CalendarioProcesos", "/faces/views/base/code/CalendarioProcesos.xhtml");
@@ -394,17 +407,30 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
         addSpecialPage(paginaIndicadoresGestion);
     }
 
-    protected final SpecialPage paginaMapaSitio = SpecialPage.of("Mapa", "/faces/views/base/code/Mapa.xhtml");
+    protected final SpecialPage paginaMapa = SpecialPage.of("Mapa", "/faces/views/base/code/Mapa.xhtml");
 
-    private void addSpecialPageMapaSitio() {
-        paginaMapaSitio.setIconClass("fa fa-sitemap fa-rotate-270");
-        paginaMapaSitio.setLocalizedLabel(Bundle.ENGLISH, "Site Map");
-        paginaMapaSitio.setLocalizedLabel(Bundle.SPANISH, "Mapa del Sitio");
-        paginaMapaSitio.setLocalizedShortDescription(Bundle.ENGLISH, "Site Map");
-        paginaMapaSitio.setLocalizedShortDescription(Bundle.SPANISH, "Mapa del Sitio");
-        paginaMapaSitio.setPublicView(true);
-        paginaMapaSitio.setStartOption(true);
-        addSpecialPage(paginaMapaSitio);
+    private void addSpecialPageMapa() {
+        paginaMapa.setIconClass("fa fa-sitemap fa-rotate-270");
+        paginaMapa.setLocalizedLabel(Bundle.ENGLISH, "Site Map");
+        paginaMapa.setLocalizedLabel(Bundle.SPANISH, "Mapa del Sitio");
+        paginaMapa.setLocalizedShortDescription(Bundle.ENGLISH, "Site Map");
+        paginaMapa.setLocalizedShortDescription(Bundle.SPANISH, "Mapa del Sitio");
+        paginaMapa.setPublicView(true);
+        paginaMapa.setStartOption(true);
+        addSpecialPage(paginaMapa);
+    }
+
+    protected final SpecialPage paginaMapaGoogle = SpecialPage.of("MapaGoogle", "/faces/views/base/code/MapaGoogle.xhtml");
+
+    private void addSpecialPageMapaGoogle() {
+        paginaMapaGoogle.setIconClass("fa fa-map-marker");
+        paginaMapaGoogle.setLocalizedLabel(Bundle.ENGLISH, "Google Map");
+        paginaMapaGoogle.setLocalizedLabel(Bundle.SPANISH, "Mapa Google");
+        paginaMapaGoogle.setLocalizedShortDescription(Bundle.ENGLISH, "Google Map");
+        paginaMapaGoogle.setLocalizedShortDescription(Bundle.SPANISH, "Mapa Google");
+        paginaMapaGoogle.setPublicView(true);
+        paginaMapaGoogle.setStartOption(false);
+        addSpecialPage(paginaMapaGoogle);
     }
 
     @Override

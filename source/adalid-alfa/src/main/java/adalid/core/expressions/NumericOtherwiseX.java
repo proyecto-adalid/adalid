@@ -131,12 +131,22 @@ public class NumericOtherwiseX extends AbstractConditionalX implements NumericEx
     }
 
     @Override
+    public BooleanComparisonX isIn(Number... y) {
+        return XB.Numeric.Comparison.isIn(this, y);
+    }
+
+    @Override
     public BooleanComparisonX isIn(String y) {
         return XB.Numeric.Comparison.isIn(this, y);
     }
 
     @Override
     public BooleanComparisonX isNotIn(NumericExpression... y) {
+        return XB.Numeric.Comparison.isNotIn(this, y);
+    }
+
+    @Override
+    public BooleanComparisonX isNotIn(Number... y) {
         return XB.Numeric.Comparison.isNotIn(this, y);
     }
 
@@ -251,12 +261,22 @@ public class NumericOtherwiseX extends AbstractConditionalX implements NumericEx
     }
 
     @Override
+    public BooleanComparisonX isNullOrIn(Number... y) {
+        return XB.Numeric.Comparison.isNullOrIn(this, y);
+    }
+
+    @Override
     public BooleanComparisonX isNullOrIn(String y) {
         return XB.Numeric.Comparison.isNullOrIn(this, y);
     }
 
     @Override
     public BooleanComparisonX isNullOrNotIn(NumericExpression... y) {
+        return XB.Numeric.Comparison.isNullOrNotIn(this, y);
+    }
+
+    @Override
+    public BooleanComparisonX isNullOrNotIn(Number... y) {
         return XB.Numeric.Comparison.isNullOrNotIn(this, y);
     }
 

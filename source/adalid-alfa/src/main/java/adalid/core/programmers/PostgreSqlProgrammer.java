@@ -489,6 +489,11 @@ public class PostgreSqlProgrammer extends AbstractSqlProgrammer {
         String arg2 = getSqlExpression(y, queryObject, qualifier, px, true);
         String pattern;
         switch (operator) {
+            case EVALUATE_PREDICATE -> {
+                arg1 = StrUtils.discloseSqlExpression(arg1);
+                arg2 = StrUtils.discloseSqlExpression(arg2);
+                pattern = "evaluate_predicate({0}, {1})";
+            }
             case COALESCE -> {
                 arg1 = StrUtils.discloseSqlExpression(arg1);
                 arg2 = StrUtils.discloseSqlExpression(arg2);

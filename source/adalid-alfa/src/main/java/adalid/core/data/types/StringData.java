@@ -72,6 +72,12 @@ public class StringData extends CharacterPrimitive {
 
     private CharacterExpression _typeNameExpression;
 
+    private ListStyle _listOptionsLabelStyle;
+
+    private ListOptionsSortField _listOptionsSortField;
+
+    private SortOption _listOptionsSortOrder;
+
     private UrlType _urlType = UrlType.UNSPECIFIED;
 
     private DisplayMode _urlDisplayMode = DisplayMode.UNSPECIFIED;
@@ -87,6 +93,8 @@ public class StringData extends CharacterPrimitive {
     private String[] _fileViewerDialogReturnUpdate;
 
     private Boolean _fileUploadAutoStart;
+
+    private Boolean _fileUploadAutoProcess;
 
     private Boolean _fileUploadVirusScan;
 
@@ -576,6 +584,51 @@ public class StringData extends CharacterPrimitive {
     }
 
     /**
+     * @return the list options label style
+     */
+    public ListStyle getListOptionsLabelStyle() {
+        return _listOptionsLabelStyle;
+    }
+
+    /**
+     * @param style the list options label style to set
+     */
+    public void setListOptionsLabelStyle(ListStyle style) {
+        checkScope();
+        _listOptionsLabelStyle = style;
+    }
+
+    /**
+     * @return the list options sort field
+     */
+    public ListOptionsSortField getListOptionsSortField() {
+        return _listOptionsSortField;
+    }
+
+    /**
+     * @param field the list options sort field to set
+     */
+    public void setListOptionsSortField(ListOptionsSortField field) {
+        checkScope();
+        _listOptionsSortField = field;
+    }
+
+    /**
+     * @return the list options sort order
+     */
+    public SortOption getListOptionsSortOrder() {
+        return _listOptionsSortOrder;
+    }
+
+    /**
+     * @param order the list options sort order to set
+     */
+    public void setListOptionsSortOrder(SortOption order) {
+        checkScope();
+        _listOptionsSortOrder = order;
+    }
+
+    /**
      * @return the url type
      */
 //  @Override -- Implements method from: URL (StringProperty)
@@ -792,6 +845,26 @@ public class StringData extends CharacterPrimitive {
     public void setFileUploadAutoStart(boolean autoStart) {
         checkScope();
         _fileUploadAutoStart = autoStart;
+    }
+
+    /**
+     * @return the file-upload auto-process indicator
+     */
+//  @Override -- Implements method from: FileReference (StringProperty/StringParameter)
+    public boolean isFileUploadAutoProcess() {
+        return _fileUploadAutoProcess != null && _fileUploadAutoProcess;
+    }
+
+    public Boolean fileUploadAutoProcess() {
+        return _fileUploadAutoProcess;
+    }
+
+    /**
+     * @param autoProcess the file-upload auto-process indicator to set
+     */
+    public void setFileUploadAutoProcess(boolean autoProcess) {
+        checkScope();
+        _fileUploadAutoProcess = autoProcess;
     }
 
     /**

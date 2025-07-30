@@ -33,6 +33,10 @@ public class TimestampData extends TemporalPrimitive {
 
     private int _precision = Constants.DEFAULT_TIME_PRECISION;
 
+    private boolean _disabledDays;
+
+    private boolean _disabledDates;
+
     private boolean _disabledWeekends;
 
     private boolean _disabledWeekdays;
@@ -72,6 +76,36 @@ public class TimestampData extends TemporalPrimitive {
     public void setPrecision(int precision) {
         checkScope();
         _precision = precision;
+    }
+
+    /**
+     * @return the disabled days indicator
+     */
+    public boolean isDisabledDays() {
+        return _disabledDays || _disabledWeekends || _disabledWeekdays;
+    }
+
+    /**
+     * @param disabled the disabled days indicator to set
+     */
+    public void setDisabledDays(boolean disabled) {
+        checkScope();
+        _disabledDays = disabled;
+    }
+
+    /**
+     * @return the disabled dates indicator
+     */
+    public boolean isDisabledDates() {
+        return _disabledDates || _disabledHolidays;
+    }
+
+    /**
+     * @param disabled the disabled dates indicator to set
+     */
+    public void setDisabledDates(boolean disabled) {
+        checkScope();
+        _disabledDates = disabled;
     }
 
     /**

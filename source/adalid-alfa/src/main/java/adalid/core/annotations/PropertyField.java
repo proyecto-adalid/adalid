@@ -77,6 +77,16 @@ public @interface PropertyField {
     Kleenean hidden() default Kleenean.UNSPECIFIED; // FALSE
 
     /**
+     * hiddenWhenNull indica si la propiedad se oculta, o no, al mostrar el resultado de la consulta en las vistas (páginas) de consulta y registro,
+     * cuando su valor es nulo. Su valor es uno de los elementos de la enumeración Kleenean. Seleccione TRUE si la propiedad se oculta; en caso
+     * contrario, seleccione FALSE. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo.
+     * El valor predeterminado del atributo es FALSE.
+     *
+     * @return hiddenWhenNull
+     */
+    Kleenean hiddenWhenNull() default Kleenean.UNSPECIFIED; // FALSE
+
+    /**
      * create indica si la propiedad es, o no, requerida por la operación insert de las vistas (páginas) de registro. Este elemento es relevante solo
      * si la propiedad es insertable (vea Anotación ColumnField). Su valor es uno de los elementos de la enumeración Kleenean. Seleccione TRUE si la
      * propiedad es requerida por la operación insert; en caso contrario, seleccione FALSE. Alternativamente, omita el elemento o seleccione

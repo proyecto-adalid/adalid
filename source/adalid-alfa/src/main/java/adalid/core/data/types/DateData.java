@@ -31,6 +31,10 @@ public class DateData extends TemporalPrimitive {
         setMaxDate(TimeUtils.jdbcObject("9999-12-31"));
     }
 
+    private boolean _disabledDays;
+
+    private boolean _disabledDates;
+
     private boolean _disabledWeekends;
 
     private boolean _disabledWeekdays;
@@ -38,6 +42,36 @@ public class DateData extends TemporalPrimitive {
     private boolean _disabledHolidays;
 
     private int _yearRange = Constants.DEFAULT_YEAR_RANGE;
+
+    /**
+     * @return the disabled days indicator
+     */
+    public boolean isDisabledDays() {
+        return _disabledDays || _disabledWeekends || _disabledWeekdays;
+    }
+
+    /**
+     * @param disabled the disabled days indicator to set
+     */
+    public void setDisabledDays(boolean disabled) {
+        checkScope();
+        _disabledDays = disabled;
+    }
+
+    /**
+     * @return the disabled dates indicator
+     */
+    public boolean isDisabledDates() {
+        return _disabledDates || _disabledHolidays;
+    }
+
+    /**
+     * @param disabled the disabled dates indicator to set
+     */
+    public void setDisabledDates(boolean disabled) {
+        checkScope();
+        _disabledDates = disabled;
+    }
 
     /**
      * @return the disabled weekends indicator

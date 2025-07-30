@@ -69,6 +69,16 @@ public class ProjectBuilderDictionary extends Dictionary {
         setProperty(lastExecutedUtilityClassName, value);
     }
 
+    private static final String lastSelectedPath = "selectedPath";
+
+    public String getLastSelectedPath() {
+        return getProperty(lastSelectedPath);
+    }
+
+    public void setLastSelectedPath(String value) {
+        setProperty(lastSelectedPath, value);
+    }
+
     @SuppressWarnings("unchecked")
     public Class<? extends ProjectBuilder> getLastExecutedProjectClass() {
         String name = getLastExecutedProjectClassName();

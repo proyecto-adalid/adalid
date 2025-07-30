@@ -266,10 +266,8 @@ public abstract class AbstractJavaWebModule extends AbstractJavaModule implement
             for (Operation operation : businessOperationsList) {
                 switch (operation.getOperationAccess()) {
                     case null -> {
-                        continue;
                     }
                     case UNSPECIFIED, PRIVATE -> {
-                        continue;
                     }
                     default -> {
                         return putPage(entity, DisplayMode.PROCESSING, DisplayFormat.CONSOLE);

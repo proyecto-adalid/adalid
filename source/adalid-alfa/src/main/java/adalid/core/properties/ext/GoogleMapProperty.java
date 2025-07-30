@@ -39,4 +39,14 @@ public class GoogleMapProperty extends StringProperty {
         /**/
     }
 
+    private boolean coordinatesOnly;
+
+    public boolean isCoordinatesOnly() {
+        return coordinatesOnly;
+    }
+
+    public void setCoordinatesOnly(boolean b) {
+        this.coordinatesOnly = b;
+    }
+
 }

@@ -21,6 +21,8 @@ public class EmailConstants {
 
     public static final int MAX_EMAIL_ADDRESS_LENGTH = Constants.MAX_EMAIL_ADDRESS_LENGTH;
 
+    public static final String EMAIL_ADDRESS_LIST_VALIDATOR = "emailAddressListValidator";
+
     public static final String EMAIL_REGEX = Constants.EMAIL_REGEX;
 
     public static final String EMAIL_REGEX_ENGLISH_DESCRIPTION = ""

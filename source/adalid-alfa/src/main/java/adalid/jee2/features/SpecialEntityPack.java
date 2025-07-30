@@ -30,6 +30,8 @@ public interface SpecialEntityPack {
 
     Class<? extends Entity> UserEntityClass = meta.entidad.comun.control.acceso.Usuario.class;
 
+    Class<? extends Entity> RoleEntityClass = meta.entidad.comun.control.acceso.Rol.class;
+
     Class<? extends Entity> VersionEntityClass = meta.entidad.comun.configuracion.basica.VersionAdalid.class;
 
     /**
@@ -91,6 +93,18 @@ public interface SpecialEntityPack {
      * @param clazz clase de la entidad <b>Usuario</b> del proyecto.
      */
     void setUserEntityClass(Class<? extends Entity> clazz);
+
+    /**
+     * @return the role entity class
+     */
+    Class<? extends Entity> getRoleEntityClass();
+
+    /**
+     * El método setRoleEntityClass se utiliza para establecer la clase de la entidad <b>Rol</b> del proyecto.
+     *
+     * @param clazz clase de la entidad <b>Rol</b> del proyecto.
+     */
+    void setRoleEntityClass(Class<? extends Entity> clazz);
 
     /**
      * @return the version entity class

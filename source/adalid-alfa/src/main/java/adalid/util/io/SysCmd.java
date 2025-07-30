@@ -32,4 +32,6 @@ enum SysCmd {
 
     static final boolean singleRuntimeFile = !adalid.util.Utility.WINDOWS;
 
+    static final boolean hashedRuntimeFile = !singleRuntimeFile; // since 31/05/2025
+
 }

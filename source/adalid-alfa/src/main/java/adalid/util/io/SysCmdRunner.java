@@ -148,10 +148,15 @@ public class SysCmdRunner extends Utility {
         if (isNotReleaseScript(command)) {
             addLessInteractiveEnvironmentVariable(scc.env);
         }
+        boolean interactiveConsole = WINDOWS && !scc.command.contains(" start ");
         try {
             log(scc);
             Process process = start(scc);
-            logger.warn("a new window was opened to execute the command or batch script");
+            if (interactiveConsole) {
+                InteractiveConsole.attachTo(process);
+            } else {
+                logger.warn("a new window was opened to execute the command or batch script");
+            }
             deleteOldFiles(scc);
             updateProjectBuilderDictionary(SysCmdRunner.class);
             return process;

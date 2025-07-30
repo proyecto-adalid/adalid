@@ -55,6 +55,8 @@ import meta.entidad.comun.configuracion.basica.ext.ClaseRecurso;
 import meta.entidad.comun.configuracion.basica.ext.Dominio;
 import meta.entidad.comun.configuracion.basica.ext.Funcion;
 import meta.entidad.comun.configuracion.basica.ext.FuncionParametro;
+import meta.entidad.comun.control.acceso.AccesoAnomalo;
+import meta.entidad.comun.control.acceso.AtributoAplicacionAjustable;
 import meta.entidad.comun.control.acceso.ClaseFabricador;
 import meta.entidad.comun.control.acceso.ColumnasOcultas;
 import meta.entidad.comun.control.acceso.ConjuntoSegmento;
@@ -71,13 +73,17 @@ import meta.entidad.comun.control.acceso.RolPaginaEspecial;
 import meta.entidad.comun.control.acceso.RolUsuario;
 import meta.entidad.comun.control.acceso.RolVistaFuncion;
 import meta.entidad.comun.control.acceso.Segmento;
+import meta.entidad.comun.control.acceso.SeveridadAccesoAnomalo;
+import meta.entidad.comun.control.acceso.TipoAccesoAnomalo;
 import meta.entidad.comun.control.acceso.TipoRestriccionFormatos;
 import meta.entidad.comun.control.acceso.TipoRol;
 import meta.entidad.comun.control.acceso.TipoUsuario;
 import meta.entidad.comun.control.acceso.UsuarioFuncion;
 import meta.entidad.comun.control.acceso.UsuarioFuncionPar;
 import meta.entidad.comun.control.acceso.UsuarioModulo;
+import meta.entidad.comun.control.acceso.UsuarioPassword;
 import meta.entidad.comun.control.acceso.UsuarioSegmento;
+import meta.entidad.comun.control.acceso.UsuarioTipoAccesoAnomalo;
 import meta.entidad.comun.control.acceso.ext.Usuario;
 import meta.entidad.comun.operacion.basica.CampoValorTemporal;
 import meta.entidad.comun.operacion.basica.CondicionTarea;
@@ -117,6 +123,10 @@ public class EntidadesBasicas extends Project {
         // </editor-fold>
     }
 
+    protected AccesoAnomalo AccesoAnomalo;
+
+    protected AtributoAplicacionAjustable AtributoAplicacionAjustable;
+
     protected AccionArchivoCargado AccionArchivoCargado;
 
     protected Aplicacion Aplicacion;
@@ -128,6 +138,8 @@ public class EntidadesBasicas extends Project {
     protected CampoValorTemporal CampoValorTemporal;
 
     protected ClaseFabricador ClaseFabricador;
+
+//  protected ClienteServicioWeb ClienteServicioWeb;
 
     protected ClaseJava ClaseJava;
 
@@ -217,6 +229,8 @@ public class EntidadesBasicas extends Project {
 
     protected Segmento Segmento;
 
+    protected SeveridadAccesoAnomalo SeveridadAccesoAnomalo;
+
     protected SeveridadMensaje SeveridadMensaje;
 
     protected SubtipoGrafico SubtipoGrafico;
@@ -226,6 +240,8 @@ public class EntidadesBasicas extends Project {
     protected TareaUsuarioCorreo TareaUsuarioCorreo;
 
     protected TareaVirtual TareaVirtual;
+
+    protected TipoAccesoAnomalo TipoAccesoAnomalo;
 
     protected TipoAgregacion TipoAgregacion;
 
@@ -275,7 +291,11 @@ public class EntidadesBasicas extends Project {
 
     protected UsuarioModulo UsuarioModulo;
 
+    protected UsuarioPassword UsuarioPassword;
+
     protected UsuarioSegmento UsuarioSegmento;
+
+    protected UsuarioTipoAccesoAnomalo UsuarioTipoAccesoAnomalo;
 
     protected VersionAdalid VersionAdalid;
 

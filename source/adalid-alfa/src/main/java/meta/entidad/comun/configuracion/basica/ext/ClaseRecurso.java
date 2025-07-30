@@ -156,6 +156,12 @@ public class ClaseRecurso extends meta.entidad.comun.configuracion.basica.ClaseR
         ordenPresentacion.setLocalizedLabel(ENGLISH, "rendering order");
         ordenPresentacion.setLocalizedLabel(SPANISH, "orden presentación");
         /**/
+        primerNumero.setLocalizedLabel(ENGLISH, "minimum number");
+        primerNumero.setLocalizedLabel(SPANISH, "primer número");
+        /**/
+        ultimoNumero.setLocalizedLabel(ENGLISH, "maximum number");
+        ultimoNumero.setLocalizedLabel(SPANISH, "último número");
+        /**/
         esClaseRecursoInsertable.setLocalizedLabel(ENGLISH, "insertable resource class");
         esClaseRecursoInsertable.setLocalizedLabel(SPANISH, "clase recurso insertable");
         esClaseRecursoInsertable.setLocalizedShortLabel(ENGLISH, "insertable");
@@ -233,7 +239,7 @@ public class ClaseRecurso extends meta.entidad.comun.configuracion.basica.ClaseR
         tab120.newTabField(paqueteClaseRecurso, claseJavaClaseRecurso);
         tab120.newTabField(esClaseRecursoIndependiente, esClaseRecursoSinDetalle, esClaseRecursoConArbol, esClaseRecursoSegmento);
         tab120.newTabField(esClaseRecursoInsertable, esClaseRecursoModificable, esClaseRecursoEliminable, esClaseRecursoExtendida, esEnumeradorConNumero);
-        tab120.newTabField(limiteFilasConsulta, limiteFilasInforme, ordenPresentacion);
+        tab120.newTabField(limiteFilasConsulta, limiteFilasInforme, ordenPresentacion, primerNumero, ultimoNumero);
         /**/
         // <editor-fold defaultstate="collapsed" desc="localization of Funcion's tabs">
         /**/

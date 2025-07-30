@@ -37,6 +37,15 @@ public @interface EntityDocGen {
     Kleenean classDiagram() default Kleenean.UNSPECIFIED; // TRUE
 
     /**
+     * customMadeClassDiagram indica si el diagrama de clases de la entidad es, o no, un diagrama personalizado (custom-made). Su valor es uno de los
+     * elementos de la enumeración Kleenean. Seleccione TRUE si el diagrama es personalizado; en caso contrario, seleccione FALSE. Alternativamente,
+     * omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor predeterminado del atributo es FALSE.
+     *
+     * @return customMadeClassDiagram
+     */
+    Kleenean customMadeClassDiagram() default Kleenean.UNSPECIFIED; // FALSE
+
+    /**
      * stateDiagram indica si se genera, o no, el diagrama de estados de la entidad. Su valor es uno de los elementos de la enumeración Kleenean.
      * Seleccione TRUE para generar el diagrama; en caso contrario, seleccione FALSE. Alternativamente, omita el elemento o seleccione UNSPECIFIED
      * para utilizar el valor predeterminado del atributo. El valor predeterminado del atributo es TRUE.
@@ -44,6 +53,15 @@ public @interface EntityDocGen {
      * @return stateDiagram
      */
     Kleenean stateDiagram() default Kleenean.UNSPECIFIED; // TRUE
+
+    /**
+     * customMadeStateDiagram indica si el diagrama de estados de la entidad es, o no, un diagrama personalizado (custom-made). Su valor es uno de los
+     * elementos de la enumeración Kleenean. Seleccione TRUE si el diagrama es personalizado; en caso contrario, seleccione FALSE. Alternativamente,
+     * omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor predeterminado del atributo es FALSE.
+     *
+     * @return customMadeStateDiagram
+     */
+    Kleenean customMadeStateDiagram() default Kleenean.UNSPECIFIED; // FALSE
 
     /**
      * insertActivityDiagram indica si se genera, o no, el diagrama de actividad de la operación insert de la entidad. Su valor es uno de los
@@ -55,6 +73,16 @@ public @interface EntityDocGen {
     Kleenean insertActivityDiagram() default Kleenean.UNSPECIFIED; // TRUE
 
     /**
+     * customMadeInsertActivityDiagram indica si el diagrama de actividad de la operación insert de la entidad es, o no, un diagrama personalizado
+     * (custom-made). Su valor es uno de los elementos de la enumeración Kleenean. Seleccione TRUE si el diagrama es personalizado; en caso contrario,
+     * seleccione FALSE. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor
+     * predeterminado del atributo es FALSE.
+     *
+     * @return customMadeInsertActivityDiagram
+     */
+    Kleenean customMadeInsertActivityDiagram() default Kleenean.UNSPECIFIED; // FALSE
+
+    /**
      * updateActivityDiagram indica si se genera, o no, el diagrama de actividad de la operación update de la entidad. Su valor es uno de los
      * elementos de la enumeración Kleenean. Seleccione TRUE para generar el diagrama; en caso contrario, seleccione FALSE. Alternativamente, omita el
      * elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor predeterminado del atributo es TRUE.
@@ -62,5 +90,15 @@ public @interface EntityDocGen {
      * @return updateActivityDiagram
      */
     Kleenean updateActivityDiagram() default Kleenean.UNSPECIFIED; // TRUE
+
+    /**
+     * customMadeUpdateActivityDiagram indica si el diagrama de actividad de la operación update de la entidad es, o no, un diagrama personalizado
+     * (custom-made). Su valor es uno de los elementos de la enumeración Kleenean. Seleccione TRUE si el diagrama es personalizado; en caso contrario,
+     * seleccione FALSE. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor
+     * predeterminado del atributo es FALSE.
+     *
+     * @return customMadeUpdateActivityDiagram
+     */
+    Kleenean customMadeUpdateActivityDiagram() default Kleenean.UNSPECIFIED; // FALSE
 
 }

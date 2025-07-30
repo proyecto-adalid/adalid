@@ -15,6 +15,7 @@ package adalid.core.enums;
 /**
  * @author Jorge Campins
  */
+@Deprecated(since = "6.2", forRemoval = true)
 public enum BusinessKeyType {
 
     UNSPECIFIED, CHARACTER_KEY_PROPERTY, NUMERIC_KEY_PROPERTY

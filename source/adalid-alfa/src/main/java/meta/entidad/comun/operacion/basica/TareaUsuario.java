@@ -855,7 +855,7 @@ public class TareaUsuario extends AbstractPersistentEntity {
             // <editor-fold defaultstate="collapsed" desc="localization of Asumir's expressions">
             /**/
             check101.setLocalizedDescription(ENGLISH, "to assume a task, notification must be addressed to the user");
-            check101.setLocalizedDescription(SPANISH, "para asumir una tarea, la notificacion debe estar dirigida al usuario");
+            check101.setLocalizedDescription(SPANISH, "para asumir una tarea, la notificación debe estar dirigida al usuario");
             check101.setLocalizedErrorMessage(ENGLISH, "notification is addressed to another user");
             check101.setLocalizedErrorMessage(SPANISH, "la notificación esta dirigida a otro usuario");
             /**/
@@ -911,14 +911,14 @@ public class TareaUsuario extends AbstractPersistentEntity {
             // <editor-fold defaultstate="collapsed" desc="localization of Abandonar's expressions">
             /**/
             check101.setLocalizedDescription(ENGLISH, "to abandon a task, notification must be addressed to the user");
-            check101.setLocalizedDescription(SPANISH, "para abandonar una tarea, la notificacion debe estar dirigida al usuario");
+            check101.setLocalizedDescription(SPANISH, "para abandonar una tarea, la notificación debe estar dirigida al usuario");
             check101.setLocalizedErrorMessage(ENGLISH, "notification is addressed to another user");
             check101.setLocalizedErrorMessage(SPANISH, "la notificación esta dirigida a otro usuario");
             /**/
             check102.setLocalizedDescription(ENGLISH, "to abandon a task, notification must be addressed to the user responsible for carrying it out");
-            check102.setLocalizedDescription(SPANISH, "para abandonar una tarea, la notificacion debe estar dirigida al usuario responsable de ejecutarla");
+            check102.setLocalizedDescription(SPANISH, "para abandonar una tarea, la notificación debe estar dirigida al usuario responsable de ejecutarla");
             check102.setLocalizedErrorMessage(ENGLISH, "the notification is not addressed to the user responsible for carrying out the task");
-            check102.setLocalizedErrorMessage(SPANISH, "la notificacion no está dirigida al usuario responsable de ejecutar la tarea");
+            check102.setLocalizedErrorMessage(SPANISH, "la notificación no está dirigida al usuario responsable de ejecutar la tarea");
             /**/
             // </editor-fold>
         }
@@ -971,7 +971,7 @@ public class TareaUsuario extends AbstractPersistentEntity {
             // <editor-fold defaultstate="collapsed" desc="localization of Asignar's expressions">
             /**/
             check101.setLocalizedDescription(ENGLISH, "to assign a task, notification must not be addressed to the user");
-            check101.setLocalizedDescription(SPANISH, "para asignar una tarea, la notificacion no debe estar dirigida al usuario");
+            check101.setLocalizedDescription(SPANISH, "para asignar una tarea, la notificación no debe estar dirigida al usuario");
             check101.setLocalizedErrorMessage(ENGLISH, "notification is addressed to your user");
             check101.setLocalizedErrorMessage(SPANISH, "la notificación está dirigida a su usuario");
             /**/
@@ -1029,14 +1029,14 @@ public class TareaUsuario extends AbstractPersistentEntity {
             // <editor-fold defaultstate="collapsed" desc="localization of Relevar's expressions">
             /**/
             check101.setLocalizedDescription(ENGLISH, "to relieve a task, notification must not be addressed to the user");
-            check101.setLocalizedDescription(SPANISH, "para relevar una tarea, la notificacion no debe estar dirigida al usuario");
+            check101.setLocalizedDescription(SPANISH, "para relevar una tarea, la notificación no debe estar dirigida al usuario");
             check101.setLocalizedErrorMessage(ENGLISH, "notification is addressed to your user");
             check101.setLocalizedErrorMessage(SPANISH, "la notificación está dirigida a su usuario");
             /**/
             check102.setLocalizedDescription(ENGLISH, "to relieve a task, notification must be addressed to the user responsible for carrying it out");
-            check102.setLocalizedDescription(SPANISH, "para relevar una tarea, la notificacion debe estar dirigida al usuario responsable de ejecutarla");
+            check102.setLocalizedDescription(SPANISH, "para relevar una tarea, la notificación debe estar dirigida al usuario responsable de ejecutarla");
             check102.setLocalizedErrorMessage(ENGLISH, "the notification is not addressed to the user responsible for carrying out the task");
-            check102.setLocalizedErrorMessage(SPANISH, "la notificacion no está dirigida al usuario responsable de ejecutar la tarea");
+            check102.setLocalizedErrorMessage(SPANISH, "la notificación no está dirigida al usuario responsable de ejecutar la tarea");
             /**/
             // </editor-fold>
         }

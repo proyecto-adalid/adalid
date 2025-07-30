@@ -5315,7 +5315,7 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
             if (errors == 0) {
                 logger.info("errors=" + errors);
             } else {
-                logger.warn("errors=" + errors);
+                logger.error("errors=" + errors);
             }
         }
 

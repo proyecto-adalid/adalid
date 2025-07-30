@@ -123,6 +123,26 @@ public class SpecialEntityPackDelegate implements SpecialEntityPack {
         _userEntityClass = clazz;
     }
 
+    private Class<? extends Entity> _roleEntityClass = SpecialEntityPack.RoleEntityClass;
+
+    /**
+     * @return the role entity class
+     */
+    @Override
+    public Class<? extends Entity> getRoleEntityClass() {
+        return _roleEntityClass;
+    }
+
+    /**
+     * El método setRoleEntityClass se utiliza para establecer la clase de la entidad <b>Rol</b> del proyecto.
+     *
+     * @param clazz clase de la entidad <b>Rol</b> del proyecto.
+     */
+    @Override
+    public void setRoleEntityClass(Class<? extends Entity> clazz) {
+        _roleEntityClass = clazz;
+    }
+
     private Class<? extends Entity> _versionEntityClass = SpecialEntityPack.VersionEntityClass;
 
     /**

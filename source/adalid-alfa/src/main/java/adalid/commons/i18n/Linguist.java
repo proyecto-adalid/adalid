@@ -69,6 +69,14 @@ public interface Linguist {
             && StrUtils.diacriticless(prune(noun)).toLowerCase().equals(StrUtils.diacriticless(prune(anotherNoun)).toLowerCase());
     }
 
+    default String accentuate(String string) {
+        return string;
+    }
+
+    default String accentuate(String string, boolean ion) {
+        return string;
+    }
+
     String capitalize(String noun);
 
     boolean isPlural(String word);

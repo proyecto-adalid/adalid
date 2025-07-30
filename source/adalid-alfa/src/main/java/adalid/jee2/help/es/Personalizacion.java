@@ -28,7 +28,6 @@ public class Personalizacion extends AbstractHelpWriter {
 
     @Override
     public String getHelpPageText() {
-        String url = "/" + getWebProjectName() + directory + "entity/PaginaEspecial." + getWebPageFileExtension();
         String bid = b("Personalización");
         String str = ""
             + "La página " + bid + " es una " + i("Consola de Procesamiento") + " especial "
@@ -36,6 +35,8 @@ public class Personalizacion extends AbstractHelpWriter {
             + ul(
                 b("Cambiar configuración") + ": Cambiar su configuración personal, es decir, su página de inicio, tema de la interfaz gráfica, etc.",
                 b("Cambiar contraseña") + ": Cambiar su contraseña para acceder a la aplicación.",
+                b("Cambiar correo") + ": Cambiar la cuenta de correo electrónico que tiene registrada en la aplicación.",
+                b("Cambiar teléfonos") + ": Cambiar los números telefónicos que tiene registrados en la aplicación.",
                 b("Cargar retrato") + ": Cargar un archivo de imagen (usualmente su retrato) "
                 + "para mostrar como imagen del botón en el " + i("Encabezado de Página") + ".",
                 b("Recortar retrato") + ": Recortar la imagen previamente cargada.",
@@ -59,8 +60,6 @@ public class Personalizacion extends AbstractHelpWriter {
                     + "Por lo general, esta sería una página generada que también se puede abrir desde el " + b("Menú de Inicio") + ".",
                     u("Otra página") + ": abre la página que se especifica en el parámetro " + b("otra página") + ". "
                     + "Por lo general, esta sería una página especial (no generada), que no se puede abrir desde el " + b("Menú de Inicio") + ". "
-                    + "Las páginas especiales se definen utilizando la página de registro de " + a(url, "Páginas Especiales") + " "
-                    + "del menú de " + b("Configuración") + " del módulo " + b("Control de Acceso") + "."
                 ),
                 b("tema") + ": especifica el tema de la interfaz. "
                 + "Un tema es una serie de elementos gráficos que modifican la apariencia externa de la aplicación. "
@@ -80,8 +79,19 @@ public class Personalizacion extends AbstractHelpWriter {
             + "Tal mecanismo de autenticación es muy útil para ambientes de desarrollo y pruebas. "
             + "En ambientes de producción normalmente se utiliza otro mecanismo de autenticación, como LDAP."
             + BR + BR
-            + "Para cambiar su contraseña, escriba su contraseña actual en el campo " + b("contraseña") + ", "
-            + "y luego escriba su nueva contraseña dos veces, en los campos " + b("nueva contraseña") + ". "
+            + "Para cambiar su contraseña, "
+            + "escriba su contraseña actual en el campo " + b("contraseña") + ", "
+            + "y luego escriba su nueva contraseña dos veces, en los campos " + b("nueva contraseña") + " y " + b("confirmación de la contraseña") + ". "
+            + "Finalmente haga clic en el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            + h3("Cambiar correo")
+            + "Para cambiar la cuenta de correo electrónico que tiene registrada en la aplicación, "
+            + "escriba su contraseña actual en el campo " + b("contraseña") + ", "
+            + "y luego escriba su nuevo correo dos veces, en los campos " + b("nuevo correo") + " y " + b("confirmación del correo") + ". "
+            + "Finalmente haga clic en el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            + h3("Cambiar teléfonos")
+            + "Para cambiar los números telefónicos que tiene registrados en la aplicación, "
+            + "escriba su contraseña actual en el campo " + b("contraseña") + ", "
+            + "y luego sus números telefónicos, en los campos " + b("número WhatsApp") + " y " + b("número SMS") + ". "
             + "Finalmente haga clic en el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
             + "";
         /**/

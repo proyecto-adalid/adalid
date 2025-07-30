@@ -13,6 +13,8 @@
 package meta.proyecto.comun;
 
 import adalid.core.*;
+import meta.entidad.comun.control.acceso.AccesoAnomalo;
+import meta.entidad.comun.control.acceso.AtributoAplicacionAjustable;
 import meta.entidad.comun.control.acceso.ClaseFabricador;
 import meta.entidad.comun.control.acceso.ColumnasOcultas;
 import meta.entidad.comun.control.acceso.ConjuntoSegmento;
@@ -29,6 +31,8 @@ import meta.entidad.comun.control.acceso.RolPaginaEspecial;
 import meta.entidad.comun.control.acceso.RolUsuario;
 import meta.entidad.comun.control.acceso.RolVistaFuncion;
 import meta.entidad.comun.control.acceso.Segmento;
+import meta.entidad.comun.control.acceso.SeveridadAccesoAnomalo;
+import meta.entidad.comun.control.acceso.TipoAccesoAnomalo;
 import meta.entidad.comun.control.acceso.TipoRestriccionFormatos;
 import meta.entidad.comun.control.acceso.TipoRol;
 import meta.entidad.comun.control.acceso.TipoUsuario;
@@ -36,7 +40,9 @@ import meta.entidad.comun.control.acceso.Usuario;
 import meta.entidad.comun.control.acceso.UsuarioFuncion;
 import meta.entidad.comun.control.acceso.UsuarioFuncionPar;
 import meta.entidad.comun.control.acceso.UsuarioModulo;
+import meta.entidad.comun.control.acceso.UsuarioPassword;
 import meta.entidad.comun.control.acceso.UsuarioSegmento;
+import meta.entidad.comun.control.acceso.UsuarioTipoAccesoAnomalo;
 import meta.paquete.comun.PaqueteConsultaControlAcceso;
 import meta.paquete.comun.PaqueteProcesamientoControlAcceso;
 import meta.paquete.comun.PaqueteRegistroControlAcceso;
@@ -60,7 +66,13 @@ public class ControlAcceso extends Project {
         // </editor-fold>
     }
 
+    protected AccesoAnomalo AccesoAnomalo;
+
+    protected AtributoAplicacionAjustable AtributoAplicacionAjustable;
+
     protected ClaseFabricador ClaseFabricador;
+
+//  protected ClienteServicioWeb ClienteServicioWeb;
 
     protected ColumnasOcultas ColumnasOcultas;
 
@@ -92,6 +104,10 @@ public class ControlAcceso extends Project {
 
     protected Segmento Segmento;
 
+    protected SeveridadAccesoAnomalo SeveridadAccesoAnomalo;
+
+    protected TipoAccesoAnomalo TipoAccesoAnomalo;
+
     protected TipoRestriccionFormatos TipoRestriccionFormatos;
 
     protected TipoRol TipoRol;
@@ -106,7 +122,11 @@ public class ControlAcceso extends Project {
 
     protected UsuarioModulo UsuarioModulo;
 
+    protected UsuarioPassword UsuarioPassword;
+
     protected UsuarioSegmento UsuarioSegmento;
+
+    protected UsuarioTipoAccesoAnomalo UsuarioTipoAccesoAnomalo;
 
     protected PaqueteConsultaControlAcceso consulta;
 

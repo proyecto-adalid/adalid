@@ -96,6 +96,9 @@ public class Funcion extends AbstractPersistentEntity {
     public BooleanProperty esHeredada;
 
     @ColumnField(nullable = Kleenean.FALSE)
+    public BooleanProperty esCompleja;
+
+    @ColumnField(nullable = Kleenean.FALSE)
     public BooleanProperty esMetodoClase;
 
     @ColumnField(nullable = Kleenean.FALSE)
@@ -146,6 +149,8 @@ public class Funcion extends AbstractPersistentEntity {
         esConstructor.setDefaultValue(false);
         esHeredada.setInitialValue(false);
         esHeredada.setDefaultValue(false);
+        esCompleja.setInitialValue(false);
+        esCompleja.setDefaultValue(false);
         esMetodoClase.setInitialValue(false);
         esMetodoClase.setDefaultValue(false);
         esMetodoInstancia.setInitialValue(false);
@@ -203,6 +208,9 @@ public class Funcion extends AbstractPersistentEntity {
         /**/
         esHeredada.setLocalizedLabel(ENGLISH, "inherited");
         esHeredada.setLocalizedLabel(SPANISH, "heredada");
+        /**/
+        esCompleja.setLocalizedLabel(ENGLISH, "complex");
+        esCompleja.setLocalizedLabel(SPANISH, "compleja");
         /**/
         esMetodoClase.setLocalizedLabel(ENGLISH, "class method");
         esMetodoClase.setLocalizedLabel(SPANISH, "método de clase");

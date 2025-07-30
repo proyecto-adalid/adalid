@@ -171,7 +171,7 @@ public class Constants {
     /**
      * Java email validation using regex. https://howtodoinjava.com/regex/java-regex-validate-email-address/
      */
-    public static final String EMAIL_REGEX = "^[\\w!#$%&’*+/=?`{|}~^-]+(?:\\.[\\w!#$%&’*+/=?`{|}~^-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,6}$";
+    public static final String EMAIL_REGEX = "^[\\p{L}0-9_!#$%&'*+/=?`{|}~^-]+(?:\\.[\\p{L}0-9_!#$%&'*+/=?`{|}~^-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}$";
 
     /**
      * Java phone number validation using regex. https://howtodoinjava.com/java/regex/java-regex-validate-international-phone-numbers/

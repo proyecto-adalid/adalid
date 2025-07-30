@@ -76,12 +76,6 @@ public class ClaseRecurso extends AbstractPersistentEntity {
     @ColumnField(nullable = Kleenean.FALSE)
     public BooleanProperty esClaseRecursoSegmento;
 
-    public IntegerProperty limiteFilasConsulta;
-
-    public IntegerProperty limiteFilasInforme;
-
-    public IntegerProperty ordenPresentacion;
-
     @ColumnField(nullable = Kleenean.FALSE)
     @PropertyField(overlay = Kleenean.TRUE)
     public BooleanProperty esClaseRecursoInsertable;
@@ -105,6 +99,16 @@ public class ClaseRecurso extends AbstractPersistentEntity {
 
     @StringField(maxLength = 20)
     public StringProperty etiquetaHipervinculo;
+
+    public IntegerProperty limiteFilasConsulta;
+
+    public IntegerProperty limiteFilasInforme;
+
+    public IntegerProperty ordenPresentacion;
+
+    public IntegerProperty primerNumero;
+
+    public IntegerProperty ultimoNumero;
 
     @Override
     protected void settleAttributes() {
@@ -210,6 +214,12 @@ public class ClaseRecurso extends AbstractPersistentEntity {
         /**/
         ordenPresentacion.setLocalizedLabel(ENGLISH, "rendering order");
         ordenPresentacion.setLocalizedLabel(SPANISH, "orden presentación");
+        /**/
+        primerNumero.setLocalizedLabel(ENGLISH, "minimum number");
+        primerNumero.setLocalizedLabel(SPANISH, "primer número");
+        /**/
+        ultimoNumero.setLocalizedLabel(ENGLISH, "maximum number");
+        ultimoNumero.setLocalizedLabel(SPANISH, "último número");
         /**/
         esClaseRecursoInsertable.setLocalizedLabel(ENGLISH, "insertable resource class");
         esClaseRecursoInsertable.setLocalizedLabel(SPANISH, "clase recurso insertable");

@@ -99,11 +99,31 @@ public @interface OperationClass {
      * dialogSize especifica el porcentaje del espacio disponible en la ventana actual que ocupa la ventana emergente para ejecutar la operación,
      * cuando se abre la consola de procesamiento como un diálogo. Por lo general, cuando el porcentaje es menor que 50, la ventana emergente será del
      * tamaño mínimo requerido, el cual es 640 x 480 pixeles. Especifique 0 para no abrir la consola de procesamiento como un diálogo. El valor
-     * predeterminado es 0 si la operación es un constructor; de lo contrario, 100.
+     * predeterminado es 100. Este elemento no es relevante si la operación es un constructor; esas operaciones nunca son ejecutadas como un diálogo.
      *
      * @return dialogSize
      */
     int dialogSize() default -1; // menor que 0 equivale al valor predeterminado
+
+    /**
+     * dialogWidth especifica el ancho máximo (en píxeles) de la ventana emergente para ejecutar la operación, cuando se abre la consola de
+     * procesamiento como un diálogo. Debe ser un número entre 640 y 1920. Este elemento se debe especificar conjuntamente con dialogHeight; de no ser
+     * así, el uso y el tamaño de la ventana emergente lo determina el valor de dialogSize. Este elemento no es relevante si la operación es un
+     * constructor; esas operaciones nunca son ejecutadas como un diálogo.
+     *
+     * @return dialogWidth
+     */
+    int dialogWidth() default -1; // menor que 0 equivale al valor predeterminado
+
+    /**
+     * dialogHeight especifica el alto máximo (en píxeles) de la ventana emergente para ejecutar la operación, cuando se abre la consola de
+     * procesamiento como un diálogo. Debe ser un número entre 480 y 1080. Este elemento se debe especificar conjuntamente con dialogWidth; de no ser
+     * así, el uso y el tamaño de la ventana emergente lo determina el valor de dialogSize. Este elemento no es relevante si la operación es un
+     * constructor; esas operaciones nunca son ejecutadas como un diálogo.
+     *
+     * @return dialogHeight
+     */
+    int dialogHeight() default -1; // menor que 0 equivale al valor predeterminado
 
     /**
      * logging especifica cuando se deben registrar pistas de auditoría de la ejecución de la operación. Su valor es uno de los elementos de la

@@ -12,6 +12,8 @@
  */
 package adalid.core.programmers;
 
+import adalid.commons.bundles.Bundle;
+import adalid.commons.i18n.Linguist;
 import adalid.commons.util.*;
 import adalid.core.interfaces.*;
 import org.apache.commons.lang.StringUtils;
@@ -60,8 +62,19 @@ public abstract class AbstractBundleProgrammer extends AbstractProgrammer implem
 
     @Override
     public String getValueString(String string) {
+        return getValueString(string, false, false);
+    }
+
+    @Override
+    public String getValueString(String string, boolean accentuate, boolean ion) {
         if (StringUtils.isBlank(string)) {
             return null;
+        }
+        if (accentuate) {
+            Linguist linguist = Bundle.getLinguist();
+            if (linguist != null) {
+                string = linguist.accentuate(string, ion);
+            }
         }
         String strong = StrUtils.getStringJava(string);
         String strung = StringUtils.replace(strong, "\\b", "\\u0008");

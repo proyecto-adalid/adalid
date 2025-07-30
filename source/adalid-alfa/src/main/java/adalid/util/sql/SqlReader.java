@@ -1339,6 +1339,7 @@ public class SqlReader extends SqlUtil {
             sqlColumn.setType(data_type);
             switch (data_type) {
                 case "number" -> {
+                    sqlColumn.setCategory(SqlDataCategory.NUMERIC);
                     if (numeric_precision > 0) {
                         if (numeric_scale == 0) {
                             if (numeric_precision <= 3) {
@@ -1377,26 +1378,37 @@ public class SqlReader extends SqlUtil {
                         }
                     }
                 }
-                case "blob", "bytea" ->
+                case "blob", "bytea" -> {
+                    sqlColumn.setCategory(SqlDataCategory.BINARY);
                     sqlColumn.setType("blob");
+                }
                 case "\"char\"" -> {
+                    sqlColumn.setCategory(SqlDataCategory.CHARACTER);
                     sqlColumn.setType("char");
                     sqlColumn.setSqlType("char(1)");
                 }
                 case "char", "character", "character varying", "nchar", "nvarchar", "nvarchar2", "varchar", "varchar2", "text" -> {
+                    sqlColumn.setCategory(SqlDataCategory.CHARACTER);
                     sqlColumn.setType("string");
                     sqlColumn.setLength(character_maximum_length);
                     if (character_maximum_length > 0) {
                         sqlColumn.setSqlType(data_type + "(" + character_maximum_length + ")");
                     }
                 }
-                case "smallint", "smallserial" ->
+                case "smallint", "smallserial" -> {
+                    sqlColumn.setCategory(SqlDataCategory.NUMERIC);
                     sqlColumn.setType("short");
-                case "integer", "serial" ->
+                }
+                case "integer", "serial" -> {
+                    sqlColumn.setCategory(SqlDataCategory.NUMERIC);
                     sqlColumn.setType("integer");
-                case "bigint", "bigserial" ->
+                }
+                case "bigint", "bigserial" -> {
+                    sqlColumn.setCategory(SqlDataCategory.NUMERIC);
                     sqlColumn.setType("long");
+                }
                 case "decimal", "numeric", "money" -> {
+                    sqlColumn.setCategory(SqlDataCategory.NUMERIC);
                     sqlColumn.setType("decimal");
                     sqlColumn.setPrecision(numeric_precision);
                     sqlColumn.setScale(numeric_scale);
@@ -1408,13 +1420,20 @@ public class SqlReader extends SqlUtil {
                         }
                     }
                 }
-                case "real" ->
+                case "real" -> {
+                    sqlColumn.setCategory(SqlDataCategory.NUMERIC);
                     sqlColumn.setType("float");
-                case "double precision" ->
+                }
+                case "double precision" -> {
+                    sqlColumn.setCategory(SqlDataCategory.NUMERIC);
                     sqlColumn.setType("double");
-                case "date" ->
+                }
+                case "date" -> {
+                    sqlColumn.setCategory(SqlDataCategory.DATE);
                     sqlColumn.setType("date");
+                }
                 case "timestamp", "timestamp with time zone", "timestamp without time zone" -> {
+                    sqlColumn.setCategory(SqlDataCategory.TIMESTAMP);
                     sqlColumn.setType("timestamp");
                     sqlColumn.setPrecision(datetime_precision);
                     if (datetime_precision > 0) {
@@ -1777,28 +1796,41 @@ public class SqlReader extends SqlUtil {
             sqlColumn.setSqlType(data_type);
             sqlColumn.setType(data_type);
             switch (data_type) {
-                case "boolean" ->
+                case "boolean" -> {
+                    sqlColumn.setCategory(SqlDataCategory.BOOLEAN);
                     sqlColumn.setType("boolean");
-                case "blob", "bytea" ->
+                }
+                case "blob", "bytea" -> {
+                    sqlColumn.setCategory(SqlDataCategory.BINARY);
                     sqlColumn.setType("blob");
+                }
                 case "\"char\"" -> {
+                    sqlColumn.setCategory(SqlDataCategory.CHARACTER);
                     sqlColumn.setType("char");
                     sqlColumn.setSqlType("char(1)");
                 }
                 case "char", "character", "character varying", "varchar", "text" -> {
+                    sqlColumn.setCategory(SqlDataCategory.CHARACTER);
                     sqlColumn.setType("string");
                     sqlColumn.setLength(character_maximum_length);
                     if (character_maximum_length > 0) {
                         sqlColumn.setSqlType(data_type + "(" + character_maximum_length + ")");
                     }
                 }
-                case "smallint", "smallserial" ->
+                case "smallint", "smallserial" -> {
+                    sqlColumn.setCategory(SqlDataCategory.NUMERIC);
                     sqlColumn.setType("short");
-                case "integer", "serial" ->
+                }
+                case "integer", "serial" -> {
+                    sqlColumn.setCategory(SqlDataCategory.NUMERIC);
                     sqlColumn.setType("integer");
-                case "bigint", "bigserial" ->
+                }
+                case "bigint", "bigserial" -> {
+                    sqlColumn.setCategory(SqlDataCategory.NUMERIC);
                     sqlColumn.setType("long");
+                }
                 case "decimal", "numeric", "money" -> {
+                    sqlColumn.setCategory(SqlDataCategory.NUMERIC);
                     sqlColumn.setType("decimal");
                     sqlColumn.setPrecision(numeric_precision);
                     sqlColumn.setScale(numeric_scale);
@@ -1810,13 +1842,20 @@ public class SqlReader extends SqlUtil {
                         }
                     }
                 }
-                case "real" ->
+                case "real" -> {
+                    sqlColumn.setCategory(SqlDataCategory.NUMERIC);
                     sqlColumn.setType("float");
-                case "double precision" ->
+                }
+                case "double precision" -> {
+                    sqlColumn.setCategory(SqlDataCategory.NUMERIC);
                     sqlColumn.setType("double");
-                case "date" ->
+                }
+                case "date" -> {
+                    sqlColumn.setCategory(SqlDataCategory.DATE);
                     sqlColumn.setType("date");
+                }
                 case "time", "time with time zone", "time without time zone" -> {
+                    sqlColumn.setCategory(SqlDataCategory.TIME);
                     sqlColumn.setType("time");
                     sqlColumn.setPrecision(datetime_precision);
                     if (datetime_precision > 0) {
@@ -1829,6 +1868,7 @@ public class SqlReader extends SqlUtil {
                     }
                 }
                 case "timestamp", "timestamp with time zone", "timestamp without time zone" -> {
+                    sqlColumn.setCategory(SqlDataCategory.TIMESTAMP);
                     sqlColumn.setType("timestamp");
                     sqlColumn.setPrecision(datetime_precision);
                     if (datetime_precision > 0) {

@@ -17,11 +17,13 @@ import ${package}.meta.modulo.*;
 import meta.proyecto.comun.*;
 
 /**
- * @author ADALID meta-jee2-archetype, version 6.1.0
+ * @author ADALID meta-jee2-archetype, version 6.2.0
  */
 public abstract class Maestro extends ProyectoPrime {
 
-    public static final String ACRONYM = "jee2";
+    public static final String ACRONYM = "${artifactId}";
+
+    public static final String PACKAGE = "${package}";
 
     /**
      * Guía de Operación, Proyecto Adalid, Plataforma jee2
@@ -77,6 +79,13 @@ public abstract class Maestro extends ProyectoPrime {
         setHelpFileAutoName(HelpFileAutoName.ENTITY);
         setHelpFileAutoType("xhtml");
         /**/
+    }
+
+    @Override
+    public void configureGenerator() {
+        super.configureGenerator();
+//      setDatabaseName(ACRONYM);
+//      setRootPackageName(PACKAGE);
     }
 
     @ProjectModule(menu = Kleenean.TRUE, role = Kleenean.TRUE)

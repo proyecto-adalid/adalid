@@ -60,9 +60,9 @@ public class UsuarioModulo extends AbstractPersistentEntity {
         setLocalizedCollectionLabel(ENGLISH, "User/Module Associations");
         setLocalizedCollectionLabel(SPANISH, "Asociaciones Usuario/Módulo");
         /**/
-        setLocalizedCollectionLabel(ENGLISH, usuario, "Módulos by User");
+        setLocalizedCollectionLabel(ENGLISH, usuario, "Modules by User");
         setLocalizedCollectionLabel(SPANISH, usuario, "Módulos por Usuario");
-        setLocalizedCollectionShortLabel(ENGLISH, usuario, "Módulos");
+        setLocalizedCollectionShortLabel(ENGLISH, usuario, "Modules");
         setLocalizedCollectionShortLabel(SPANISH, usuario, "Módulos");
         /**/
         setLocalizedDescription(ENGLISH, "Each instance of " + b("User/Module Associations") + " represents a "

@@ -200,6 +200,51 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
         }
     }
 
+    @Override // since 19/04/2025
+    public List<Key> getKeysList() {
+        List<Key> list = super.getKeysList();
+        if (isRootInstance()) {
+            if (InheritanceMappingStrategy.SINGLE_TABLE.equals(_inheritanceMappingStrategy)) {
+                List<Class<?>> subclasses = getSubclassesList();
+                if (subclasses.isEmpty()) {
+//                  return list;
+                } else {
+//                  logger.warn(getFullName() + " " + subclasses + " " + list);
+                    list.addAll(getSingleKeysList(getDeclaringProject(), subclasses));
+                }
+            }
+        }
+        return list;
+    }
+
+    private List<Key> getSingleKeysList(Project project, List<Class<?>> subclasses) {
+        List<Key> list = new ArrayList<>();
+        Entity entity;
+        Class<?> type;
+        Field field;
+        Class<?> clazz;
+        PersistentEntity pent;
+        InheritanceMappingStrategy ims;
+        for (Class<?> subclass : subclasses) {
+            entity = project.getEntity(subclass);
+            type = entity.getDataType();
+            for (Key key : entity.getKeysList()) {
+                field = key.getDeclaringField();
+                clazz = field.getDeclaringClass();
+                if (clazz.getSimpleName().equals(type.getSimpleName())) { // comparison of simple names from 09/02/2023
+//                  logger.info("\t+" + entity.getFullName() + " " + key);
+                    list.add(key);
+                }
+            }
+            pent = entity instanceof PersistentEntity ? (PersistentEntity) entity : null;
+            ims = pent == null ? null : pent.getInheritanceMappingStrategy();
+            if (InheritanceMappingStrategy.SINGLE_TABLE.equals(ims)) {
+                list.addAll(getSingleKeysList(project, entity.getSubclassesList()));
+            }
+        }
+        return list;
+    }
+
     /**
      * @return the properties that are columns of a unique key
      */
@@ -478,19 +523,21 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
                 logger.error(message);
                 Project.increaseParserErrorCount();
             }
-            propertyNames = key.dubiousPropertyNames(this);
-            if (!propertyNames.isEmpty()) {
-                join = StringUtils.join(propertyNames, " and ");
-                message = key.getFullName() + " is a dubious key";
-                if (propertyNames.size() == 1) {
-                    message += "; " + join;
-                    message += " is a dubious key field for " + name;
-                } else if (propertyNames.size() > 1) {
-                    message += "; " + StringUtils.replace(join, " and ", ", ", propertyNames.size() - 2);
-                    message += " are dubious key fields for " + name;
+            if (isDubiousKeyFieldsWarningsEnabled()) {
+                propertyNames = key.dubiousPropertyNames(this);
+                if (!propertyNames.isEmpty()) {
+                    join = StringUtils.join(propertyNames, " and ");
+                    message = key.getFullName() + " is a dubious key";
+                    if (propertyNames.size() == 1) {
+                        message += "; " + join;
+                        message += " is a dubious key field for " + name;
+                    } else if (propertyNames.size() > 1) {
+                        message += "; " + StringUtils.replace(join, " and ", ", ", propertyNames.size() - 2);
+                        message += " are dubious key fields for " + name;
+                    }
+                    logger.warn(message);
+                    Project.increaseParserWarningCount();
                 }
-                logger.warn(message);
-                Project.increaseParserWarningCount();
             }
         }
     }
@@ -865,10 +912,20 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
         if (isAbstractClass() && InheritanceMappingStrategy.TABLE_PER_CLASS.equals(_inheritanceMappingStrategy)) {
             return false;
         }
+        /* until 19/04/2025
         Entity base = getBaseRoot();
         PersistentEntity pent = base instanceof PersistentEntity ? (PersistentEntity) base : null;
         InheritanceMappingStrategy ims = pent == null ? null : pent.getInheritanceMappingStrategy();
         return !InheritanceMappingStrategy.SINGLE_TABLE.equals(ims);
+        /**/
+        return getSingleParent() == null;
+
+    }
+
+    @Override
+    public PersistentEntity getSingleParent() {
+        Entity base = getBaseRoot();
+        return base instanceof PersistentEntity pe && InheritanceMappingStrategy.SINGLE_TABLE.equals(pe.getInheritanceMappingStrategy()) ? pe : null;
     }
 
     /**
@@ -934,17 +991,28 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
      */
     @Override
     public List<Property> getColumnsList() {
+        return columnsList(false);
+    }
+
+    private List<Property> columnsList(boolean validKeyColumns) {
         List<Property> list = new ArrayList<>();
         Entity base = getBaseRoot();
         PersistentEntity pent = base instanceof PersistentEntity ? (PersistentEntity) base : null;
         InheritanceMappingStrategy baseIMS = pent == null ? null : pent.getInheritanceMappingStrategy();
-        if (InheritanceMappingStrategy.SINGLE_TABLE.equals(baseIMS)) {
-            return list;
-        }
-        if (InheritanceMappingStrategy.JOINED.equals(baseIMS)) {
-            list.addAll(getJoinedPropertiesList());
-        } else {
-            list.addAll(getPropertiesList());
+        switch (baseIMS) {
+            case null ->
+                list.addAll(getPropertiesList());
+            case SINGLE_TABLE -> {
+                if (validKeyColumns) {
+                    list.addAll(getJoinedPropertiesList());
+                } else {
+                    return list;
+                }
+            }
+            case JOINED ->
+                list.addAll(getJoinedPropertiesList());
+            default ->
+                list.addAll(getPropertiesList());
         }
         if (InheritanceMappingStrategy.SINGLE_TABLE.equals(_inheritanceMappingStrategy)) {
             list.addAll(getSinglePropertiesList(getDeclaringProject(), getSubclassesList()));
@@ -960,6 +1028,14 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
             columns.add(property);
         }
         return columns;
+    }
+
+    /**
+     * @return the properties that can be used as key columns
+     */
+    @Override
+    public List<Property> getValidKeyColumnsList() {
+        return columnsList(true);
     }
 
     /**
@@ -1145,8 +1221,12 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
         Class<?> clazz;
         Class<?> baseTableClass = getBaseTableClass();
         boolean joinedTable = isJoinedTable();
+        boolean trigger = Checkpoint.DATABASE_TRIGGER.equals(checkpoint);
         for (Expression expression : getExpressionsList()) {
             if (expression instanceof Check check) {
+                if (trigger && check.containsPredicate()) {
+                    continue;
+                }
                 point = check.getCheckpoint();
                 if (checkpoint == null || checkpoint.equals(point) || Checkpoint.UNSPECIFIED.equals(point) || Checkpoint.WHEREVER_POSSIBLE.equals(point)) {
                     field = expression.getDeclaringField();

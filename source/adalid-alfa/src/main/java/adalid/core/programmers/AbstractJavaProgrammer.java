@@ -432,6 +432,8 @@ public abstract class AbstractJavaProgrammer extends AbstractProgrammer implemen
             }
             case CURRENT_USER_ID ->
                 string = "getCurrentUserId()";
+            case LONG_NUMERIC_ID ->
+                string = "getLongNumericId()";
             default -> {
                 return null;
             }
@@ -688,12 +690,14 @@ public abstract class AbstractJavaProgrammer extends AbstractProgrammer implemen
         String[] sqlExpressions = {
             sqlProgrammer.getSpecialCharacterValue(SpecialCharacterValue.CONTENT_ROOT_DIR),
             sqlProgrammer.getSpecialNumericValue(SpecialNumericValue.CURRENT_USER_ID),
+            sqlProgrammer.getSpecialNumericValue(SpecialNumericValue.LONG_NUMERIC_ID),
             sqlProgrammer.getSpecialCharacterValue(SpecialCharacterValue.CURRENT_USER_CODE)
         };
         // TODO: include CURRENT_USER?
         String[] javaExpressions = {
             "'\" + " + getSpecialCharacterValue(SpecialCharacterValue.CONTENT_ROOT_DIR) + " + \"'",
             " \" + " + getSpecialNumericValue(SpecialNumericValue.CURRENT_USER_ID) + " + \" ",
+            " \" + " + getSpecialNumericValue(SpecialNumericValue.LONG_NUMERIC_ID) + " + \" ",
             "'\" + " + getSpecialCharacterValue(SpecialCharacterValue.CURRENT_USER_CODE) + " + \"'"
         };
         return StringUtils.replaceEachRepeatedly(expression, sqlExpressions, javaExpressions);
@@ -978,6 +982,9 @@ public abstract class AbstractJavaProgrammer extends AbstractProgrammer implemen
         String arg2 = getJavaExpression(y, px, true);
         String pattern;
         switch (operator) {
+            case EVALUATE_PREDICATE:
+                pattern = call("getPredicator().evaluatePredicate", 2);
+                break;
             case COALESCE:
             case NULLIF:
             case MAXIMUM:

@@ -222,6 +222,8 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     private final List<String> _predefinedHeaderBannerNames = new ArrayList<>();
 
+    protected final StrongPasswordValidatorRules strongPasswordValidatorRules = new StrongPasswordValidatorRules();
+
     protected final JobSchedule taskNotifierSchedule = new JobSchedule("taskNotifierSchedule");
 
     protected final JobSchedule dailyProcessSchedule = new JobSchedule("dailyProcessSchedule");
@@ -378,6 +380,10 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
         _predefinedHeaderBannerNames.add(imageFile.getImageFileName());
     }
 
+    public StrongPasswordValidatorRules getStrongPasswordValidatorRules() {
+        return strongPasswordValidatorRules;
+    }
+
     private void initializeJobSchedules() {
         addJobSchedule(taskNotifierSchedule);
         addJobSchedule(dailyProcessSchedule);
@@ -481,7 +487,9 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     private String _projectFilterSnippetPath;
 
-    private int _projectChangeForgottenPasswordTimeout = 15;
+    private int _projectChangeForgottenPasswordTimeout = 2;
+
+    private int _twoFactorVerificationTimeout = 2;
 
     private boolean _multiApplication;
 
@@ -491,9 +499,17 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     private boolean _flushAfterEachDelete = true;
 
+    private boolean _anomalousAccessMonitoringEnabled = true;
+
     private boolean _internetAccessAllowed;
 
     private boolean _roleWebAppDissociationAllowed;
+
+    private boolean _twoFactorAuthenticationEnabled;
+
+    private boolean _googleAuthenticatorEnabled;
+
+    private boolean _googleAuthenticatorRestfulEnabled;
 
     private boolean _googleFirebaseEnabled;
 
@@ -524,6 +540,8 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
     private boolean _projectChangeForgottenPasswordEnabled = true;
 
     private boolean _projectChangeOwnEmailEnabled = true;
+
+    private boolean _projectChangeOwnPhoneEnabled = true;
 
     private boolean _exporterShellEnabled;
 
@@ -944,6 +962,23 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
     }
 
     /**
+     * @return true if anomalous access monitoring should be enabled; false otherwise
+     */
+    public boolean isAnomalousAccessMonitoringEnabled() {
+        return _anomalousAccessMonitoringEnabled;
+    }
+
+    /**
+     * El método setAnomalousAccessMonitoringEnabled se utiliza para especificar si el proyecto generado tiene habilitado, o no, el monitoreo de
+     * accesos anómalos. El valor predeterminado de esta propiedad es true (monitoreo habilitado).
+     *
+     * @param enabled true, si el proyecto generado debe tener habilitado el monitoreo de accesos anómalos ; de lo contrario false.
+     */
+    public void setAnomalousAccessMonitoringEnabled(boolean enabled) {
+        _anomalousAccessMonitoringEnabled = enabled;
+    }
+
+    /**
      * @return true if internet access should be allowed; false otherwise
      */
     public boolean isInternetAccessAllowed() {
@@ -980,6 +1015,98 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      */
     public void setRoleWebAppDissociationAllowed(boolean allowed) {
         _roleWebAppDissociationAllowed = allowed;
+    }
+
+    /**
+     * @return true if 2-Factor Authentication should be enabled; false otherwise
+     */
+    public boolean isTwoFactorAuthenticationEnabled() {
+        return isRandomAuthenticatorEnabled() || isGoogleAuthenticatorEnabled();
+    }
+
+    /**
+     * @return true if 2-Factor Authenticator should be disabled; false otherwise
+     */
+    public boolean isTwoFactorAuthenticationDisabled() {
+        return !isTwoFactorAuthenticationEnabled();
+    }
+
+    /**
+     * El método setTwoFactorAuthenticationEnabled se utiliza para especificar si el proyecto generado utiliza, o no, Autenticación de 2 Fases(2FA).
+     * El valor predeterminado de esta propiedad es false (no utiliza Autenticación de 2 Fases).
+     *
+     * @param enabled true, si el proyecto generado utiliza Google Authenticator; de lo contrario false.
+     */
+    public void setTwoFactorAuthenticationEnabled(boolean enabled) {
+        _twoFactorAuthenticationEnabled = enabled;
+    }
+
+    /**
+     * @return true if Random Authenticator should be enabled; false otherwise
+     */
+    public boolean isRandomAuthenticatorEnabled() {
+        return _twoFactorAuthenticationEnabled && (isProjectMailingEnabled() || isProjectTextingEnabled());
+    }
+
+    /**
+     * @return true if Random Authenticator should be disabled; false otherwise
+     */
+    public boolean isRandomAuthenticatorDisabled() {
+        return !isRandomAuthenticatorEnabled();
+    }
+
+    /**
+     * @return true if Google Authenticator should be enabled; false otherwise
+     */
+    public boolean isGoogleAuthenticatorEnabled() {
+        return _twoFactorAuthenticationEnabled && _googleAuthenticatorEnabled;
+    }
+
+    /**
+     * @return true if Google Authenticator should be disabled; false otherwise
+     */
+    public boolean isGoogleAuthenticatorDisabled() {
+        return !isGoogleAuthenticatorEnabled();
+    }
+
+    /**
+     * El método setGoogleAuthenticatorEnabled se utiliza para especificar si el proyecto generado utiliza, o no, Google Authenticator. El valor
+     * predeterminado de esta propiedad es false (no utiliza Google Authenticator).
+     *
+     * @param enabled true, si el proyecto generado utiliza Google Authenticator; de lo contrario false.
+     */
+    public void setGoogleAuthenticatorEnabled(boolean enabled) {
+        _googleAuthenticatorEnabled = enabled;
+        if (enabled) {
+            _twoFactorAuthenticationEnabled = true;
+        }
+    }
+
+    /**
+     * @return true if Google Authenticator should be enabled for RESTful web services; false otherwise
+     */
+    public boolean isGoogleAuthenticatorRestfulEnabled() {
+        return _webServicesEnabled && _twoFactorAuthenticationEnabled && _googleAuthenticatorRestfulEnabled;
+    }
+
+    /**
+     * @return true if Google AuthenticatorRestful should be disabled for RESTful web services; false otherwise
+     */
+    public boolean isGoogleAuthenticatorRestfulDisabled() {
+        return !isGoogleAuthenticatorRestfulEnabled();
+    }
+
+    /**
+     * El método setGoogleAuthenticatorRestfulEnabled se utiliza para especificar si el proyecto generado utiliza, o no, Google Authenticator en los
+     * servicios web RESTful. El valor predeterminado de esta propiedad es false (no utiliza Google Authenticator).
+     *
+     * @param enabled true, si el proyecto generado utiliza Google Authenticator en servicios web RESTful; de lo contrario false.
+     */
+    public void setGoogleAuthenticatorRestfulEnabled(boolean enabled) {
+        _googleAuthenticatorRestfulEnabled = enabled;
+        if (enabled) {
+            _twoFactorAuthenticationEnabled = true;
+        }
     }
 
     /**
@@ -1258,9 +1385,9 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     /**
      * El método setProjectChangeOwnPasswordEnabled se utiliza para especificar si el proyecto generado debe tener habilitada, o no, la función de
-     * cambio de las propias contraseñas de usuario. Esa función permite a cada usuario cambiar su propia contraseña, pero solo si recuerda su
-     * contraseña actual. Este atributo es relevante solo si el tipo de dominio de seguridad del proyecto es JDBC, en cuyo caso su valor
-     * predeterminado es true (función habilitada).
+     * cambio de contraseña del propio usuario. Esa función permite a cada usuario cambiar su propia contraseña, pero solo si recuerda su contraseña
+     * actual. Este atributo es relevante solo si el tipo de dominio de seguridad del proyecto es JDBC, en cuyo caso su valor predeterminado es true
+     * (función habilitada).
      *
      * @param enabled true, si el proyecto generado debe tener habilitada la función de cambio de las propias contraseñas de usuario; de lo contrario
      * false.
@@ -1278,13 +1405,12 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     /**
      * El método setProjectChangeForgottenPasswordEnabled se utiliza para especificar si el proyecto generado debe tener habilitada, o no, la función
-     * de cambio de contraseñas olvidadas de usuario. Esa función permite, a cada usuario que tenga registrada una cuenta de correo electrónico,
-     * cambiar su propia contraseña, sin tener que recordar su contraseña actual; para ello requiere acceso a algún servidor de correo electrónico a
-     * través de Internet. Este atributo es relevante solo si el tipo de dominio de seguridad del proyecto es JDBC, en cuyo caso su valor
-     * predeterminado es true (función habilitada).
+     * de cambio de contraseñas olvidadas. Esa función permite, a cada usuario que tenga registrada una cuenta de correo electrónico, cambiar su
+     * propia contraseña, sin tener que recordar su contraseña actual; para ello requiere acceso a algún servidor de correo electrónico a través de
+     * Internet. Este atributo es relevante solo si el tipo de dominio de seguridad del proyecto es JDBC, en cuyo caso su valor predeterminado es true
+     * (función habilitada).
      *
-     * @param enabled true, si el proyecto generado debe tener habilitada la función de cambio de contraseñas olvidadas de usuario; de lo contrario
-     * false.
+     * @param enabled true, si el proyecto generado debe tener habilitada la función de cambio de contraseñas olvidadas; de lo contrario false.
      */
     public void setProjectChangeForgottenPasswordEnabled(boolean enabled) {
         _projectChangeForgottenPasswordEnabled = enabled;
@@ -1299,33 +1425,69 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     /**
      * El método setProjectChangeForgottenPasswordTimeout se utiliza para especificar el tiempo de espera, expresado en minutos, de la función de
-     * cambio de contraseñas olvidadas de usuario. El tiempo de espera predeterminado es de 15 minutos.
+     * cambio de contraseñas olvidadas. El tiempo de espera predeterminado es de 2 minutos.
      *
-     * @param timeout tiempo de espera, expresado en minutos. Debe ser un número entre 5 y 60. Si es menor que 5 se utiliza 5; si es mayor que 60 se
-     * utiliza 60.
+     * @param timeout tiempo de espera, expresado en minutos. Debe ser un número entre 1 y 10. Si es menor que 1 se utiliza 1; si es mayor que 10 se
+     * utiliza 10.
      */
     public void setProjectChangeForgottenPasswordTimeout(int timeout) {
-        _projectChangeForgottenPasswordTimeout = timeout < 5 ? 5 : timeout > 60 ? 60 : timeout;
+        _projectChangeForgottenPasswordTimeout = timeout < 1 ? 1 : timeout > 10 ? 10 : timeout;
+    }
+
+    /**
+     * @return the two-factor OTP verification timeout
+     */
+    public int getTwoFactorVerificationTimeout() {
+        return _twoFactorVerificationTimeout;
+    }
+
+    /**
+     * El método setTwoFactorVerificationTimeout se utiliza para especificar el tiempo de espera, expresado en minutos, de la función de verificación
+     * del código enviado por correo o SMS. El tiempo de espera predeterminado es de 2 minutos.
+     *
+     * @param timeout tiempo de espera, expresado en minutos. Debe ser un número entre 1 y 10. Si es menor que 1 se utiliza 1; si es mayor que 10 se
+     * utiliza 10.
+     */
+    public void setTwoFactorVerificationTimeout(int timeout) {
+        _twoFactorVerificationTimeout = timeout < 1 ? 1 : timeout > 10 ? 10 : timeout;
     }
 
     /**
      * @return true if project change own email feature should be enabled; false otherwise
      */
     public boolean isProjectChangeOwnEmailEnabled() {
-        return _projectChangeOwnEmailEnabled && SecurityRealmType.JDBC.equals(getSecurityRealmType());
+        return _projectChangeOwnEmailEnabled;
     }
 
     /**
      * El método setProjectChangeOwnEmailEnabled se utiliza para especificar si el proyecto generado debe tener habilitada, o no, la función de cambio
-     * de los propios correos electrónicos de usuario. Esa función permite a cada usuario cambiar su propio correo electrónico, pero solo si recuerda
-     * su contraseña actual. Este atributo es relevante solo si el tipo de dominio de seguridad del proyecto es JDBC, en cuyo caso su valor
-     * predeterminado es true (función habilitada).
+     * de correos electrónicos del propio usuario. Esa función permite a cada usuario cambiar su propio correo electrónico, pero solo si recuerda su
+     * contraseña actual. Su valor predeterminado es true (función habilitada).
      *
-     * @param enabled true, si el proyecto generado debe tener habilitada la función de cambio de los propios correos electrónicos de usuario; de lo
+     * @param enabled true, si el proyecto generado debe tener habilitada la función de cambio de correos electrónicos del propio usuario; de lo
      * contrario false.
      */
     public void setProjectChangeOwnEmailEnabled(boolean enabled) {
         _projectChangeOwnEmailEnabled = enabled;
+    }
+
+    /**
+     * @return true if project change own phone feature should be enabled; false otherwise
+     */
+    public boolean isProjectChangeOwnPhoneEnabled() {
+        return _projectChangeOwnPhoneEnabled;
+    }
+
+    /**
+     * El método setProjectChangeOwnPhoneEnabled se utiliza para especificar si el proyecto generado debe tener habilitada, o no, la función de cambio
+     * de números telefónicos del propio usuario. Esa función permite a cada usuario cambiar sus propios números telefónicos, pero solo si recuerda su
+     * contraseña actual. Su valor predeterminado es true (función habilitada).
+     *
+     * @param enabled true, si el proyecto generado debe tener habilitada la función de cambio de números telefónicos del propio usuario; de lo
+     * contrario false.
+     */
+    public void setProjectChangeOwnPhoneEnabled(boolean enabled) {
+        _projectChangeOwnPhoneEnabled = enabled;
     }
 
     /**

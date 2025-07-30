@@ -38,6 +38,17 @@ public @interface FileReference {
     Kleenean autoStart() default Kleenean.UNSPECIFIED; // false;
 
     /**
+     * autoProcess específica si la operación de negocio que hace la carga debe, o no, ejecutarse automáticamente al cargar los archivos. Este
+     * elemento es relevante solo si el valor especificado, o determinado, para el elemento fileLimit es 1. Su valor es uno de los elementos de la
+     * enumeración Kleenean. Seleccione TRUE para ejecutar la operación de negocio automáticamente; en caso contrario, seleccione FALSE.
+     * Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor predeterminado del
+     * atributo es FALSE.
+     *
+     * @return autoProcess
+     */
+    Kleenean autoProcess() default Kleenean.UNSPECIFIED; // false;
+
+    /**
      * virusScan específica si la operación de carga debe, o no, escanear los archivos cargados. Su valor es uno de los elementos de la enumeración
      * Kleenean. Seleccione TRUE para escanear los archivos cargados; en caso contrario, seleccione FALSE. Alternativamente, omita el elemento o
      * seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor predeterminado del atributo es FALSE.

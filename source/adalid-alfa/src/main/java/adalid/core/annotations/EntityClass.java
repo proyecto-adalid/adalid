@@ -98,6 +98,16 @@ public @interface EntityClass {
 //  String propertiesSuffix() default "";
 //
     /**
+     * hierarchicalKey especifica la posición relativa de la entidad dentro de la jerarquía de clases a la que pertenece. Se utiliza en contextos
+     * donde se requiere una presentación o procesamiento ordenado. Cuando no se especifica, su valor será el valor del discriminador de la entidad
+     * (establecido mediante la anotación @DiscriminatorValue); por lo tanto, este elemento necesita establecerse solo en entidades abstractas, ya que
+     * éstas no tienen un valor de discriminador propio.
+     *
+     * @return sortKey
+     */
+    String hierarchicalKey() default "";
+
+    /**
      * collectionName especifica el nombre de colección de la entidad
      *
      * @return collectionName

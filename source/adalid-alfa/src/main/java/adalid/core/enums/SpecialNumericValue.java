@@ -19,12 +19,12 @@ import adalid.core.interfaces.*;
  */
 public enum SpecialNumericValue implements SpecialValue {
 
-    NULL, CURRENT_USER_ID;
+    NULL, CURRENT_USER_ID, LONG_NUMERIC_ID;
 
     @Override
     public Class<?> getDataType() {
         return switch (this) {
-            case CURRENT_USER_ID ->
+            case CURRENT_USER_ID, LONG_NUMERIC_ID ->
                 Long.class;
             default ->
                 Object.class;

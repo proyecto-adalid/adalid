@@ -763,10 +763,6 @@ public abstract class AbstractSqlProgrammer extends AbstractProgrammer implement
     }
 
     private String getPropertySqlAlias(Property property, QueryTable queryTable) {
-////    PersistentEntity pent = property.getDeclaringFieldPersistentEntityRoot();
-////    String name = pent == null ? getPropertySqlName(property) : getArtifactSqlName(property);
-//      String name = getPropertySqlName(property);
-//      return queryTable.getPrefix() + name + queryTable.getSuffix();
         String prefix = queryTable.getPrefix();
         String string = getSqlName(property, 0);
         String suffix = queryTable.getSuffix();
@@ -1250,6 +1246,8 @@ public abstract class AbstractSqlProgrammer extends AbstractProgrammer implement
                 getNull();
             case CURRENT_USER_ID ->
                 "current_user_id()";
+            case LONG_NUMERIC_ID ->
+                "long_numeric_id()";
             default ->
                 null;
         };
@@ -1503,20 +1501,6 @@ public abstract class AbstractSqlProgrammer extends AbstractProgrammer implement
         return enclose ? StrUtils.encloseSqlExpression(string) : StrUtils.discloseSqlExpression(string);
     }
 
-    /*
-    private boolean isSpecialValueExpression(Object object) {
-        if (object instanceof Expression) {
-            Expression expression = (Expression) object;
-            if (expression instanceof ScalarX) {
-                Operator operator = expression.getOperator();
-                if (operator == null || operator.equals(ScalarOp.SELF)) {
-                    return ((ScalarX) expression).getOperand() instanceof SpecialValue;
-                }
-            }
-        }
-        return false;
-    }
-    /**/
     private final Set<String> sqlComparisonExpressionMessages = new LinkedHashSet<>();
 
     /**

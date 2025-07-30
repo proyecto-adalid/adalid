@@ -571,11 +571,11 @@ public class TimeUtils {
     }
 
     public static Time jdbcTime(String string) {
-        return newTime(parse(string, EnumTemporalFormat.JDBC));
+        return newTime(parse(string != null && string.length() == 5 ? string + ":00" : string, EnumTemporalFormat.JDBC));
     }
 
     public static Timestamp jdbcTimestamp(String string) {
-        return newTimestamp(parse(string, EnumTemporalFormat.JDBC));
+        return newTimestamp(parse(string != null && string.length() == 16 ? string + ":00" : string, EnumTemporalFormat.JDBC));
     }
 
     public static String jdbcString(java.util.Date util) {

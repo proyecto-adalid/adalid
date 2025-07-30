@@ -24,10 +24,13 @@ import adalid.core.sql.NativeQuery;
 import java.lang.reflect.Field;
 import meta.entidad.comun.configuracion.basica.Pagina;
 import meta.entidad.comun.configuracion.basica.PaginaInicio;
+import meta.entidad.comun.control.acceso.GrupoUsuario;
+import meta.entidad.comun.control.acceso.Metodo2fa;
 import meta.entidad.comun.control.acceso.PaginaEspecial;
 import meta.entidad.comun.control.acceso.RolUsuario;
 import meta.entidad.comun.control.acceso.TipoRestriccionFormatos;
 import meta.entidad.comun.control.acceso.UsuarioModulo;
+import meta.entidad.comun.control.acceso.UsuarioPassword;
 
 /**
  * @author Jorge Campins
@@ -45,6 +48,8 @@ import meta.entidad.comun.control.acceso.UsuarioModulo;
 @EntityConsoleView(enabled = Kleenean.TRUE)
 @EntityTriggers(afterValue = Kleenean.TRUE)
 public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
+
+    public static final String STRONG_PASSWORD_VALIDATOR = "strongPasswordValidator";
 
     // <editor-fold defaultstate="collapsed" desc="class constructors">
     public Usuario(Artifact declaringArtifact, Field declaringField) {
@@ -167,17 +172,21 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
     @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE)
     public IntegerProperty filasPorPagina;
 
-    @ColumnField(nullable = Kleenean.TRUE)
+    @ColumnField(nullable = Kleenean.FALSE)
     @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE)
     public BooleanProperty ayudaPorCampos;
 
-    @ColumnField(nullable = Kleenean.TRUE)
+    @ColumnField(nullable = Kleenean.FALSE)
     @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE)
     public BooleanProperty confirmarAlDescartar;
 
-    @ColumnField(nullable = Kleenean.TRUE)
+    @ColumnField(nullable = Kleenean.FALSE)
     @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE)
     public BooleanProperty confirmarAlFinalizar;
+
+    @EntityCollectionField(access = PropertyAccess.RESTRICTED_READING, create = Kleenean.FALSE, update = Kleenean.FALSE, detail = Kleenean.FALSE)
+    @OneToMany(targetEntity = UsuarioPassword.class, mappedBy = "usuario", cascade = CascadeType.REFRESH)
+    public EntityCollection passwords;
 
     @EntityCollectionField() // set element values with setters so they can be easily overriden
     @OneToMany(targetEntity = UsuarioModulo.class, mappedBy = "usuario") // set other element values with setters so they can be easily overriden
@@ -467,6 +476,13 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         roles.setLocalizedDescription(ENGLISH, "user role collection");
         roles.setLocalizedDescription(SPANISH, "colección de roles del usuario");
         /**/
+        passwords.setLocalizedLabel(ENGLISH, "user passwords");
+        passwords.setLocalizedLabel(SPANISH, "passwords del usuario");
+        passwords.setLocalizedShortLabel(ENGLISH, "passwords");
+        passwords.setLocalizedShortLabel(SPANISH, "passwords");
+        passwords.setLocalizedDescription(ENGLISH, "user password collection");
+        passwords.setLocalizedDescription(SPANISH, "colección de passwords del usuario");
+        /**/
         // </editor-fold>
     }
 
@@ -476,9 +492,9 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
     protected void settleSteps() {
         super.settleSteps();
         /**/
-        step10.newStepField(codigoUsuario, nombreUsuario, archivo, correoElectronico, numeroTelefonoInteligente, numeroTelefonoMovil, grupo);
+        step10.newStepField(codigoUsuario, nombreUsuario, archivo, metodo2fa, correoElectronico, numeroTelefonoInteligente, numeroTelefonoMovil, grupo);
         /**/
-        step20.newStepField(paginaInicio, paginaMenu, otraPagina, temaInterfaz, preferenciasInterfaz, plantillaMinimalista, filasPorPagina, ayudaPorCampos, confirmarAlDescartar, confirmarAlFinalizar);
+        step20.newStepField(paginaInicio, paginaMenu, otraPagina, temaInterfaz, preferenciasInterfaz, filasPorPagina, plantillaMinimalista, ayudaPorCampos, confirmarAlDescartar, confirmarAlFinalizar);
         /**/
         step30.newStepField(limiteArchivoDetalle, limiteArchivoResumen, limiteInformeDetalle, limiteInformeResumen, limiteInformeGrafico);
         /**/
@@ -530,7 +546,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         super.settleTabs();
         /**/
         tab10.copy(step10, false); // false para una copia superficial, excluyendo los campos del paso.
-        tab10.newTabField(octetos, archivo, correoElectronico, correoElectronicoVerificado, numeroTelefonoInteligente, numeroTelefonoMovil);
+        tab10.newTabField(octetos, archivo, metodo2fa, vinculado2fa, correoElectronico, correoElectronicoVerificado, numeroTelefonoInteligente, numeroTelefonoMovil);
         tab10.newTabField(esSuperUsuario, esSuperAuditor, esUsuarioEspecial, esUsuarioInactivo, esUsuarioAutomatico);
         tab10.newTabField(tipoUsuario, codigoExterno, grupo, usuarioSupervisor, fechaHoraRegistro, fechaHoraSincronizacion);
         /**/
@@ -562,6 +578,8 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
     protected Check check100;
 
     /**/
+    protected Check check051, check052, check053;
+
     protected Check check101, check102, check111, check112, check121;
 
     protected State eliminable, modificable, desactivable, reactivable, supervisorAnulable, supervisorAsignable;
@@ -603,6 +621,10 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         filtroPaginaMenu = paginaMenu.opcionMenu.isTrue();
         /**/
         filtroOtraPagina = and(otraPagina.opcionInicio.isTrue(), otraPagina.inactiva.isFalse());
+        /**/
+        check051 = metodo2fa.isEqualTo(metodo2fa.CORREO).implies(correoElectronico.isNotNull());
+        check052 = metodo2fa.isEqualTo(metodo2fa.GOOGLE_AUTHENTICATOR).implies(numeroTelefonoInteligente.isNotNull());
+        check053 = metodo2fa.isEqualTo(metodo2fa.SMS).implies(numeroTelefonoMovil.isNotNull());
         /*
         check100 = esUsuarioEspecial.xnor(grupo.isEqualTo(grupo.USUARIOS_ESPECIALES));
         /**/
@@ -700,6 +722,21 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         conOtraPagina.setLocalizedDescription(SPANISH, "página de inicio es \"Otra página\"");
         conOtraPagina.setLocalizedErrorMessage(ENGLISH, "start page is not \"Other page\"");
         conOtraPagina.setLocalizedErrorMessage(SPANISH, "página de inicio no es \"Otra página\"");
+        /**/
+        check051.setLocalizedDescription(ENGLISH, "if 2FA method is \"email\" then the user must have email address");
+        check051.setLocalizedDescription(SPANISH, "si el método 2FA es \"Correo Electrónico\" entonces el usuario debe tener correo electrónico");
+        check051.setLocalizedErrorMessage(ENGLISH, "2FA method cannot be \"email\" because the user does not have email address");
+        check051.setLocalizedErrorMessage(SPANISH, "el método 2FA no puede ser \"Correo Electrónico\" porque el usuario no tiene correo electrónico");
+        /**/
+        check052.setLocalizedDescription(ENGLISH, "if 2FA method is \"Google Authenticator\" then the user must have smartphone");
+        check052.setLocalizedDescription(SPANISH, "si el método 2FA es \"Autenticador de Google\" entonces el usuario debe tener teléfono inteligente");
+        check052.setLocalizedErrorMessage(ENGLISH, "2FA method cannot be \"Google Authenticator\" because the user does not have smartphone");
+        check052.setLocalizedErrorMessage(SPANISH, "el método 2FA no puede ser \"Autenticador de Google\" porque el usuario no tiene teléfono inteligente");
+        /**/
+        check053.setLocalizedDescription(ENGLISH, "if 2FA method is \"SMS\" then the user must have mobile phone");
+        check053.setLocalizedDescription(SPANISH, "si el método 2FA es \"Mensaje de Texto\" entonces el usuario debe tener teléfono móvil");
+        check053.setLocalizedErrorMessage(ENGLISH, "2FA method cannot be \"SMS\" because the user does not have mobile phone");
+        check053.setLocalizedErrorMessage(SPANISH, "el método 2FA no puede ser \"Mensaje de Texto\" porque el usuario no tiene teléfono móvil");
         /*
         check100.setLocalizedDescription(ENGLISH, "group must be \"Special Users\" if and only if it is a special user");
         check100.setLocalizedDescription(SPANISH, "grupo debe ser \"Usuarios Especiales\" si y solo si es un usuario especial");
@@ -855,6 +892,12 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         setDeleteFilter(eliminable);
         /**/
         addSelectSegment(misSupervisados, usuariosLocales, usuariosExternos);
+        /**/
+        correoElectronico.setRequiringFilter(metodo2fa.isEqualTo(metodo2fa.CORREO));
+        numeroTelefonoInteligente.setRequiringFilter(metodo2fa.isEqualTo(metodo2fa.GOOGLE_AUTHENTICATOR));
+        numeroTelefonoMovil.setRequiringFilter(metodo2fa.isEqualTo(metodo2fa.SMS));
+        /**/
+        vinculado2fa.setRenderingFilter(or(metodo2fa.isEqualTo(metodo2fa.GOOGLE_AUTHENTICATOR), codigo2fa.isNotNull(), vector2fa.isNotNull()), true);
         /*
         paginaInicio.setRemoveInstanceArray(paginaInicio.OTRA_PAGINA);
         /**/
@@ -910,6 +953,10 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         /**/
     }
 
+    protected IniciarSesion iniciarSesion;
+
+    protected VerificarIdentidad verificarIdentidad;
+
     protected Agregar agregar;
 
     protected EliminarRoles eliminarRoles;
@@ -934,6 +981,10 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
 
     protected AnularSupervisor anularSupervisor;
 
+    protected AsignarMetodo2fa asignarMetodo2fa;
+
+    protected DesvincularAutenticador desvincularAutenticador;
+
     protected Sincronizar sincronizar;
 
     protected CambiarConfiguracion cambiarConfiguracion;
@@ -941,6 +992,8 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
     protected CambiarPreferencias cambiarPreferencias;
 
     protected CambiarCorreo cambiarCorreo;
+
+    protected CambiarTelefonos cambiarTelefonos;
 
     protected CambiarPassword cambiarPassword;
 
@@ -955,6 +1008,60 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
     protected TomarRetrato tomarRetrato;
 
     // <editor-fold defaultstate="collapsed" desc="Operations">
+    @OperationClass(access = OperationAccess.PRIVATE)
+    @ProcessOperationClass(bpl = Kleenean.FALSE, sql = Kleenean.FALSE, serviceable = Kleenean.FALSE)
+    public class IniciarSesion extends ProcessOperation {
+
+        @InstanceReference
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            // <editor-fold defaultstate="collapsed" desc="localization of IniciarSesion's attributes">
+            setLocalizedLabel(ENGLISH, "sign in");
+            setLocalizedLabel(SPANISH, "iniciar sesión");
+            // </editor-fold>
+        }
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            // <editor-fold defaultstate="collapsed" desc="localization of IniciarSesion's parameters">
+            usuario.setLocalizedLabel(ENGLISH, "user");
+            usuario.setLocalizedLabel(SPANISH, "usuario");
+            // </editor-fold>
+        }
+
+    }
+
+    @OperationClass(access = OperationAccess.PRIVATE)
+    @ProcessOperationClass(bpl = Kleenean.FALSE, sql = Kleenean.FALSE, serviceable = Kleenean.FALSE)
+    public class VerificarIdentidad extends ProcessOperation {
+
+        @InstanceReference
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            // <editor-fold defaultstate="collapsed" desc="localization of VerificarIdentidad's attributes">
+            setLocalizedLabel(ENGLISH, "verify user identity");
+            setLocalizedLabel(SPANISH, "verificar identidad del usuario");
+            // </editor-fold>
+        }
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            // <editor-fold defaultstate="collapsed" desc="localization of VerificarIdentidad's parameters">
+            usuario.setLocalizedLabel(ENGLISH, "user");
+            usuario.setLocalizedLabel(SPANISH, "usuario");
+            // </editor-fold>
+        }
+
+    }
+
     @OperationClass(access = OperationAccess.PRIVATE)
     @ProcessOperationClass(builtIn = true, serviceable = Kleenean.TRUE)
     public class Agregar extends ProcessOperation {
@@ -1030,7 +1137,6 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
     }
 
     @ProcessOperationClass
-//  @OperationClass(dialogSize = 100)
     @ConstructionOperationClass(type = Usuario.class, onsuccess = OnConstructionOperationSuccess.DISPLAY_NEW_INSTANCE)
     public class Copiar extends ProcessOperation {
 
@@ -1374,7 +1480,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         protected meta.entidad.comun.control.acceso.Usuario usuario;
 
         @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
-        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.NEW_PASSWORD)
+        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.NEW_PASSWORD, validator = STRONG_PASSWORD_VALIDATOR)
         protected StringParameter nuevoPassword;
 
         @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
@@ -1384,10 +1490,6 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         @Override
         protected void settleParameters() {
             super.settleParameters();
-            /*
-            confirmacionPassword.setModifyingFilter(nuevoPassword.isNotNull());
-            confirmacionPassword.setRequiringFilter(nuevoPassword.isNotNull());
-            confirmacionPassword.setNullifyingFilter(nuevoPassword.isNull());
             /**/
             // <editor-fold defaultstate="collapsed" desc="localization of AsignarPassword's parameters">
             /**/
@@ -1514,7 +1616,129 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
 
     }
 
-    @OperationClass(access = OperationAccess.PRIVATE)
+    @OperationClass(access = OperationAccess.RESTRICTED)
+    public class AsignarMetodo2fa extends ProcessOperation {
+
+        @Override
+        protected void addAllocationStrings() {
+            super.addAllocationStrings();
+//          super.addAllocationStrings("fee", "faa", "foo");
+        }
+
+        @ParameterField(required = Kleenean.TRUE)
+        protected Metodo2fa metodo2fa;
+
+        @ParameterField(required = Kleenean.FALSE)
+        protected GrupoUsuario grupo;
+
+        @ParameterField(required = Kleenean.TRUE)
+        protected BooleanParameter recursivamente;
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            /**/
+            setLocalizedLabel(ENGLISH, "assign 2FA method");
+            setLocalizedLabel(SPANISH, "asignar método 2FA");
+            setLocalizedDescription(ENGLISH, "assign a new 2FA method to a set of users; "
+                + "only users who can use the method are updated; "
+                + "for example, if method is \"Text Message\", then only users who have mobile phone are updated.");
+            setLocalizedDescription(SPANISH, "asignar un nuevo método 2FA a un conjunto de usuarios; "
+                + "solo se actualizan los usuarios que puedan utilizar el método; "
+                + "por ejemplo, si método es \"Mensaje de Texto\", entonces solo se actualizan los usuarios que tienen teléfono móvil");
+            setLocalizedShortDescription(ENGLISH, "assign a new 2FA method to a set of users");
+            setLocalizedShortDescription(SPANISH, "asignar un nuevo método 2FA a un conjunto de usuarios");
+            setLocalizedSuccessMessage(ENGLISH, "the new 2FA method was assigned a the set of users");
+            setLocalizedSuccessMessage(SPANISH, "se asignó el nuevo método 2FA a un conjunto de usuarios");
+            /**/
+        }
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            /**/
+            metodo2fa.setLocalizedLabel(ENGLISH, "2FA method");
+            metodo2fa.setLocalizedLabel(SPANISH, "método 2FA");
+            metodo2fa.setLocalizedDescription(ENGLISH, "two-factor authentication method");
+            metodo2fa.setLocalizedDescription(SPANISH, "método de autenticación de dos fases");
+            /**/
+            grupo.setLocalizedLabel(ENGLISH, "user group");
+            grupo.setLocalizedLabel(SPANISH, "grupo de usuarios");
+            grupo.setLocalizedDescription(ENGLISH, "group whose users should be updated; this parameter is optional; if not specified, users from any group are updated");
+            grupo.setLocalizedDescription(SPANISH, "grupo cuyos usuarios se deben actualizar; este parámetro es opcional; si no se especifica, se actualizan usuarios de cualquier grupo");
+            /**/
+            recursivamente.setDefaultValue(false);
+            recursivamente.setInitialValue(false);
+            recursivamente.setLocalizedLabel(ENGLISH, "recursively");
+            recursivamente.setLocalizedLabel(SPANISH, "recursivamente");
+            recursivamente.setLocalizedDescription(ENGLISH, "the users of the group and its subgroups must be updated recursively");
+            recursivamente.setLocalizedDescription(SPANISH, "se debe actualizar los usuarios del grupo y de sus subgrupos, recursivamente");
+            /**/
+        }
+
+        @Override
+        protected void settleExpressions() {
+            super.settleExpressions();
+        }
+
+        @Override
+        protected void settleFilters() {
+            super.settleFilters();
+        }
+
+    }
+
+    @ProcessOperationClass(builtIn = true)
+    public class DesvincularAutenticador extends ProcessOperation {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            // <editor-fold defaultstate="collapsed" desc="localization of DesvincularAutenticador's attributes">
+            setLocalizedLabel(ENGLISH, "unlink authenticator");
+            setLocalizedLabel(SPANISH, "desvincular autenticador");
+            setLocalizedDescription(ENGLISH, "unlink the user from Google Authenticator");
+            setLocalizedDescription(SPANISH, "desvincular al usuario de Google Authenticator");
+            setLocalizedSuccessMessage(ENGLISH, "the user was unlinked from Google Authenticator");
+            setLocalizedSuccessMessage(SPANISH, "el usuario se desvinculó de Google Authenticator");
+            // </editor-fold>
+        }
+
+        @InstanceReference
+        protected Usuario usuario;
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            // <editor-fold defaultstate="collapsed" desc="localization of DesvincularAutenticador's parameters">
+            usuario.setLocalizedLabel(ENGLISH, "user");
+            usuario.setLocalizedLabel(SPANISH, "usuario");
+            usuario.setLocalizedDescription(ENGLISH, "Code of the user you want to unlink; "
+                + "it is a required field and has no default value");
+            usuario.setLocalizedDescription(SPANISH, "Código del usuario que desea desvincular; "
+                + "es un dato obligatorio y no tiene valor por omisión");
+            // </editor-fold>
+        }
+
+        Check check111;
+
+        @Override
+        protected void settleExpressions() {
+            super.settleExpressions();
+            /**/
+            check111 = usuario.codigo2fa.isNotNull().or(usuario.vector2fa.isNotNull());
+            /**/
+            // <editor-fold defaultstate="collapsed" desc="localization of DesvincularAutenticador's expressions">
+            check111.setLocalizedDescription(ENGLISH, "user is linked to Google Authenticator");
+            check111.setLocalizedDescription(SPANISH, "el usuario está vinculado a Google Authenticator");
+            check111.setLocalizedErrorMessage(ENGLISH, "user is not linked to Google Authenticator");
+            check111.setLocalizedErrorMessage(SPANISH, "el usuario no está vinculado a Google Authenticator");
+            // </editor-fold>
+        }
+
+    }
+
+    @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 960, dialogHeight = 720)
     @ProcessOperationClass(builtIn = true)
     public class CambiarConfiguracion extends ProcessOperation {
 
@@ -1762,7 +1986,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
 
     }
 
-    @OperationClass(access = OperationAccess.PRIVATE)
+    @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 720, dialogHeight = 720)
     @ProcessOperationClass(builtIn = true)
     public class CambiarCorreo extends ProcessOperation {
 
@@ -1787,21 +2011,14 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         protected StringParameter password;
 
         @ParameterField(required = Kleenean.TRUE)
-//      @StringField(maxLength = MAX_EMAIL_ADDRESS_LENGTH, regex = EMAIL_REGEX) // maxLength = 100 until 01/12/2023
         protected EmailAddressParameter nuevoCorreo;
 
         @ParameterField(required = Kleenean.TRUE)
-//      @StringField(maxLength = MAX_EMAIL_ADDRESS_LENGTH, regex = EMAIL_REGEX) // maxLength = 100 until 01/12/2023
         protected EmailAddressParameter confirmacionCorreo;
 
         @Override
         protected void settleParameters() {
             super.settleParameters();
-            /*
-            confirmacionCorreo.setModifyingFilter(nuevoCorreo.isNotNull());
-            confirmacionCorreo.setRequiringFilter(nuevoCorreo.isNotNull());
-            confirmacionCorreo.setNullifyingFilter(nuevoCorreo.isNull());
-            /**/
             // <editor-fold defaultstate="collapsed" desc="localization of CambiarCorreo's parameters">
             /**/
             usuario.setLocalizedLabel(ENGLISH, "user");
@@ -1856,7 +2073,87 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
 
     }
 
-    @OperationClass(access = OperationAccess.PRIVATE)
+    @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 720, dialogHeight = 720)
+    @ProcessOperationClass(builtIn = true)
+    public class CambiarTelefonos extends ProcessOperation {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            // <editor-fold defaultstate="collapsed" desc="localization of CambiarTelefonos's attributes">
+            setLocalizedLabel(ENGLISH, "change phone numbers");
+            setLocalizedLabel(SPANISH, "cambiar teléfonos");
+            setLocalizedDescription(ENGLISH, "change user phone numbers");
+            setLocalizedDescription(SPANISH, "cambiar los números telefónicos del usuario");
+            setLocalizedSuccessMessage(ENGLISH, "phone numbers successfully updated");
+            setLocalizedSuccessMessage(SPANISH, "números telefónicos actualizados con éxito");
+            // </editor-fold>
+        }
+
+        @InstanceReference
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
+
+        @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
+        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.OFF)
+        protected StringParameter password;
+
+        @ParameterField(required = Kleenean.FALSE)
+        protected InternationalSmartphoneNumberParameter numeroTelefonoInteligente;
+
+        @ParameterField(required = Kleenean.FALSE)
+        protected InternationalPhoneNumberParameter numeroTelefonoMovil;
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            // <editor-fold defaultstate="collapsed" desc="localization of CambiarTelefonos's parameters">
+            /**/
+            usuario.setLocalizedLabel(ENGLISH, "user");
+            usuario.setLocalizedLabel(SPANISH, "usuario");
+            usuario.setLocalizedDescription(ENGLISH, "Code of the user you want to assign new phone numbers; "
+                + "it is a required field and has no default value");
+            usuario.setLocalizedDescription(SPANISH, "Código del usuario al que desea asignar nuevos números telefónicos; "
+                + "es un dato obligatorio y no tiene valor por omisión");
+            /**/
+            password.setLocalizedLabel(ENGLISH, "password");
+            password.setLocalizedLabel(SPANISH, "contraseña");
+            password.setLocalizedDescription(ENGLISH, "The user's current password; "
+                + "it is a required field and has no default value");
+            password.setLocalizedDescription(SPANISH, "La contraseña actual del usuario; "
+                + "es un dato obligatorio y no tiene valor por omisión");
+            /**/
+            numeroTelefonoInteligente.setMobileNumber(true);
+            numeroTelefonoInteligente.setSmsNumber(false);
+            numeroTelefonoInteligente.setInitialValue(usuario.numeroTelefonoInteligente);
+            /**/
+            numeroTelefonoInteligente.setLocalizedLabel(ENGLISH, "WhatsApp phone number");
+            numeroTelefonoInteligente.setLocalizedLabel(SPANISH, "número de teléfono WhatsApp");
+            numeroTelefonoInteligente.setLocalizedShortLabel(ENGLISH, "WhatsApp number");
+            numeroTelefonoInteligente.setLocalizedShortLabel(SPANISH, "número WhatsApp");
+            numeroTelefonoInteligente.setLocalizedDescription(ENGLISH, "mobile phone number capable of running WhatsApp; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
+            numeroTelefonoInteligente.setLocalizedDescription(SPANISH, "número de teléfono móvil capaz de ejecutar WhatsApp; " + PHONE_REGEX_SPANISH_DESCRIPTION);
+            numeroTelefonoInteligente.setLocalizedShortDescription(ENGLISH, "mobile phone number capable of running WhatsApp; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
+            numeroTelefonoInteligente.setLocalizedShortDescription(SPANISH, "número de teléfono móvil capaz de ejecutar WhatsApp; " + PHONE_REGEX_SPANISH_DESCRIPTION);
+            /**/
+            numeroTelefonoMovil.setMobileNumber(true);
+            numeroTelefonoMovil.setInitialValue(usuario.numeroTelefonoMovil);
+            numeroTelefonoMovil.setDefaultValue(numeroTelefonoInteligente);
+            /**/
+            numeroTelefonoMovil.setLocalizedLabel(ENGLISH, "SMS phone number");
+            numeroTelefonoMovil.setLocalizedLabel(SPANISH, "número de teléfono SMS");
+            numeroTelefonoMovil.setLocalizedShortLabel(ENGLISH, "SMS number");
+            numeroTelefonoMovil.setLocalizedShortLabel(SPANISH, "número SMS");
+            numeroTelefonoMovil.setLocalizedDescription(ENGLISH, "mobile phone number capable of receiving SMS messages; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
+            numeroTelefonoMovil.setLocalizedDescription(SPANISH, "número de teléfono móvil capaz de recibir mensajes SMS; " + PHONE_REGEX_SPANISH_DESCRIPTION);
+            numeroTelefonoMovil.setLocalizedShortDescription(ENGLISH, "mobile phone number capable of receiving SMS messages; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
+            numeroTelefonoMovil.setLocalizedShortDescription(SPANISH, "número de teléfono móvil capaz de recibir mensajes SMS; " + PHONE_REGEX_SPANISH_DESCRIPTION);
+            /**/
+            // </editor-fold>
+        }
+
+    }
+
+    @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 720, dialogHeight = 720)
     @ProcessOperationClass(builtIn = true)
     public class CambiarPassword extends ProcessOperation {
 
@@ -1881,7 +2178,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         protected StringParameter password;
 
         @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
-        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.NEW_PASSWORD)
+        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.NEW_PASSWORD, validator = STRONG_PASSWORD_VALIDATOR)
         protected StringParameter nuevoPassword;
 
         @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
@@ -1891,10 +2188,6 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         @Override
         protected void settleParameters() {
             super.settleParameters();
-            /*
-            confirmacionPassword.setModifyingFilter(nuevoPassword.isNotNull());
-            confirmacionPassword.setRequiringFilter(nuevoPassword.isNotNull());
-            confirmacionPassword.setNullifyingFilter(nuevoPassword.isNull());
             /**/
             // <editor-fold defaultstate="collapsed" desc="localization of CambiarPassword's parameters">
             /**/
@@ -2025,7 +2318,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         protected meta.entidad.comun.control.acceso.Usuario usuario;
 
         @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
-        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.NEW_PASSWORD)
+        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.NEW_PASSWORD, validator = STRONG_PASSWORD_VALIDATOR)
         protected StringParameter nuevoPassword;
 
         @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
@@ -2035,10 +2328,6 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         @Override
         protected void settleParameters() {
             super.settleParameters();
-            /*
-            confirmacionPassword.setModifyingFilter(nuevoPassword.isNotNull());
-            confirmacionPassword.setRequiringFilter(nuevoPassword.isNotNull());
-            confirmacionPassword.setNullifyingFilter(nuevoPassword.isNull());
             /**/
             // <editor-fold defaultstate="collapsed" desc="localization of AlterarPassword's parameters">
             /**/
@@ -2121,7 +2410,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
 
     }
 
-    @OperationClass(access = OperationAccess.PRIVATE)
+    @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 800, dialogHeight = 720)
     @ProcessOperationClass(builtIn = true)
     public class CargarRetrato extends ProcessOperation {
 
@@ -2175,7 +2464,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
 
     }
 
-    @OperationClass(access = OperationAccess.PRIVATE)
+    @OperationClass(access = OperationAccess.PRIVATE, dialogSize = 100)
     @ProcessOperationClass(builtIn = true)
     public class RecortarRetrato extends ProcessOperation {
 
@@ -2220,7 +2509,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
 
     }
 
-    @OperationClass(access = OperationAccess.PRIVATE)
+    @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 960, dialogHeight = 720)
     @ProcessOperationClass(builtIn = true)
     public class TomarRetrato extends ProcessOperation {
 
