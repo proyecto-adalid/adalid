@@ -57,24 +57,16 @@ public class Usuario extends AbstractPersistentEntity {
     @NameProperty
     public StringProperty nombreUsuario;
 
-    @PropertyField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, hidden = Kleenean.TRUE)
+    @PasswordField
+    @PropertyField(auditable = Kleenean.FALSE, hidden = Kleenean.TRUE)
     @StringField(maxLength = 128, displayLength = 36)
     public StringProperty passwordUsuario;
 
-    /*
-//  @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
-    @ManyToOne(view = MasterDetailView.NONE)
-    @PropertyField(hidden = Kleenean.TRUE)
-    public ArchivoAdjunto adjunto;
-
-    /**/
-//  @ColumnField(calculable = Kleenean.TRUE)
     @ImageProperty(displayWidth = {144, 96, 72}, displayHeight = {192, 128, 96}, avatarShape = AvatarShape.CIRCLE, avatarDefault = AvatarDefault.USER)
     @PropertyField(responsivePriority = 6, table = Kleenean.TRUE, overlay = Kleenean.TRUE)
     public BinaryProperty octetos;
 
-//  @FileReference(types = MimeType.IMAGE, storage = UploadStorageOption.ROW, joinField = "adjunto")
-    @FileReference(types = MimeType.IMAGE, storage = UploadStorageOption.ROW, blobField = "octetos")
+    @FileReference(types = MimeType.IMAGE, regex = "^(.*)(\\.)(gif|jpe?g|png)$", storage = UploadStorageOption.ROW, blobField = "octetos")
     @PropertyField(create = Kleenean.TRUE, update = Kleenean.TRUE, table = Kleenean.FALSE, report = Kleenean.FALSE)
     public StringProperty archivo;
 
@@ -100,11 +92,18 @@ public class Usuario extends AbstractPersistentEntity {
     @PropertyField(create = Kleenean.TRUE, overlay = Kleenean.TRUE, table = Kleenean.FALSE, report = Kleenean.FALSE, search = Kleenean.TRUE)
     public EmailAddressProperty correoElectronico;
 
+    @PropertyField(create = Kleenean.TRUE, overlay = Kleenean.TRUE, table = Kleenean.FALSE, report = Kleenean.FALSE, search = Kleenean.TRUE)
+    public EmailAddressProperty correoCuentaGoogle;
+
     @PropertyField(create = Kleenean.TRUE, table = Kleenean.FALSE, report = Kleenean.FALSE)
     public InternationalSmartphoneNumberProperty numeroTelefonoInteligente;
 
     @PropertyField(create = Kleenean.TRUE, table = Kleenean.FALSE, report = Kleenean.FALSE)
     public InternationalPhoneNumberProperty numeroTelefonoMovil;
+
+    @EmbeddedDocument(displayWidth = {960, 640, 320}, displayHeight = {720, 480, 240})
+    @PropertyField(hidden = Kleenean.TRUE)
+    public GoogleCalendarProperty calendario;
 
     @ColumnField(nullable = Kleenean.FALSE)
     @PropertyField(responsivePriority = 6, create = Kleenean.FALSE, update = Kleenean.FALSE, table = Kleenean.TRUE, report = Kleenean.TRUE)
@@ -124,7 +123,6 @@ public class Usuario extends AbstractPersistentEntity {
     public BooleanProperty esUsuarioInactivo;
 
     @ColumnField(nullable = Kleenean.FALSE)
-//  @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE, anchorType = AnchorType.INLINE, anchor = "esSuperUsuario")
     @PropertyField(hidden = Kleenean.TRUE)
     public BooleanProperty esUsuarioModificado;
 
@@ -133,19 +131,13 @@ public class Usuario extends AbstractPersistentEntity {
     public BooleanProperty esUsuarioAutomatico;
 
     @ColumnField(nullable = Kleenean.TRUE)
-    @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE, hiddenWhenNull = Kleenean.TRUE)
+    @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE, hiddenWhenNull = Kleenean.TRUE, anchor = "tipoUsuario", anchorType = AnchorType.INLINE)
     public TimestampProperty fechaHoraRegistro;
 
     @ColumnField(nullable = Kleenean.TRUE)
-    @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE, hiddenWhenNull = Kleenean.TRUE)
+    @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE, hiddenWhenNull = Kleenean.TRUE, anchor = "tipoUsuario", anchorType = AnchorType.INLINE)
     public TimestampProperty fechaHoraSincronizacion;
 
-    /*
-    @ColumnField(nullable = Kleenean.TRUE)
-    @PropertyField(hidden = Kleenean.TRUE)
-    public DateProperty fechaPassword;
-
-    /**/
     @ColumnField(nullable = Kleenean.FALSE)
     @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
     @ManyToOne(view = MasterDetailView.NONE)
@@ -174,6 +166,9 @@ public class Usuario extends AbstractPersistentEntity {
     protected void settleAttributes() {
         super.settleAttributes();
 //      setSchema(ProyectoBase.getEsquemaEntidadesComunes());
+        // since 01/11/2025
+        setSerializableField(false);
+        /**/
         // <editor-fold defaultstate="collapsed" desc="localization of Usuario's attributes">
         setLocalizedLabel(ENGLISH, "user");
         setLocalizedLabel(SPANISH, "usuario");
@@ -196,10 +191,12 @@ public class Usuario extends AbstractPersistentEntity {
     @Override
     protected void settleProperties() {
         super.settleProperties();
-        /*
-        setOrderBy(codigoUsuario);
-        /*
-        octetos.setCalculableValueExpression(adjunto.octetos);
+        /**/
+        numeroTelefonoInteligente.setMobileNumber(true);
+        numeroTelefonoInteligente.setSmsNumber(false);
+        /**/
+        numeroTelefonoMovil.setMobileNumber(true);
+        numeroTelefonoMovil.setDefaultValue(numeroTelefonoInteligente);
         /**/
         esSuperUsuario.setInitialValue(false);
         esSuperUsuario.setDefaultValue(false);
@@ -249,9 +246,6 @@ public class Usuario extends AbstractPersistentEntity {
         passwordUsuario.setLocalizedLabel(SPANISH, "contraseña usuario");
         passwordUsuario.setLocalizedShortLabel(ENGLISH, "password");
         passwordUsuario.setLocalizedShortLabel(SPANISH, "contraseña");
-        /*
-        adjunto.setLocalizedLabel(ENGLISH, "portrait attachment");
-        adjunto.setLocalizedLabel(SPANISH, "adjunto de retrato");
         /**/
         octetos.setLocalizedLabel(ENGLISH, "portrait");
         octetos.setLocalizedLabel(SPANISH, "retrato");
@@ -291,17 +285,16 @@ public class Usuario extends AbstractPersistentEntity {
         correoElectronico.setLocalizedAnchorLabel(SPANISH, "correo electrónico");
         correoElectronico.setLocalizedAnchoredLabel(ENGLISH, "address");
         correoElectronico.setLocalizedAnchoredLabel(SPANISH, "dirección");
-        /*
-        correoElectronico.setLocalizedRegexErrorMessage(ENGLISH, "e-mail does not meet the required pattern");
-        correoElectronico.setLocalizedRegexErrorMessage(SPANISH, "correo electrónico no cumple con el patrón requerido");
+        /**/
+        correoCuentaGoogle.setLocalizedLabel(ENGLISH, "google account email");
+        correoCuentaGoogle.setLocalizedLabel(SPANISH, "correo cuenta google");
+        correoCuentaGoogle.setLocalizedDescription(ENGLISH, "user's primary Google account email address");
+        correoCuentaGoogle.setLocalizedDescription(SPANISH, "dirección de correo electrónico principal de la cuenta Google del usuario");
         /**/
         correoElectronicoVerificado.setLocalizedLabel(ENGLISH, "verified address");
         correoElectronicoVerificado.setLocalizedLabel(SPANISH, "dirección verificada");
         correoElectronicoVerificado.setLocalizedAnchoredLabel(ENGLISH, "verified");
         correoElectronicoVerificado.setLocalizedAnchoredLabel(SPANISH, "verificada");
-        /**/
-        numeroTelefonoInteligente.setMobileNumber(true);
-        numeroTelefonoInteligente.setSmsNumber(false);
         /**/
         numeroTelefonoInteligente.setLocalizedLabel(ENGLISH, "smartphone number");
         numeroTelefonoInteligente.setLocalizedLabel(SPANISH, "número de teléfono inteligente");
@@ -311,12 +304,6 @@ public class Usuario extends AbstractPersistentEntity {
         numeroTelefonoInteligente.setLocalizedDescription(SPANISH, "número de un teléfono móvil capaz de ejecutar aplicaciones (Autenticador de Google, WhatsApp, etc.); " + PHONE_REGEX_SPANISH_DESCRIPTION);
         numeroTelefonoInteligente.setLocalizedShortDescription(ENGLISH, "number of a mobile phone capable of running apps; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
         numeroTelefonoInteligente.setLocalizedShortDescription(SPANISH, "número de un teléfono móvil capaz de ejecutar aplicaciones; " + PHONE_REGEX_SPANISH_DESCRIPTION);
-        /*
-        numeroTelefonoInteligente.setLocalizedRegexErrorMessage(ENGLISH, PHONE_REGEX_ENGLISH_ERROR_MESSAGE);
-        numeroTelefonoInteligente.setLocalizedRegexErrorMessage(SPANISH, PHONE_REGEX_SPANISH_ERROR_MESSAGE);
-        /**/
-        numeroTelefonoMovil.setMobileNumber(true);
-        numeroTelefonoMovil.setDefaultValue(numeroTelefonoInteligente);
         /**/
         numeroTelefonoMovil.setLocalizedLabel(ENGLISH, "mobile phone number");
         numeroTelefonoMovil.setLocalizedLabel(SPANISH, "número de teléfono móvil");
@@ -326,9 +313,9 @@ public class Usuario extends AbstractPersistentEntity {
         numeroTelefonoMovil.setLocalizedDescription(SPANISH, "número de un teléfono móvil capaz de recibir mensajes de texto (SMS); " + PHONE_REGEX_SPANISH_DESCRIPTION);
         numeroTelefonoMovil.setLocalizedShortDescription(ENGLISH, "number of a mobile phone capable of receiving SMS messages; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
         numeroTelefonoMovil.setLocalizedShortDescription(SPANISH, "número de un teléfono móvil capaz de recibir mensajes de texto (SMS); " + PHONE_REGEX_SPANISH_DESCRIPTION);
-        /*
-        numeroTelefonoMovil.setLocalizedRegexErrorMessage(ENGLISH, PHONE_REGEX_ENGLISH_ERROR_MESSAGE);
-        numeroTelefonoMovil.setLocalizedRegexErrorMessage(SPANISH, PHONE_REGEX_SPANISH_ERROR_MESSAGE);
+        /**/
+        calendario.setLocalizedLabel(ENGLISH, "calendar");
+        calendario.setLocalizedLabel(ENGLISH, "calendario");
         /**/
         esSuperUsuario.setLocalizedAnchorLabel(ENGLISH, "status markers");
         esSuperUsuario.setLocalizedAnchorLabel(SPANISH, "marcas de gestión");
@@ -389,11 +376,6 @@ public class Usuario extends AbstractPersistentEntity {
         fechaHoraSincronizacion.setLocalizedShortLabel(SPANISH, "fecha/hora sincronización");
         fechaHoraSincronizacion.setLocalizedDescription(ENGLISH, "timestamp of last synchronization");
         fechaHoraSincronizacion.setLocalizedDescription(SPANISH, "fecha/hora de la última sincronización");
-        /*
-        fechaPassword.setLocalizedLabel(ENGLISH, "password date");
-        fechaPassword.setLocalizedLabel(SPANISH, "fecha de la contraseña");
-        fechaPassword.setLocalizedShortLabel(ENGLISH, "date");
-        fechaPassword.setLocalizedShortLabel(SPANISH, "fecha");
         /**/
         tipoUsuario.setLocalizedLabel(ENGLISH, "user type");
         tipoUsuario.setLocalizedLabel(SPANISH, "tipo de usuario");
@@ -425,6 +407,8 @@ public class Usuario extends AbstractPersistentEntity {
 
     protected Key ix_usuario_0002;
 
+    protected Key ix_usuario_0003;
+
     @Override
     protected void settleKeys() {
         super.settleKeys();
@@ -434,6 +418,11 @@ public class Usuario extends AbstractPersistentEntity {
         /**/
         ix_usuario_0002.setUnique(true);
         ix_usuario_0002.newKeyField(tipoUsuario, codigoExterno);
+        /**/
+        ix_usuario_0003.setUnique(true);
+        ix_usuario_0003.setNullsNotDistinct(false);
+        ix_usuario_0003.setDubiousKeyFieldsWarningEnabled(false);
+        ix_usuario_0003.newKeyField(correoCuentaGoogle);
         /**/
     }
 
@@ -566,6 +555,7 @@ public class Usuario extends AbstractPersistentEntity {
         nombreUsuario.setModifyingFilter(usuariosLocales);
         archivo.setModifyingFilter(usuariosLocales);
         correoElectronico.setModifyingFilter(usuariosLocales);
+        correoCuentaGoogle.setModifyingFilter(usuariosLocales);
         /**/
         archivo.setRenderingFilter(UNTRUTH, true);
 //      codigoExterno.setRenderingFilter(usuariosExternos, true);

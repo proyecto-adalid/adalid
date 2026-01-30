@@ -16,6 +16,7 @@ import adalid.core.*;
 import adalid.core.annotations.*;
 import adalid.core.enums.*;
 import adalid.core.interfaces.*;
+import adalid.core.parameters.*;
 import adalid.core.properties.*;
 import java.lang.reflect.Field;
 import meta.entidad.comun.configuracion.basica.CondicionEjeFun;
@@ -51,7 +52,7 @@ public class RastroInforme extends AbstractPersistentEntity {
     // </editor-fold>
 
     @PrimaryKey
-    @PropertyField(hidden = Kleenean.FALSE, detail = Kleenean.TRUE, heading = Kleenean.TRUE)
+    @PropertyField(hidden = Kleenean.FALSE, sequence = 100, detail = Kleenean.TRUE, heading = Kleenean.TRUE)
     public LongProperty id;
 
     @ColumnField(nullable = Kleenean.FALSE, indexed = Kleenean.TRUE)
@@ -95,7 +96,7 @@ public class RastroInforme extends AbstractPersistentEntity {
     public StringProperty nombreUsuario;
 
     @ColumnField(nullable = Kleenean.TRUE)
-    @PropertyField(table = Kleenean.FALSE)
+    @PropertyField(sequence = 250, table = Kleenean.FALSE)
     @StringField(maxLength = 40) // IPv4: Máximo de 15 caracteres (con puntos incluidos); IPv6: Máximo de 39 caracteres (con dos puntos incluidos)
     public StringProperty direccionIp;
 
@@ -118,7 +119,7 @@ public class RastroInforme extends AbstractPersistentEntity {
     public StringProperty nombreFuncion;
 
     @ColumnField(calculable = Kleenean.TRUE)
-    @PropertyField(table = Kleenean.FALSE)
+    @PropertyField(sequence = 300, hiddenWhenNull = Kleenean.TRUE, table = Kleenean.FALSE)
     @StringField(maxLength = 0)
     public StringProperty descripcionFuncion;
 
@@ -156,11 +157,11 @@ public class RastroInforme extends AbstractPersistentEntity {
     public LongProperty versionRecurso;
 
     @ColumnField(indexed = Kleenean.FALSE)
-    @PropertyField(responsivePriority = 5, sequence = 300, table = Kleenean.TRUE, report = Kleenean.TRUE, search = Kleenean.TRUE, overlay = Kleenean.TRUE)
+    @PropertyField(responsivePriority = 5, sequence = 300, hiddenWhenNull = Kleenean.TRUE, table = Kleenean.TRUE, report = Kleenean.TRUE, search = Kleenean.TRUE, overlay = Kleenean.TRUE)
     public StringProperty codigoRecurso;
 
     @ColumnField(indexed = Kleenean.FALSE)
-    @PropertyField(sequence = 300, table = Kleenean.FALSE, report = Kleenean.TRUE, search = Kleenean.TRUE, overlay = Kleenean.TRUE, anchor = "codigoRecurso", anchorType = AnchorType.INLINE)
+    @PropertyField(sequence = 300, hiddenWhenNull = Kleenean.TRUE, table = Kleenean.FALSE, report = Kleenean.TRUE, search = Kleenean.TRUE, overlay = Kleenean.TRUE, anchor = "codigoRecurso", anchorType = AnchorType.INLINE)
     public StringProperty nombreRecurso;
 
     @PropertyField(sequence = 300, hidden = Kleenean.TRUE)
@@ -199,6 +200,7 @@ public class RastroInforme extends AbstractPersistentEntity {
 
     @FileReference(loadField = "fechaHoraInicioEjecucion")
     @PropertyField(sequence = 150, table = Kleenean.TRUE, report = Kleenean.FALSE, search = Kleenean.FALSE,
+        readingDetailSnippet = "/resources/snippets/base/entity/RastroInforme/deletedFileTag",
         readingTableSnippet = "/resources/snippets/base/entity/RastroInforme/overlayPanelLink")
     public StringProperty nombreArchivo;
 
@@ -215,32 +217,44 @@ public class RastroInforme extends AbstractPersistentEntity {
     @ColumnField(nullable = Kleenean.TRUE)
     @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
     @ManyToOne(navigability = Navigability.UNIDIRECTIONAL, view = MasterDetailView.NONE)
-    @PropertyField(sequence = 200, table = Kleenean.FALSE, search = Kleenean.FALSE, report = Kleenean.FALSE, overlay = Kleenean.TRUE, anchor = "formatoInforme", anchorType = AnchorType.INLINE)
+    @PropertyField(sequence = 200, hiddenWhenNull = Kleenean.TRUE, table = Kleenean.FALSE, search = Kleenean.FALSE, report = Kleenean.FALSE, overlay = Kleenean.TRUE, anchor = "formatoInforme", anchorType = AnchorType.INLINE)
     public TipoGrafico tipoGrafico;
 
     @ColumnField(nullable = Kleenean.TRUE)
     @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
     @ManyToOne(navigability = Navigability.UNIDIRECTIONAL, view = MasterDetailView.NONE)
-    @PropertyField(sequence = 200, table = Kleenean.FALSE, search = Kleenean.FALSE, report = Kleenean.FALSE, overlay = Kleenean.TRUE, anchor = "formatoInforme", anchorType = AnchorType.INLINE)
+    @PropertyField(sequence = 200, hiddenWhenNull = Kleenean.TRUE, table = Kleenean.FALSE, search = Kleenean.FALSE, report = Kleenean.FALSE, overlay = Kleenean.TRUE, anchor = "formatoInforme", anchorType = AnchorType.INLINE)
     public SubtipoGrafico subtipoGrafico;
 
     @ColumnField(nullable = Kleenean.TRUE)
 //  20231209: remove foreign-key referring to Usuario because it might cause ARJUNA012117 and/or ARJUNA012121
 //  @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
     @ManyToOne(navigability = Navigability.UNIDIRECTIONAL, view = MasterDetailView.NONE)
-    @PropertyField(sequence = 250, table = Kleenean.FALSE, export = Kleenean.FALSE, report = Kleenean.FALSE, heading = Kleenean.FALSE, overlay = Kleenean.FALSE, search = Kleenean.FALSE, filter = Kleenean.FALSE, column = Kleenean.FALSE) // hidden until 02/11/2024
+    @PropertyField(sequence = 250, hiddenWhenNull = Kleenean.TRUE, table = Kleenean.FALSE, export = Kleenean.FALSE, report = Kleenean.FALSE, heading = Kleenean.FALSE, overlay = Kleenean.FALSE, search = Kleenean.FALSE, filter = Kleenean.FALSE, column = Kleenean.FALSE) // hidden until 02/11/2024
     @QueryMapping(mapKeyProperties = Kleenean.FALSE)
     public Usuario remitente;
 
     @ColumnField(indexed = Kleenean.TRUE)
-    @PropertyField(responsivePriority = 6, sequence = 250, table = Kleenean.FALSE, search = Kleenean.FALSE, report = Kleenean.TRUE)
+    @PropertyField(sequence = 250, hiddenWhenNull = Kleenean.TRUE, table = Kleenean.FALSE, search = Kleenean.FALSE, report = Kleenean.TRUE)
     @StringField(maxLength = MAX_EMAIL_ADDRESS_LENGTH, displayLength = 36) // maxLength = 36 until 01/12/2023
     public StringProperty codigoRemitente;
 
     @ColumnField(indexed = Kleenean.TRUE)
-    @PropertyField(sequence = 250, table = Kleenean.FALSE, search = Kleenean.FALSE, report = Kleenean.TRUE, overlay = Kleenean.TRUE, anchor = "codigoRemitente", anchorType = AnchorType.INLINE)
+    @PropertyField(sequence = 250, hiddenWhenNull = Kleenean.TRUE, table = Kleenean.FALSE, search = Kleenean.FALSE, report = Kleenean.TRUE, overlay = Kleenean.TRUE, anchor = "codigoRemitente", anchorType = AnchorType.INLINE)
     @StringField(maxLength = 100)
     public StringProperty nombreRemitente;
+
+    @ColumnField(nullable = Kleenean.TRUE)
+//  @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
+    @ManyToOne(view = MasterDetailView.NONE)
+    @PropertyField(sequence = 250, hidden = Kleenean.TRUE)
+    public RastroInforme original;
+
+    @ColumnField(nullable = Kleenean.TRUE)
+//  @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
+    @ManyToOne(view = MasterDetailView.NONE)
+    @PropertyField(sequence = 250, hiddenWhenNull = Kleenean.TRUE, table = Kleenean.FALSE, export = Kleenean.FALSE, report = Kleenean.FALSE, heading = Kleenean.FALSE, overlay = Kleenean.FALSE, search = Kleenean.FALSE, filter = Kleenean.FALSE, column = Kleenean.FALSE)
+    public RastroInforme originario;
 
     @ColumnField(nullable = Kleenean.FALSE)
     @PropertyField(sequence = 210)
@@ -250,6 +264,10 @@ public class RastroInforme extends AbstractPersistentEntity {
     @PropertyField(sequence = 210)
     public BooleanProperty descargado;
 
+    @ColumnField(nullable = Kleenean.FALSE)
+    @PropertyField(sequence = 210, overlay = Kleenean.TRUE)
+    public BooleanProperty eliminado;
+
     @ColumnField(nullable = Kleenean.FALSE, indexed = Kleenean.FALSE)
     @PropertyField(responsivePriority = 6, sequence = 200, table = Kleenean.TRUE, search = Kleenean.FALSE, report = Kleenean.TRUE, overlay = Kleenean.TRUE)
     public BooleanProperty personal;
@@ -258,6 +276,9 @@ public class RastroInforme extends AbstractPersistentEntity {
     protected void settleAttributes() {
         super.settleAttributes();
 //      setSchema(ProyectoBase.getEsquemaEntidadesComunes());
+        // since 11/11/2025
+        setSerializableField(false);
+        /**/
         // <editor-fold defaultstate="collapsed" desc="localization of RastroInforme's attributes">
         setLocalizedLabel(ENGLISH, "report audit trail");
         setLocalizedLabel(SPANISH, "rastro de auditoría de informe");
@@ -302,6 +323,9 @@ public class RastroInforme extends AbstractPersistentEntity {
         descargado.setInitialValue(false);
         descargado.setDefaultValue(false);
         /**/
+        eliminado.setInitialValue(false);
+        eliminado.setDefaultValue(false);
+        /**/
         personal.setInitialValue(false);
         personal.setDefaultValue(false);
         /**/
@@ -340,6 +364,9 @@ public class RastroInforme extends AbstractPersistentEntity {
         /**/
         descargado.setLocalizedLabel(ENGLISH, "downloaded");
         descargado.setLocalizedLabel(SPANISH, "descargado");
+        /**/
+        eliminado.setLocalizedLabel(ENGLISH, "deleted");
+        eliminado.setLocalizedLabel(SPANISH, "eliminado");
         /**/
         personal.setLocalizedTooltip(ENGLISH, "user-defined report");
         personal.setLocalizedTooltip(SPANISH, "informe definido por el usuario");
@@ -401,6 +428,16 @@ public class RastroInforme extends AbstractPersistentEntity {
         nombreRemitente.setLocalizedLabel(SPANISH, "nombre del remitente");
         nombreRemitente.setLocalizedAnchoredLabel(ENGLISH, "name");
         nombreRemitente.setLocalizedAnchoredLabel(SPANISH, "nombre");
+        /**/
+        original.setLocalizedDescription(ENGLISH, "original report generated by the application");
+        original.setLocalizedDescription(SPANISH, "informe original, generado por la aplicación");
+        original.setLocalizedLabel(ENGLISH, "original");
+        original.setLocalizedLabel(SPANISH, "original");
+        /**/
+        originario.setLocalizedDescription(ENGLISH, "original report or copy provided by the sender");
+        originario.setLocalizedDescription(SPANISH, "informe original o copia enviada por el remitente");
+        originario.setLocalizedLabel(ENGLISH, "source");
+        originario.setLocalizedLabel(SPANISH, "fuente");
         /**/
         funcion.setLocalizedLabel(ENGLISH, "function");
         funcion.setLocalizedLabel(SPANISH, "función");
@@ -547,10 +584,10 @@ public class RastroInforme extends AbstractPersistentEntity {
             condicionEjeFun, descripcionError, direccionIp
         );
         /**/
-        tab2.newTabField(codigoUsuario, nombreUsuario, codigoRemitente, nombreRemitente, codigoFuncion, nombreFuncion, descripcionFuncion, paginaFuncion, tipoFuncion, // 9
+        tab2.newTabField(codigoUsuario, nombreUsuario, codigoRemitente, nombreRemitente, original, originario, codigoFuncion, nombreFuncion, descripcionFuncion, paginaFuncion, tipoFuncion, // 9
             idClaseRecursoValor, codigoClaseRecursoValor, nombreClaseRecursoValor, // 3
             recursoValor, idRecurso, versionRecurso, codigoRecurso, nombreRecurso, idPropietarioRecurso, idSegmentoRecurso, paginaRecurso, // 8
-            leido, descargado, etiquetaLenguaje // 3
+            leido, descargado, eliminado, etiquetaLenguaje // 3
         );
         /**/
         tab3.newTabField(
@@ -582,9 +619,9 @@ public class RastroInforme extends AbstractPersistentEntity {
             condicionEjeFun.EJECUTADO_CON_ERRORES,
             condicionEjeFun.EJECUCION_CANCELADA
         );
-        pendiente = and(finalizado, not(leido), not(descargado));
+        pendiente = and(finalizado, not(leido), not(descargado), not(eliminado));
         /**/
-        mis = codigoUsuario.isEqualTo(CURRENT_USER_CODE);
+        mis = usuario.id.isEqualTo(CURRENT_USER_ID);
         finalizadoActual = mis.and(finalizado);
         pendienteActual = mis.and(pendiente);
         /**/
@@ -648,7 +685,7 @@ public class RastroInforme extends AbstractPersistentEntity {
 
     protected MarcarComoLeido marcarComoLeido;
 
-    @OperationClass(access = OperationAccess.RESTRICTED)
+    @OperationClass(access = OperationAccess.RESTRICTED, personalizedAccess = PersonalizedAccess.REQUIRED)
     public class MarcarComoLeido extends ProcessOperation {
 
         @InstanceReference
@@ -688,38 +725,55 @@ public class RastroInforme extends AbstractPersistentEntity {
             /**/
         }
 
-        protected Check check101, check102, check103;
+        BooleanExpression claim101;
+
+        protected Check check101, check102, check103, check104;
 
         @Override
         protected void settleExpressions() {
             super.settleExpressions();
             /**/
-            check101 = informe.condicionEjeFun.isIn(
+            claim101 = informe.usuario.id.isEqualTo(CURRENT_USER_ID);
+            check101 = informe.usuario.isNotNull().and(claim101);
+            check102 = not(or(informe.leido, informe.descargado));
+            check103 = informe.eliminado.isFalse();
+            check104 = informe.condicionEjeFun.isIn(
                 informe.condicionEjeFun.EJECUTADO_SIN_ERRORES,
                 informe.condicionEjeFun.EJECUTADO_CON_ERRORES,
                 informe.condicionEjeFun.EJECUCION_CANCELADA
             );
-            check102 = informe.codigoUsuario.isEqualTo(CURRENT_USER_CODE);
-            check103 = not(informe.leido.or(informe.descargado));
             /**/
             // <editor-fold defaultstate="collapsed" desc="localization of MarcarComoLeido's expressions">
             /**/
-            check101.setLocalizedDescription(ENGLISH, "the report has finished");
-            check101.setLocalizedDescription(SPANISH, "el informe ha terminado");
-            check101.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as read those reports that have not finished");
-            check101.setLocalizedErrorMessage(SPANISH, "no se permite marcar como leídos aquellos informes que no hayan finalizado");
+            check101.setLocalizedDescription(ENGLISH, "the report belongs to the current user");
+            check101.setLocalizedDescription(SPANISH, "el informe le pertenece al usuario actual");
+            check101.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as read reports that do not belong to the user");
+            check101.setLocalizedErrorMessage(SPANISH, "no está permitido marcar como leídos informes que no pertenecen al usuario");
             /**/
-            check102.setLocalizedDescription(ENGLISH, "the report belongs to the current user");
-            check102.setLocalizedDescription(SPANISH, "el informe le pertenece al usuario actual");
-            check102.setLocalizedErrorMessage(ENGLISH, "the report does not belong to your user");
-            check102.setLocalizedErrorMessage(SPANISH, "el informe no le pertenece a su usuario");
+            check102.setLocalizedDescription(ENGLISH, "the report has not been read or downloaded");
+            check102.setLocalizedDescription(SPANISH, "el informe no ha sido leído o descargado");
+            check102.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as read reports that have been read or downloaded");
+            check102.setLocalizedErrorMessage(SPANISH, "no está permitido marcar como leídos informes que han sido leídos o descargados");
             /**/
-            check103.setLocalizedDescription(ENGLISH, "the report has not been read nor downloaded");
-            check103.setLocalizedDescription(SPANISH, "el informe no ha sido leído ni descargado");
-            check103.setLocalizedErrorMessage(ENGLISH, "the report has been read or downloaded");
-            check103.setLocalizedErrorMessage(SPANISH, "el informe ya fue leído o descargado");
+            check103.setLocalizedDescription(ENGLISH, "this is not a deleted copy");
+            check103.setLocalizedDescription(SPANISH, "esta no es una copia eliminada");
+            check103.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as read copies that have been deleted");
+            check103.setLocalizedErrorMessage(SPANISH, "no está permitido marcar como leídas copias que hayan sido eliminadas");
+            /**/
+            check104.setLocalizedDescription(ENGLISH, "the report has finished");
+            check104.setLocalizedDescription(SPANISH, "el informe ha terminado");
+            check104.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as read reports that have not finished");
+            check104.setLocalizedErrorMessage(SPANISH, "no está permitido marcar como leídos informes que no hayan finalizado");
             /**/
             // </editor-fold>
+            /**/
+        }
+
+        @Override
+        protected void settleFilters() {
+            super.settleFilters();
+            /**/
+            informe.setSearchQueryFilter(and(claim101, check102, check103, check104));
             /**/
         }
 
@@ -727,7 +781,7 @@ public class RastroInforme extends AbstractPersistentEntity {
 
     protected MarcarComoNoLeido marcarComoNoLeido;
 
-    @OperationClass(access = OperationAccess.RESTRICTED)
+    @OperationClass(access = OperationAccess.RESTRICTED, personalizedAccess = PersonalizedAccess.REQUIRED)
     public class MarcarComoNoLeido extends ProcessOperation {
 
         @InstanceReference
@@ -768,38 +822,55 @@ public class RastroInforme extends AbstractPersistentEntity {
             /**/
         }
 
-        protected Check check101, check102, check103;
+        BooleanExpression claim101;
+
+        protected Check check101, check102, check103, check104;
 
         @Override
         protected void settleExpressions() {
             super.settleExpressions();
             /**/
-            check101 = informe.condicionEjeFun.isIn(
+            claim101 = informe.usuario.id.isEqualTo(CURRENT_USER_ID);
+            check101 = informe.usuario.isNotNull().and(claim101);
+            check102 = or(informe.leido, informe.descargado);
+            check103 = informe.eliminado.isFalse();
+            check104 = informe.condicionEjeFun.isIn(
                 informe.condicionEjeFun.EJECUTADO_SIN_ERRORES,
                 informe.condicionEjeFun.EJECUTADO_CON_ERRORES,
                 informe.condicionEjeFun.EJECUCION_CANCELADA
             );
-            check102 = informe.codigoUsuario.isEqualTo(CURRENT_USER_CODE);
-            check103 = informe.leido.or(informe.descargado);
             /**/
             // <editor-fold defaultstate="collapsed" desc="localization of MarcarComoNoLeido's expressions">
             /**/
-            check101.setLocalizedDescription(ENGLISH, "the report has finished");
-            check101.setLocalizedDescription(SPANISH, "el informe ha terminado");
-            check101.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as unread those reports that have not finished");
-            check101.setLocalizedErrorMessage(SPANISH, "no se permite marcar como no leídos aquellos informes que no hayan finalizado");
+            check101.setLocalizedDescription(ENGLISH, "the report belongs to the current user");
+            check101.setLocalizedDescription(SPANISH, "el informe le pertenece al usuario actual");
+            check101.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as unread reports that do not belong to the user");
+            check101.setLocalizedErrorMessage(SPANISH, "no está permitido marcar como no leídos informes que no pertenecen al usuario");
             /**/
-            check102.setLocalizedDescription(ENGLISH, "the report belongs to the current user");
-            check102.setLocalizedDescription(SPANISH, "el informe le pertenece al usuario actual");
-            check102.setLocalizedErrorMessage(ENGLISH, "the report does not belong to your user");
-            check102.setLocalizedErrorMessage(SPANISH, "el informe no le pertenece a su usuario");
+            check102.setLocalizedDescription(ENGLISH, "the report has been read or downloaded");
+            check102.setLocalizedDescription(SPANISH, "el informe ha sido leído o descargado");
+            check102.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as unread reports that have not been read or downloaded");
+            check102.setLocalizedErrorMessage(SPANISH, "no está permitido marcar como no leídos informes que no han sido leídos o descargados");
             /**/
-            check103.setLocalizedDescription(ENGLISH, "the report has been read or downloaded");
-            check103.setLocalizedDescription(SPANISH, "el informe ya fue leído o descargado");
-            check103.setLocalizedErrorMessage(ENGLISH, "the report has not been read nor downloaded");
-            check103.setLocalizedErrorMessage(SPANISH, "el informe no ha sido leído ni descargado");
+            check103.setLocalizedDescription(ENGLISH, "this is not a deleted copy");
+            check103.setLocalizedDescription(SPANISH, "esta no es una copia eliminada");
+            check103.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as unread copies that have been deleted");
+            check103.setLocalizedErrorMessage(SPANISH, "no está permitido marcar como no leídas copias que hayan sido eliminadas");
+            /**/
+            check104.setLocalizedDescription(ENGLISH, "the report has finished");
+            check104.setLocalizedDescription(SPANISH, "el informe ha terminado");
+            check104.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as unread reports that have not finished");
+            check104.setLocalizedErrorMessage(SPANISH, "no está permitido marcar como no leídos informes que no hayan finalizado");
             /**/
             // </editor-fold>
+            /**/
+        }
+
+        @Override
+        protected void settleFilters() {
+            super.settleFilters();
+            /**/
+            informe.setSearchQueryFilter(and(claim101, check102, check103, check104));
             /**/
         }
 
@@ -807,7 +878,7 @@ public class RastroInforme extends AbstractPersistentEntity {
 
     protected EnviarCopia enviarCopia;
 
-    @OperationClass(access = OperationAccess.PROTECTED)
+    @OperationClass(access = OperationAccess.PROTECTED, personalizedAccess = PersonalizedAccess.REQUIRED, dialogWidth = 720, dialogHeight = 720)
     public class EnviarCopia extends ProcessOperation {
 
         @Override
@@ -861,33 +932,48 @@ public class RastroInforme extends AbstractPersistentEntity {
             /**/
         }
 
-        protected Check check101, check201, check202;
+        BooleanExpression claim101;
+
+        protected Check check101, check102, check103, check201, check202;
 
         @Override
         protected void settleExpressions() {
             super.settleExpressions();
             /**/
-            check101 = informe.condicionEjeFun.isEqualTo(informe.condicionEjeFun.EJECUTADO_SIN_ERRORES);
+            claim101 = informe.usuario.id.isEqualTo(CURRENT_USER_ID);
+            check101 = informe.usuario.isNotNull().and(claim101);
+            check102 = informe.eliminado.isFalse();
+            check103 = informe.condicionEjeFun.isEqualTo(informe.condicionEjeFun.EJECUTADO_SIN_ERRORES);
             /**/
             check201 = destinatario.esUsuarioEspecial.isFalse();
             check202 = destinatario.id.isNotEqualTo(CURRENT_USER_ID);
             /**/
             // <editor-fold defaultstate="collapsed" desc="localization of EnviarCopia's expressions">
             /**/
-            check101.setLocalizedDescription(ENGLISH, "the report has finished without errors");
-            check101.setLocalizedDescription(SPANISH, "el informe ha terminado sin errores");
-            check101.setLocalizedErrorMessage(ENGLISH, "it is not allowed to send copies of reports that have not finished without errors");
-            check101.setLocalizedErrorMessage(SPANISH, "no está permitido enviar copias de informes que no hayan terminado sin errores");
+            check101.setLocalizedDescription(ENGLISH, "the report belongs to the current user");
+            check101.setLocalizedDescription(SPANISH, "el informe le pertenece al usuario actual");
+            check101.setLocalizedErrorMessage(ENGLISH, "it is not allowed to send copies of reports that do not belong to the user");
+            check101.setLocalizedErrorMessage(SPANISH, "no está permitido enviar copias de informes que no pertenecen al usuario");
+            /**/
+            check102.setLocalizedDescription(ENGLISH, "this is not a deleted copy");
+            check102.setLocalizedDescription(SPANISH, "esta no es una copia eliminada");
+            check102.setLocalizedErrorMessage(ENGLISH, "it is not allowed to send copies of copies that have been deleted");
+            check102.setLocalizedErrorMessage(SPANISH, "no está permitido enviar copias de copias que hayan sido eliminadas");
+            /**/
+            check103.setLocalizedDescription(ENGLISH, "the report has finished without errors");
+            check103.setLocalizedDescription(SPANISH, "el informe ha terminado sin errores");
+            check103.setLocalizedErrorMessage(ENGLISH, "it is not allowed to send copies of reports that have not finished without errors");
+            check103.setLocalizedErrorMessage(SPANISH, "no está permitido enviar copias de informes que no hayan terminado sin errores");
             /**/
             check201.setLocalizedDescription(ENGLISH, "the recipient is not a special user");
             check201.setLocalizedDescription(SPANISH, "el destinatario no es un usuario especial");
-            check201.setLocalizedErrorMessage(ENGLISH, "it is not allowed to send copies of reports to special users");
-            check201.setLocalizedErrorMessage(SPANISH, "no está permitido enviar copias de informes a usuarios especiales");
+            check201.setLocalizedErrorMessage(ENGLISH, "it is not allowed to send copies to special users");
+            check201.setLocalizedErrorMessage(SPANISH, "no está permitido enviar copias a usuarios especiales");
             /**/
             check202.setLocalizedDescription(ENGLISH, "the recipient is not the current user");
             check202.setLocalizedDescription(SPANISH, "el destinatario no es el usuario actual");
-            check202.setLocalizedErrorMessage(ENGLISH, "it is not allowed to send copies of reports to yourself");
-            check202.setLocalizedErrorMessage(SPANISH, "no está permitido enviarse copias de informes a uno mismo");
+            check202.setLocalizedErrorMessage(ENGLISH, "it is not allowed to send copies to yourself");
+            check202.setLocalizedErrorMessage(SPANISH, "no está permitido enviarse copias a uno mismo");
             /**/
             // </editor-fold>
             /**/
@@ -897,7 +983,175 @@ public class RastroInforme extends AbstractPersistentEntity {
         protected void settleFilters() {
             super.settleFilters();
             /**/
+            informe.setSearchQueryFilter(and(claim101, check102, check103));
+            /**/
             destinatario.setSearchQueryFilter(and(check201, check202));
+            /**/
+        }
+
+    }
+
+    protected EliminarCopia eliminarCopia;
+
+    @OperationClass(access = OperationAccess.PROTECTED, personalizedAccess = PersonalizedAccess.DISALLOWED, dialogWidth = 720, dialogHeight = 720, complex = Kleenean.TRUE)
+    public class EliminarCopia extends ProcessOperation {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            /**/
+            // <editor-fold defaultstate="collapsed" desc="localization of EliminarCopia's attributes">
+            /**/
+            setLocalizedLabel(ENGLISH, "delete this copy");
+            setLocalizedLabel(SPANISH, "eliminar esta copia");
+            /**/
+            setLocalizedDescription(ENGLISH, "delete this copy of the report and, optionally, all copies of this copy");
+            setLocalizedDescription(SPANISH, "eliminar esta copia del informe y, opcionalmente, todas las copias de esta copia");
+            /**/
+            // </editor-fold>
+            /**/
+        }
+
+        @InstanceReference
+        protected RastroInforme informe;
+
+        @ParameterField(required = Kleenean.TRUE)
+        protected BooleanParameter recursivamente;
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            /**/
+            recursivamente.setDefaultValue(false);
+            recursivamente.setInitialValue(false);
+            /**/
+            // <editor-fold defaultstate="collapsed" desc="localization of EliminarCopia's parameters">
+            /**/
+            informe.setLocalizedLabel(ENGLISH, "report");
+            informe.setLocalizedLabel(SPANISH, "informe");
+            /**/
+            recursivamente.setLocalizedLabel(ENGLISH, "recursively");
+            recursivamente.setLocalizedLabel(SPANISH, "recursivamente");
+            recursivamente.setLocalizedDescription(ENGLISH, "delete this copy of the report and all copies of this copy, recursively");
+            recursivamente.setLocalizedDescription(SPANISH, "eliminar esta copia del informe y todas las copias de esta copia, recursivamente");
+            /**/
+            // </editor-fold>
+            /**/
+        }
+
+        BooleanExpression claim101;
+
+        protected Check check101, check102;
+
+        @Override
+        protected void settleExpressions() {
+            super.settleExpressions();
+            /**/
+            claim101 = informe.remitente.id.isEqualTo(CURRENT_USER_ID);
+            check101 = informe.remitente.isNotNull().and(claim101);
+            check102 = informe.eliminado.implies(recursivamente);
+            /**/
+            // <editor-fold defaultstate="collapsed" desc="localization of EliminarCopia's expressions">
+            /**/
+            check101.setLocalizedDescription(ENGLISH, "the copy was sent by the current user");
+            check101.setLocalizedDescription(SPANISH, "la copia fue enviada por el usuario actual");
+            check101.setLocalizedErrorMessage(ENGLISH, "it is not allowed to delete copies sent by another user");
+            check101.setLocalizedErrorMessage(SPANISH, "no está permitido eliminar copias enviadas por otro usuario");
+            /**/
+            check102.setLocalizedDescription(ENGLISH, "if the copy is already deleted then only recursive deletion is allowed");
+            check102.setLocalizedDescription(SPANISH, "si la copia ya está eliminada entonces solo se permite eliminar recursivamente");
+            check102.setLocalizedErrorMessage(ENGLISH, "only recursive deletion is allowed because this copy is already deleted");
+            check102.setLocalizedErrorMessage(SPANISH, "solo se permite eliminar recursivamente porque esta copia ya está eliminada");
+            /**/
+            // </editor-fold>
+            /**/
+        }
+
+        @Override
+        protected void settleFilters() {
+            super.settleFilters();
+            /**/
+            informe.setSearchQueryFilter(claim101);
+            /**/
+        }
+
+    }
+
+    protected EliminarCopias eliminarCopias;
+
+    @OperationClass(access = OperationAccess.PROTECTED, personalizedAccess = PersonalizedAccess.REQUIRED, dialogWidth = 720, dialogHeight = 720, complex = Kleenean.TRUE)
+    public class EliminarCopias extends ProcessOperation {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            /**/
+            // <editor-fold defaultstate="collapsed" desc="localization of EliminarCopias's attributes">
+            /**/
+            setLocalizedLabel(ENGLISH, "delete all copies");
+            setLocalizedLabel(SPANISH, "eliminar todas las copias");
+            /**/
+            setLocalizedDescription(ENGLISH, "delete all copies of this report and, optionally, all copies of copies");
+            setLocalizedDescription(SPANISH, "eliminar todas las copias de este informe y, opcionalmente, todas las copias de copias");
+            /**/
+            // </editor-fold>
+            /**/
+        }
+
+        @InstanceReference
+        protected RastroInforme informe;
+
+        @ParameterField(required = Kleenean.TRUE)
+        protected BooleanParameter recursivamente;
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            /**/
+            recursivamente.setDefaultValue(false);
+            recursivamente.setInitialValue(false);
+            /**/
+            // <editor-fold defaultstate="collapsed" desc="localization of EliminarCopias's parameters">
+            /**/
+            informe.setLocalizedLabel(ENGLISH, "report");
+            informe.setLocalizedLabel(SPANISH, "informe");
+            /**/
+            recursivamente.setLocalizedLabel(ENGLISH, "recursively");
+            recursivamente.setLocalizedLabel(SPANISH, "recursivamente");
+            recursivamente.setLocalizedDescription(ENGLISH, "delete all copies of this report and all copies of copies, recursively");
+            recursivamente.setLocalizedDescription(SPANISH, "eliminar todas las copias de este informe y todas las copias de copias, recursivamente");
+            /**/
+            // </editor-fold>
+            /**/
+        }
+
+        BooleanExpression claim101;
+
+        protected Check check101;
+
+        @Override
+        protected void settleExpressions() {
+            super.settleExpressions();
+            /**/
+            claim101 = informe.usuario.id.isEqualTo(CURRENT_USER_ID);
+            check101 = informe.usuario.isNotNull().and(claim101);
+            /**/
+            // <editor-fold defaultstate="collapsed" desc="localization of EliminarCopias's expressions">
+            /**/
+            check101.setLocalizedDescription(ENGLISH, "the report belongs to the current user");
+            check101.setLocalizedDescription(SPANISH, "el informe le pertenece al usuario actual");
+            check101.setLocalizedErrorMessage(ENGLISH, "it is not allowed to delete copies of reports that do not belong to the user");
+            check101.setLocalizedErrorMessage(SPANISH, "no está permitido eliminar copias de informes que no pertenecen al usuario");
+            /**/
+            // </editor-fold>
+            /**/
+        }
+
+        @Override
+        protected void settleFilters() {
+            super.settleFilters();
+            /**/
+            informe.setSearchQueryFilter(claim101);
             /**/
         }
 

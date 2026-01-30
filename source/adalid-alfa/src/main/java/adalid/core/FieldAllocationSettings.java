@@ -45,11 +45,6 @@ class FieldAllocationSettings {
     private void setAllocationStrings(Object object) {
         if (object instanceof EntityReferenceContainer container) {
             _allocationStrings = container.getAllocationStrings();
-            /*
-            if (_allocationStrings != null && !_allocationStrings.isEmpty()) {
-                System.out.println(((Artifact) object).getFullName() + ".allocationStrings=" + _allocationStrings);
-            }
-            /**/
         }
     }
 
@@ -58,11 +53,9 @@ class FieldAllocationSettings {
             String prefix = fullName + ".";
             for (String string : _allocationStrings) {
                 if (string.equals(fullName) || string.startsWith(prefix)) {
-//                  System.out.println("********" + fullName + " / " + string);
                     return true;
                 }
             }
-//          System.out.println("\t" + fullName); // + "(" + _allocationStrings + ")");
         }
         return false;
     }

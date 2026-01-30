@@ -33,6 +33,7 @@ import meta.entidad.comun.control.acceso.Usuario;
 @EntityDetailView(enabled = Kleenean.TRUE)
 @EntityTreeView(enabled = Kleenean.FALSE)
 @EntityConsoleView(enabled = Kleenean.FALSE)
+@EntityWarnings(aboutBusinessKey = Kleenean.FALSE)
 public class ArchivoAdjunto extends AbstractPersistentEntity {
 
     // <editor-fold defaultstate="collapsed" desc="class constructors">
@@ -45,6 +46,9 @@ public class ArchivoAdjunto extends AbstractPersistentEntity {
     protected void settleAttributes() {
         super.settleAttributes();
 //      setSchema(ProyectoBase.getEsquemaEntidadesComunes());
+        // since 11/11/2025
+        setSerializableField(false);
+        /**/
         // <editor-fold defaultstate="collapsed" desc="localization of ArchivoAdjunto's attributes">
         setLocalizedLabel(ENGLISH, "attached file");
         setLocalizedLabel(SPANISH, "archivo adjunto");
@@ -293,7 +297,7 @@ public class ArchivoAdjunto extends AbstractPersistentEntity {
     protected void settleExpressions() {
         super.settleExpressions();
         /**/
-        mis = codigoUsuarioPropietario.isEqualTo(CURRENT_USER_CODE);
+        mis = propietario.id.isEqualTo(CURRENT_USER_ID);
         /**/
         mis.setLocalizedCollectionLabel(ENGLISH, "files uploaded by the current user");
         mis.setLocalizedCollectionLabel(SPANISH, "archivos cargados por el usuario actual");

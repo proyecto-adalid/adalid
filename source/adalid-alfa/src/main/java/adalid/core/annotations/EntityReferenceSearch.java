@@ -61,13 +61,25 @@ public @interface EntityReferenceSearch {
     int radioColumns() default 0;
 
     /**
-     * descending especifica si las opciones se muestran ordenadas de forma descendente. Este elemento es relevante solo cuando se selecciona mediante
-     * una lista desplegable (drop-down list) o un grupo de botones de radio (radio buttons). El valor predeterminado del atributo es false (orden
-     * ascendente).
+     * sortField especifica el campo que se utiliza para ordenar las opciones de la lista. Este elemento solo se utiliza cuando se selecciona mediante
+     * una lista desplegable (drop-down list) o un grupo de botones de radio (radio buttons). Su valor es uno de los elementos de la enumeración
+     * ListOptionsSortField. Seleccione LABEL o VALUE para ordenar por la etiqueta o por el valor, respectivamente. Alternativamente, omita el
+     * elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo.
+     *
+     * @return sortField
+     */
+    ListOptionsSortField sortField() default ListOptionsSortField.UNSPECIFIED;
+
+    /**
+     * específica si las opciones se muestran ordenadas de forma descendente. Este elemento solo se utiliza cuando se selecciona mediante una lista
+     * desplegable (drop-down list) o un grupo de botones de radio (radio buttons). Su valor es uno de los elementos de la enumeración Kleenean.
+     * Seleccione TRUE para mostrar las opciones ordenadas de forma descendente; seleccione FALSE para mostrar las opciones ordenadas de forma
+     * ascendente. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor
+     * predeterminado del atributo es FALSE (orden ascendente).
      *
      * @return descending
      */
-    boolean descending() default false;
+    Kleenean descending() default Kleenean.UNSPECIFIED;
 
     /**
      * displayFormat especifica el tipo de vista (página) que se utiliza para la búsqueda y selección. Este elemento es relevante solo cuando se busca

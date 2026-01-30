@@ -15,6 +15,7 @@ package adalid.commons.properties;
 import adalid.commons.*;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import org.apache.commons.lang.StringUtils;
 
 /**
  * @author Jorge Campins
@@ -72,7 +73,7 @@ public class ProjectBuilderDictionary extends Dictionary {
     private static final String lastSelectedPath = "selectedPath";
 
     public String getLastSelectedPath() {
-        return getProperty(lastSelectedPath);
+        return StringUtils.defaultIfBlank(getProperty(lastSelectedPath), USER_DIR);
     }
 
     public void setLastSelectedPath(String value) {

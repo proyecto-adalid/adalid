@@ -21,7 +21,7 @@ import static meta.psm.OracleAttributeKeys.STORAGE;
 import static meta.psm.OracleAttributeKeys.TABLESPACE;
 
 /**
- * @author ADALID meta-jee2-archetype, version 6.2.0
+ * @author ADALID meta-jee2-archetype, version 6.3.0
  */
 public class OracleAttributes {
 

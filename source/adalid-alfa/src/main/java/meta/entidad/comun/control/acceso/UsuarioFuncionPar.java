@@ -51,6 +51,12 @@ public class UsuarioFuncionPar extends AbstractPersistentEntity {
     }
 
     @Override
+    public void addAttributes() {
+        super.addAttributes();
+        addAttribute("create-data-provider-views", true);
+    }
+
+    @Override
     protected void settleAttributes() {
         super.settleAttributes();
 //      setSchema(ProyectoBase.getEsquemaEntidadesComunes());

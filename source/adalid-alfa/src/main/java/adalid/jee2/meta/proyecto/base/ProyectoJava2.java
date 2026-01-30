@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 import meta.psm.EntityAttributeKeys;
 import meta.psm.PageAttributeKeys;
 import meta.psm.ProjectAttributeKeys;
@@ -124,6 +125,13 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
         "VistaFuncion"
     };
 
+    private static final String[] NECESSARY_CSV_ENTITY_NAMES = {
+        "ArchivoImportado",
+        "CodigoCaracteres",
+        "LineaArchivoImportado",
+        "TipoArchivoImportado"
+    };
+
     private static final String[] X_PAGE_ARCHETYPE_NAMES = {
         "ArchivoAdjunto",
         "ElementoSegmento",
@@ -175,6 +183,50 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
     };
     // </editor-fold>
 
+    @Override
+    public boolean analyze() {
+        boolean analyzed = super.analyze();
+        analyzed &= checkRequiredArtifacts();
+        return analyzed;
+    }
+
+    private boolean checkRequiredArtifacts() {
+        boolean ok = true;
+        Set<String> importSet = getCsvImportSet();
+        if (!importSet.isEmpty()) {
+            logger.info("these entities have enabled the generation of CSV file import code: " + importSet);
+            Set<String> entities = getEntitiesMap().keySet();
+            Set<String> missingEntities = new TreeSet<>(Arrays.asList(NECESSARY_CSV_ENTITY_NAMES));
+            missingEntities.removeAll(entities);
+            if (!missingEntities.isEmpty()) {
+                ok = false;
+//              logger.warn("these entities are required to generate CSV file import code: " + ArrayUtils.toString(NECESSARY_CSV_ENTITY_NAMES));
+                logger.error("these entities must be added to the project: " + missingEntities);
+            }
+            Class<? extends Entity> c = getImportedFileTypeEntityClass();
+            if (c != null) {
+                Entity e = getEntity(c);
+                if (e != null) {
+                    Set<String> instances = e.getInstancesMap().keySet();
+                    Set<String> snakes = importSet.stream().map(StrUtils::getUpperSnakeCase).collect(Collectors.toSet());
+                    Set<String> missingInstances = new TreeSet<>(snakes);
+                    missingInstances.removeAll(instances);
+                    if (!missingInstances.isEmpty()) {
+                        ok = false;
+                        if (instances.isEmpty()) {
+                            logger.warn(c + " contains no instances");
+                        } else {
+                            logger.info(c + " contains these instances: " + instances);
+                        }
+//                      logger.warn("these instances are required to generate CSV file import code: " + snakes);
+                        logger.error("these instances must be added to " + c.getSimpleName() + ": " + missingInstances);
+                    }
+                }
+            }
+        }
+        return ok;
+    }
+
     public List<String> getSpecialHelpPageNamesList() {
         return Arrays.asList(SPECIAL_HELP_PAGE_NAMES);
     }
@@ -208,11 +260,18 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
         addAttribute(ProjectAttributeKeys.INLINE_HELP_RENDERING, true);
         addAttribute(ProjectAttributeKeys.PARTIAL_STATE_SAVING, true);
 //      addAttribute(ProjectAttributeKeys.SESSION_TIMEOUT, 30);
-        addAttribute("primefaces_messages_escape", false);
+        /**/
+        addAttribute("primefaces_collection_string_escape", false);
+        addAttribute("primefaces_column_header_escape", false);
+        addAttribute("primefaces_confirm_escape", false);
+        addAttribute("primefaces_embedded_document_escape", false);
         addAttribute("primefaces_inline_help_escape", false);
+        addAttribute("primefaces_messages_escape", false);
+        addAttribute("primefaces_mind_map_escape", false);
         addAttribute("primefaces_output_label_escape", false);
-        addAttribute("primefaces_tooltip_escape", false);
-        addAttribute("check_mailer_bean_session_before_each_delivery", false);
+        addAttribute("primefaces_output_text_escape", false);
+        addAttribute("primefaces_rich_text_escape", false);
+//      addAttribute("primefaces_tooltip_escape", false);
         /**/
         Entity entity;
         Map<String, Entity> entitiesMap = getEntitiesMap();
@@ -391,6 +450,7 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
         paginaDistribucionTareas.setLocalizedLabel(Bundle.SPANISH, "Distribución de tareas");
         paginaDistribucionTareas.setLocalizedShortDescription(Bundle.ENGLISH, "Task distribution charts");
         paginaDistribucionTareas.setLocalizedShortDescription(Bundle.SPANISH, "Gráficos de distribución de tareas");
+        paginaDistribucionTareas.setPublicView(true);
         paginaDistribucionTareas.setStartOption(false);
         addSpecialPage(paginaDistribucionTareas);
     }
@@ -401,8 +461,9 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
         paginaIndicadoresGestion.setIconClass("fa fa-dashboard");
         paginaIndicadoresGestion.setLocalizedLabel(Bundle.ENGLISH, "Dashboard");
         paginaIndicadoresGestion.setLocalizedLabel(Bundle.SPANISH, "Tablero");
-        paginaIndicadoresGestion.setLocalizedShortDescription(Bundle.ENGLISH, "Dashboard of management indicators");
-        paginaIndicadoresGestion.setLocalizedShortDescription(Bundle.SPANISH, "Tablero de indicadores de gestión");
+        paginaIndicadoresGestion.setLocalizedShortDescription(Bundle.ENGLISH, "Task Management Dashboard");
+        paginaIndicadoresGestion.setLocalizedShortDescription(Bundle.SPANISH, "Tablero de Gestión de Tareas");
+        paginaIndicadoresGestion.setPublicView(true);
         paginaIndicadoresGestion.setStartOption(true);
         addSpecialPage(paginaIndicadoresGestion);
     }
@@ -469,7 +530,6 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
                 }
             }
         }
-//      System.out.println(_entitiesReferencedByLocalPageFields.toString().replace(",", "\n"));
         int size = _contextsReferencedByLocalPageEntities.size();
         String s = size == 1 ? "another app is" : size > 1 ? size + " other apps are" : null;
         if (s != null) {

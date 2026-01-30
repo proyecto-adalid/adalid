@@ -13,6 +13,7 @@
 package meta.entidad.comun.control.acceso;
 
 import adalid.commons.bundles.*;
+import adalid.commons.util.StrUtils;
 import adalid.core.*;
 import adalid.core.annotations.*;
 import adalid.core.enums.*;
@@ -20,6 +21,8 @@ import adalid.core.interfaces.*;
 import adalid.core.properties.*;
 import java.lang.reflect.Field;
 import java.util.Locale;
+import org.apache.commons.lang.StringUtils;
+import org.apache.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -36,6 +39,20 @@ import java.util.Locale;
 @EntityConsoleView(enabled = Kleenean.FALSE)
 @EntityReferenceSearch(searchType = SearchType.LIST, listStyle = ListStyle.CHARACTER_KEY)
 public class ClaseFabricador extends AbstractPersistentEnumerationEntity {
+
+    private static final Logger logger = Logger.getLogger(ClaseFabricador.class);
+
+    private static final String PREFIJO_PAQUETE = "project_root_package_name.";
+
+    private static final String PAQUETE_CONTROL = PREFIJO_PAQUETE + "lib.core.control";
+
+    private static final String PREFIJO_FABRICA = "FabricadorConjunto";
+
+    protected static final String DEFAULT_PACKAGE_PREFIX = PREFIJO_PAQUETE;
+
+    protected static final String DEFAULT_CUSTOM_PACKAGE = PAQUETE_CONTROL + ".custom";
+
+    protected static final String DEFAULT_FACTORY_PREFIX = PREFIJO_FABRICA;
 
     public static final String FCSS_VALIDATOR = "fcssValidator";
 
@@ -167,19 +184,15 @@ public class ClaseFabricador extends AbstractPersistentEnumerationEntity {
         /**/
     }
 
-    private static final String PAQUETE = "project_root_package_name.lib.core.control";
-
-    private static final String PREFIJO = "FabricadorConjunto";
-
     private void setInstanceFields(Instance clase, String tabla, String conjunto) {
         setInstanceFields(clase, tabla, conjunto, false);
     }
 
     private void setInstanceFields(Instance clase, String tabla, String conjunto, boolean elementado) {
-        String codigoClaseFabricador = PREFIJO + conjunto;
+        String codigoClaseFabricador = PREFIJO_FABRICA + conjunto;
         clase.newInstanceField(codigo, codigoClaseFabricador);
         clase.newInstanceField(codigoClaseRecurso, tabla);
-        clase.newInstanceField(nombreClaseFabricador, PAQUETE + "." + codigoClaseFabricador);
+        clase.newInstanceField(nombreClaseFabricador, PAQUETE_CONTROL + "." + codigoClaseFabricador);
         clase.newInstanceField(elemental, elementado);
         setInstanceFields(clase, codigoClaseFabricador, ENGLISH);
         setInstanceFields(clase, codigoClaseFabricador, SPANISH);
@@ -192,6 +205,69 @@ public class ClaseFabricador extends AbstractPersistentEnumerationEntity {
         clase.newInstanceField(codigoConjuntoSegmento, code, locale);
         clase.newInstanceField(nombreConjuntoSegmento, name, locale);
         clase.newInstanceField(descripcionConjuntoSegmento, description, locale);
+    }
+
+    protected void setInstanceFields(Instance instance, int instanceNumber, String instanceCode, String tableName, String packageName,
+        String segmentSetCode, String segmentSetName, String segmentSetDescription) {
+        if (instance == null) {
+            logger.fatal("ClaseFabricador.setInstanceFields \"instance\" parameter is null");
+            Project.increaseParserErrorCount();
+            return;
+        }
+        /**/
+        instanceCode = StringUtils.trimToNull(instanceCode);
+        tableName = StringUtils.trimToNull(tableName);
+        packageName = StringUtils.trimToNull(packageName);
+        segmentSetCode = StringUtils.trimToNull(segmentSetCode);
+        segmentSetName = StringUtils.trimToNull(segmentSetName);
+        segmentSetDescription = StringUtils.trimToNull(segmentSetDescription);
+        /**/
+        if (instanceNumber < 1000) {
+            instanceNumber = 1000;
+            logger.error(instance.getName() + " instance number is less than 1000");
+            Project.increaseParserErrorCount();
+        }
+        if (tableName == null) {
+            tableName = StrUtils.getSnakeCase(instance.getName());
+            logger.error(instance.getName() + " table name is null");
+            Project.increaseParserErrorCount();
+        } else {
+            tableName = StrUtils.getSnakeCase(tableName);
+        }
+        if (segmentSetCode == null) {
+            segmentSetCode = instance.getName();
+            logger.error(instance.getName() + " segment set code is null");
+            Project.increaseParserErrorCount();
+        }
+        if (segmentSetName == null) {
+            segmentSetName = instance.getName();
+            logger.error(instance.getName() + " segment set name is null");
+            Project.increaseParserErrorCount();
+        }
+        if (instanceCode == null) {
+            instanceCode = DEFAULT_FACTORY_PREFIX + StringUtils.capitalize(segmentSetCode);
+        }
+        if (packageName == null) {
+            packageName = DEFAULT_CUSTOM_PACKAGE;
+        } else {
+            packageName = DEFAULT_PACKAGE_PREFIX + packageName;
+        }
+        /*
+        logger.warn(instance.getName() + " numero = " + instanceNumber);
+        logger.warn(instance.getName() + " codigo = " + instanceCode);
+        logger.warn(instance.getName() + " codigoClaseRecurso = " + tableName);
+        logger.warn(instance.getName() + " nombreClaseFabricador = " + packageName + "." + instanceCode);
+        logger.warn(instance.getName() + " codigoConjuntoSegmento = " + segmentSetCode);
+        logger.warn(instance.getName() + " nombreConjuntoSegmento = " + segmentSetName);
+        logger.warn(instance.getName() + " descripcionConjuntoSegmento = " + segmentSetDescription);
+        /**/
+        instance.newInstanceField(numero, instanceNumber);
+        instance.newInstanceField(codigo, instanceCode);
+        instance.newInstanceField(codigoClaseRecurso, tableName);
+        instance.newInstanceField(nombreClaseFabricador, packageName + "." + instanceCode);
+        instance.newInstanceField(codigoConjuntoSegmento, segmentSetCode);
+        instance.newInstanceField(nombreConjuntoSegmento, segmentSetName);
+        instance.newInstanceField(descripcionConjuntoSegmento, segmentSetDescription);
     }
 
 }

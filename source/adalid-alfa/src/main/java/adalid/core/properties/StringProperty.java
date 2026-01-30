@@ -36,6 +36,7 @@ public class StringProperty extends StringData implements AlphanumericProperty {
         valid.add(EmbeddedDocument.class);
         valid.add(FileReference.class);
         valid.add(NameProperty.class);
+        valid.add(PasswordField.class);
         valid.add(PropertyField.class);
         valid.add(PropertyAggregation.class);
         valid.add(StringField.class);

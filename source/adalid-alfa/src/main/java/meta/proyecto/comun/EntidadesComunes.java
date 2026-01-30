@@ -191,6 +191,16 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
     }
 
     @Override
+    public Class<? extends Entity> getImportedFileTypeEntityClass() {
+        return specialEntityPack.getImportedFileTypeEntityClass();
+    }
+
+    @Override
+    public void setImportedFileTypeEntityClass(Class<? extends Entity> clazz) {
+        specialEntityPack.setImportedFileTypeEntityClass(clazz);
+    }
+
+    @Override
     public Class<? extends Entity> getUserEntityClass() {
         return specialEntityPack.getUserEntityClass();
     }
@@ -249,7 +259,7 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
     protected ClaseFabricador ClaseFabricador;
 
 //  protected ClienteServicioWeb ClienteServicioWeb;
-
+//
     protected ClaseRecurso ClaseRecurso;
 
     protected ColumnasOcultas ColumnasOcultas;

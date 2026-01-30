@@ -523,7 +523,7 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
                 logger.error(message);
                 Project.increaseParserErrorCount();
             }
-            if (isDubiousKeyFieldsWarningsEnabled()) {
+            if (isDubiousKeyFieldsWarningsEnabled() && key.isDubiousKeyFieldsWarningEnabled()) {
                 propertyNames = key.dubiousPropertyNames(this);
                 if (!propertyNames.isEmpty()) {
                     join = StringUtils.join(propertyNames, " and ");

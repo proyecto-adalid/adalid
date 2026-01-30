@@ -31,4 +31,12 @@ public @interface InstanceReference {
 
     boolean value() default true;
 
+    /**
+     * fileField especifica el nombre de la propiedad de la instancia donde se almacena la referencia al archivo generado por la operación. La clase
+     * de la propiedad especificada debe ser StringProperty, y debe estar docorada con la anotación FileReference.
+     *
+     * @return fileField
+     */
+    String fileField() default "";
+
 }

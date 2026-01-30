@@ -27,7 +27,6 @@ public class MainClass {
 
     static {
         System.setProperty(log4j1c, "false");
-//      System.out.println(log4j1c + "=" + System.getProperty(log4j1c));
     }
 
     public static void main(String[] args) {

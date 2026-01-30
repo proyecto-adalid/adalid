@@ -42,8 +42,11 @@ public @interface ParameterField {
      * parámetro es una contraseña; en caso contrario, seleccione FALSE. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el
      * valor predeterminado del atributo. El valor predeterminado del atributo es FALSE.
      *
+     * @deprecated Desde la versión 6.3. Utilice la anotación {@link PasswordField} en su lugar.
+     *
      * @return password
      */
+    @Deprecated(since = "6.3", forRemoval = true)
     Kleenean password() default Kleenean.UNSPECIFIED; // FALSE
 
     /**
@@ -95,13 +98,14 @@ public @interface ParameterField {
 
     /**
      * operator especifica el operador escalar de comparación a utilizar. Su valor es uno de los elementos de la enumeración StandardRelationalOp. El
-     * apéndice 2 muestra la comparación correspondiente a cada elemento de la enumeración. El valor predeterminado es EQ. Este elemento es relevante
-     * solo para parámetros de operaciones para generar archivos e informes con consulta dinámica (vea Anotación ExportOperationClass y Anotación
-     * ReportOperationClass).
+     * apéndice <b>Operadores de comparación estándar</b> muestra la comparación correspondiente a cada elemento de la enumeración. El valor
+     * predeterminado es UNSPECIFIED para el parámetro correspondiente a la fecha de expiración de la URL; y EQ para los demás parámetros. Este
+     * elemento es relevante solo para parámetros de operaciones para generar archivos e informes con consulta dinámica (vea Anotación
+     * ExportOperationClass y Anotación ReportOperationClass).
      *
      * @return operator
      */
-    StandardRelationalOp operator() default StandardRelationalOp.EQ;
+    StandardRelationalOp operator() default StandardRelationalOp.UNSPECIFIED;
 
     /**
      * snippet especifica la ruta y el nombre del snippet del parámetro en las vistas (páginas) de ejecución de operaciones de negocio.

@@ -63,7 +63,7 @@ public class Constants {
 
     public static final int DEFAULT_STRING_INDEX_MAX_LENGTH = 1596; // AL32UTF8 max key length: Oracle ~1596(6398b); PostgreSQL ~680?(2730b)
 
-    public static final int DEFAULT_MAX_INPUT_FILE_SIZE = 100000; // 1000000; until 23/05/2022
+    public static final int DEFAULT_MAX_INPUT_FILE_SIZE = 1024 * 128;
 
     public static final int DEFAULT_NUMERIC_DIVISOR = 100;
 
@@ -126,6 +126,10 @@ public class Constants {
     public static final int MAX_DISPLAY_HEIGHT = 1080; // 2160;
 
     public static final int MAX_UPLOAD_FILE_LIMIT = 100;
+
+    public static final int MAX_UPLOAD_SIZE_LIMIT = 1024 * 1024 * 1024;
+
+    public static final int FIT_UPLOAD_SIZE_LIMIT = 1024 * 1024 * 128;
 
     public static final int MAX_UPLOAD_UNDO_LIMIT = 4;
 

@@ -103,6 +103,26 @@ public class SpecialEntityPackDelegate implements SpecialEntityPack {
         _uploadedFileEntityClass = clazz;
     }
 
+    private Class<? extends Entity> _importedFileTypeEntityClass = SpecialEntityPack.ImportedFileTypeEntityClass;
+
+    /**
+     * @return the imported file type entity class
+     */
+    @Override
+    public Class<? extends Entity> getImportedFileTypeEntityClass() {
+        return _importedFileTypeEntityClass;
+    }
+
+    /**
+     * El método setImportedFileTypeEntityClass se utiliza para establecer la clase de la entidad <b>Tipo de Archivo Importado</b> del proyecto.
+     *
+     * @param clazz clase de la entidad <b>Tipo de Archivo Importado</b> del proyecto
+     */
+    @Override
+    public void setImportedFileTypeEntityClass(Class<? extends Entity> clazz) {
+        _importedFileTypeEntityClass = clazz;
+    }
+
     private Class<? extends Entity> _userEntityClass = SpecialEntityPack.UserEntityClass;
 
     /**

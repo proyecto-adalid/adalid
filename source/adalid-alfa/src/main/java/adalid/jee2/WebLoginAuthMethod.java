@@ -19,7 +19,7 @@ package adalid.jee2;
  */
 public enum WebLoginAuthMethod {
 
-    BASIC, CLIENT_CERT, DIGEST, FORM, KEYCLOAK, OIDC;
+    BASIC, CLIENT_CERT, DIGEST, FORM, KEYCLOAK, OIDC, NONE;
 
     public String getMethod() {
         return name().replace('_', '-');

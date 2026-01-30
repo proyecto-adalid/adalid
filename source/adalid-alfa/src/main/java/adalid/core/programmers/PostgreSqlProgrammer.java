@@ -39,7 +39,7 @@ public class PostgreSqlProgrammer extends AbstractSqlProgrammer {
         return "PostgreSQL";
     }
 
-    // <editor-fold defaultstate="collapsed" desc="SQL comparison operators">
+    // <editor-fold defaultstate="collapsed" desc="SQL comparison compound operators">
     private final String[] NEVER_NULL = {
         "current_user", "current_user_code()", "current_user_id()",
         "current_date", "current_time", "current_timestamp", "localtime", "localtimestamp"
@@ -48,6 +48,34 @@ public class PostgreSqlProgrammer extends AbstractSqlProgrammer {
     @Override
     protected String[] neverNull() {
         return NEVER_NULL;
+    }
+
+    @Override
+    protected String getIsNotNullAndSimilarTo(String arg1, int index) {
+        return similar(arg1, index);
+    }
+
+    @Override
+    protected String getIsNotNullAndNotSimilarTo(String arg1, int index) {
+        return getNot() + "(" + similar(arg1, index) + ")";
+    }
+
+    @Override
+    protected String getIsNullOrSimilarTo(String arg1, int index) {
+        return isNullOr(arg1) + similar(arg1, index);
+    }
+
+    @Override
+    protected String getIsNullOrNotSimilarTo(String arg1, int index) {
+        return isNullOr(arg1) + getNot() + "(" + similar(arg1, index) + ")";
+    }
+
+    private String similar(String arg1, int index) {
+        return arg1 + " % " + LCB$ + index + RCB$;
+    }
+
+    private String isNullOr(String columna) {
+        return neverNull(columna) ? columna + SPC$ : columna + SPC$ + getIsNullOr() + SPC$;
     }
     // </editor-fold>
 

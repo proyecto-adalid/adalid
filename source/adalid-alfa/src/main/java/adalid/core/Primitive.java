@@ -13,8 +13,7 @@
 package adalid.core;
 
 import adalid.core.enums.*;
-import adalid.core.expressions.PredicateX;
-import adalid.core.expressions.XB;
+import adalid.core.expressions.*;
 import adalid.core.interfaces.*;
 import adalid.core.sql.*;
 import java.util.ArrayList;
@@ -36,6 +35,35 @@ public abstract class Primitive extends AbstractDataArtifact implements Expressi
      *
      */
     private static final Logger logger = Logger.getLogger(Primitive.class);
+
+    private Check _rangeCheck;
+
+    public Check getRangeCheck() {
+        return _rangeCheck;
+    }
+
+    protected void setRangeCheck() {
+        if (this instanceof IntervalizedArtifact ia) {
+            CheckEvent checkEvent = ia.getRangeCheckEvent();
+            Checkpoint checkpoint = ia.getRangeCheckpoint();
+            if (checkEvent == null || checkpoint == null || checkpoint == Checkpoint.UNSPECIFIED) {
+                return;
+            }
+            _rangeCheck = buildRangeCheck();
+            if (_rangeCheck == null) {
+                return;
+            }
+            _rangeCheck.setCheckEvent(checkEvent);
+            _rangeCheck.setCheckpoint(checkpoint);
+            for (var message : ia.getLocalizedRangeErrorMessageMap().entrySet()) {
+                _rangeCheck.setLocalizedErrorMessage(message.getKey(), message.getValue());
+            }
+        }
+    }
+
+    protected Check buildRangeCheck() {
+        return null;
+    }
 
     @Override
     protected boolean checkName() {

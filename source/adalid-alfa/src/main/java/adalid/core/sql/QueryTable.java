@@ -241,7 +241,6 @@ public class QueryTable {
                 if (_index == 0) {
                     _index = leftTable.getIndex();
                 }
-//              System.out.println(this);
             }
             /**/
 //          _alias += _suffix;

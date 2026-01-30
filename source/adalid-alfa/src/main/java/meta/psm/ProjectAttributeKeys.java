@@ -96,6 +96,13 @@ public class ProjectAttributeKeys {
     public static final String DISABLE_BPL_IMPL_GENERATION = "disable_business_process_logic_impl_generation";
 
     /**
+     * true si no desea generar plantillas de implementación de componentes de importación de archivos CSV; de lo contrario false. El valor por
+     * omisión es false. Las plantillas se almacenan en subdirectorios del directorio srx del módulo EJB del proyecto generado; srx no es está entre
+     * los directorios java ese módulo; copie las plantillas que necesite al correspondiente subdirectorio del directorio src del módulo EJB.
+     */
+    public static final String DISABLE_CSV_IMPORTER_GENERATION = "disable_csv_importer_generation";
+
+    /**
      * true si no desea generar plantillas de asistentes de página; de lo contrario false. El valor predeterminado es false. Las plantillas se
      * almacenan en subdirectorios del directorio srx del módulo Web del proyecto generado; srx no es está entre los directorios java de ese módulo;
      * copie las plantillas que necesite al correspondiente subdirectorio del directorio src del módulo Web.

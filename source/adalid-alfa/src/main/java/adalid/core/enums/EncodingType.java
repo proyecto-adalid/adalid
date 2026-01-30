@@ -14,7 +14,7 @@ package adalid.core.enums;
 
 /**
  * @author Jorge Campins
- * @see <a href="https://docs.oracle.com/javase/8/docs/api/java/util/Base64.html">Class Base64</a>
+ * @see <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Base64.html">Class Base64</a>
  */
 public enum EncodingType {
 

@@ -529,7 +529,7 @@ public class ArtifactWrapper implements Wrapper {
     }
 
     public String getBundleValidDefaultShortLabel() {
-        return getBundleValueString(getValidDefaultShortLabel());
+        return getBundleValueString(StringUtils.replaceChars(getValidDefaultShortLabel(), '\n', ' ')); // replace since 07/12/2025
     }
 
     public String getBundleValidDefaultCollectionLabel() {

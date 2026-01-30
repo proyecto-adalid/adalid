@@ -32,6 +32,7 @@ import java.sql.Date;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -428,7 +429,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
     /**
      *
      */
-    private StandardRelationalOp _linkedColumnOperator = StandardRelationalOp.EQ; // StandardRelationalOp.UNSPECIFIED?
+    private StandardRelationalOp _linkedColumnOperator = StandardRelationalOp.UNSPECIFIED;
 
     /**
      *
@@ -769,6 +770,11 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      * annotated with ParameterField
      */
     private boolean _annotatedWithParameterField;
+
+    /**
+     * annotated with PasswordField
+     */
+    private boolean _annotatedWithPasswordField;
 
     /**
      * annotated with PropertyField
@@ -1246,7 +1252,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isSearchField() {
-        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject() && !isVariantStringField()
+        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject() && !isEmbeddedDocumentField() && !isFileReferenceField() && !isVariantStringField()
             && !_password && BitUtils.valueOf(_searchField, implicitSearchField());
     }
 
@@ -1299,7 +1305,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isSortField() {
-        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject() && !_password && BitUtils.valueOf(_sortField, unrestrictedReadingField());
+        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject() && !isEmbeddedDocumentField() && !isFileReferenceField() && !isVariantStringField() && !_password && BitUtils.valueOf(_sortField, unrestrictedReadingField());
     }
 
     protected void setSortField(Boolean sortField) {
@@ -1351,7 +1357,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isColumnField() { // since 25/06/2024 CLOBs are also excluded from columns (views), reports, exports, etc.
-        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject() && !_password && BitUtils.valueOf(_columnField, !isFileReferenceField());
+        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject() && !isEmbeddedDocumentField() && !isFileReferenceField() && !_password && BitUtils.valueOf(_columnField, unrestrictedReadingField());
     }
 
     protected void setColumnField(Boolean columnField) {
@@ -1363,7 +1369,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isReportField() { // since 25/06/2024 CLOBs are also excluded from columns (views), reports, exports, etc.
-        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject() && !_password && BitUtils.valueOf(_reportField, implicitReportField());
+        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject() && !isEmbeddedDocumentField() && !isFileReferenceField() && !_password && BitUtils.valueOf(_reportField, implicitReportField());
     }
 
     private boolean implicitReportField() {
@@ -1440,7 +1446,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isOverlayField() {
-        return !isHiddenField() && !isUndisplayableBinaryData() && !isCharacterLargeObject() && !isVariantStringField() && unrestrictedReadingField()
+        return !isHiddenField() && !isUndisplayableBinaryData() && !isCharacterLargeObject() && !isEmbeddedDocumentField() && !isFileReferenceField() && !isVariantStringField() && unrestrictedReadingField()
             && !_password && BitUtils.valueOf(_overlayField, implicitOverlayField());
     }
 
@@ -1574,6 +1580,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
 
     protected void setSerializableField(Boolean serializableField) {
         _serializableField = serializableField;
+        _serializableIUID = !serializableField;
     }
 
     /**
@@ -2258,7 +2265,18 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public StandardRelationalOp getLinkedColumnOperator() {
-        return _linkedColumnOperator;
+        return switch (_linkedColumnOperator) {
+            case NONE ->
+                StandardRelationalOp.UNSPECIFIED; // since 08/09/2025
+            case UNSPECIFIED ->
+                StandardRelationalOp.EQ; // to compare instance parameters
+            default ->
+                _linkedColumnOperator;
+        };
+    }
+
+    void setLinkedColumnOperator(StandardRelationalOp operator) { // since 08/09/2025
+        _linkedColumnOperator = operator != null ? operator : StandardRelationalOp.UNSPECIFIED;
     }
 
     /**
@@ -3425,6 +3443,14 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
     }
 
     /**
+     * @return the PasswordField annotation indicator
+     */
+//  @Override
+    public boolean isAnnotatedWithPasswordField() {
+        return _annotatedWithPasswordField;
+    }
+
+    /**
      * @return the PropertyField annotation indicator
      */
 //  @Override
@@ -3514,12 +3540,15 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
                 annotateBigIntegerField(field);
                 annotateBooleanField(field);
                 annotateNumericField(field);
-                annotateStringField(field);
+                annotateStringField(field); // must be executed before annotating PasswordField
                 annotateDateField(field);
                 annotateTimeField(field);
                 annotateTimestampField(field);
-                annotateParameterField(field); // must be executed before annotateFileReference
+                annotateParameterField(field); // must be executed before annotating EmbeddedDocument, FileReference, UniformResourceLocator and PasswordField
+                annotateEmbeddedDocument(field);
                 annotateFileReference(field);
+                annotateUniformResourceLocator(field);
+                annotatePasswordField(field); // must be executed after annotating StringField and ParameterField
                 annotateInstanceReference(field);
             }
             if (isProperty()) {
@@ -3531,7 +3560,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
                 annotateBinaryField(field);
                 annotateBooleanField(field);
                 annotateNumericField(field);
-                annotateStringField(field);
+                annotateStringField(field); // must be executed before annotating PasswordField
                 annotateDateField(field);
                 annotateTimeField(field);
                 annotateTimestampField(field);
@@ -3541,8 +3570,9 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
                 annotateMasterSequenceProperty(field);
                 annotateUniformResourceLocator(field);
                 annotateVariantString(field);
-                annotatePropertyField(field);
+                annotatePropertyField(field); // must be executed before annotating Password
                 annotatePropertyAggregation(field);
+                annotatePasswordField(field); // must be executed after annotating StringField and PropertyField
                 annotateDataGen(field);
             }
         }
@@ -4352,6 +4382,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
         boolean aye = field.isAnnotationPresent(annotationClass)
             && XS1.checkFieldAnnotation(log, field, annotationClass, validTypes);
         /**/
+//      BinaryData data = null;
         if (this instanceof BinaryData data) {
             FetchType fetchType = data.getFetchType();
             if (aye) {
@@ -4359,7 +4390,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
                 BinaryField annotation = field.getAnnotation(BinaryField.class);
                 fetchType = specified(annotation.fetch(), fetchType);
             }
-            if (aye || !casting(field)) {
+            if (/*data != null && */(aye || !casting(field))) {
                 data.setFetchType(fetchType);
             }
         }
@@ -5192,7 +5223,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
     private void annotateEmbeddedDocument(Field field) {
         String fieldName = fullFieldName(field);
         Class<? extends Annotation> annotationClass = EmbeddedDocument.class;
-        Class<?>[] validTypes = new Class<?>[]{StringProperty.class};
+        Class<?>[] validTypes = new Class<?>[]{StringParameter.class, StringProperty.class};
         boolean log = depth() == 0;
         boolean aye = field.isAnnotationPresent(annotationClass)
             && XS1.checkFieldAnnotation(log, field, annotationClass, validTypes);
@@ -5206,25 +5237,10 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             EmbeddedDocumentType sourceType = specified(annotation.sourceType(), data.getEmbeddedDocumentType());
             EmbeddedDocumentStyle style = specified(annotation.style(), data.getEmbeddedDocumentStyle());
             /**/
-            // <editor-fold defaultstate="collapsed" desc="until 06/06/2022">
-            /*
-            int displayWidth = specified(annotation.displayWidth(), data.getDisplayWidth());
-            int displayHeight = specified(annotation.displayHeight(), data.getDisplayHeight());
-            boolean resizable = annotation.resizable().toBoolean(data.isResizable());
-            /**/
-            // </editor-fold>
-            /**/
-            // <editor-fold defaultstate="collapsed" desc="until 23/01/2024">
-            /*
-            int[] displayWidth = Arrays.copyOf(annotation.displayWidth(), COMPONENT_DISPLAY_SIZE.length);
-            int[] displayHeight = Arrays.copyOf(annotation.displayHeight(), COMPONENT_DISPLAY_SIZE.length);
-            /**/
-            // </editor-fold>
-            /**/
             int[] displayWidth = specified(annotation.displayWidth(), data.getDisplayWidth());
             int[] displayHeight = specified(annotation.displayHeight(), data.getDisplayHeight());
-            boolean resizable = annotation.resizable().toBoolean(data.isResizable());
-            /**/
+            Boolean resizable = annotation.resizable().toBoolean(data.resizable());
+            boolean undefined = unspecified(annotation.displayWidth()) && unspecified(annotation.displayHeight());
             Boolean frameBorder = annotation.frameBorder().toBoolean(data.getFrameBorder());
             Boolean encryptedMedia = annotation.encryptedMedia().toBoolean(data.getEncryptedMedia());
             Boolean accelerometer = annotation.accelerometer().toBoolean(data.getAccelerometer());
@@ -5232,57 +5248,15 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             Boolean gyroscope = annotation.gyroscope().toBoolean(data.getGyroscope());
             Boolean pictureInPicture = annotation.pictureInPicture().toBoolean(data.getPictureInPicture());
             Boolean fullScreen = annotation.fullScreen().toBoolean(data.getFullScreen());
-            EmbeddedDocumentLoading loading = annotation.loading();
-            EmbeddedDocumentPolicy referrerPolicy = annotation.referrerPolicy();
-            EmbeddedDocumentSandbox sandbox = annotation.sandbox();
-            boolean encoding = annotation.encoding().toBoolean(data.isEncodingEnabled());
-            /**/
-            // <editor-fold defaultstate="collapsed" desc="until 06/06/2022">
-            /*
-            if (displayWidth < 0) {
-                displayWidth = 0;
-            } else if (displayWidth < 1 || displayWidth > Constants.MAX_DISPLAY_WIDTH) {
-                displayWidth = 0;
-                if (log) {
-                    logger.error(fieldName + " has an invalid display width");
-                    Project.increaseParserErrorCount();
-                }
-            }
-            if (displayHeight < 0) {
-                displayHeight = 0;
-            } else if (displayHeight < 1 || displayHeight > Constants.MAX_DISPLAY_HEIGHT) {
-                displayHeight = 0;
-                if (log) {
-                    logger.error(fieldName + " has an invalid display height");
-                    Project.increaseParserErrorCount();
-                }
-            }
-            if (displayWidth == 0 && displayHeight == 0) {
-                displayWidth = Constants.DEFAULT_DOCUMENT_WIDTH;
-                displayHeight = Constants.DEFAULT_DOCUMENT_HEIGHT;
-                resizable = true;
-            } else if (displayWidth == 0) {
-                displayWidth = displayHeight;
-                resizable = true;
-            } else if (displayHeight == 0) {
-                displayHeight = displayWidth > Constants.MAX_DISPLAY_HEIGHT ? Constants.MAX_DISPLAY_HEIGHT : displayWidth;
-                resizable = true;
-            }
-            /**/
-            // </editor-fold>
+            EmbeddedDocumentLoading loading = specified(annotation.loading(), data.getLoading());
+            EmbeddedDocumentPolicy referrerPolicy = specified(annotation.referrerPolicy(), data.getReferrerPolicy());
+            EmbeddedDocumentSandbox sandbox = specified(annotation.sandbox(), data.getSandbox());
+            Boolean encoding = annotation.encoding().toBoolean(data.encodingEnabled());
             /**/
             data.setSearchURL(searchURL); // before setEmbeddedDocumentURLs to allow that method to set a default value for searchURL
             data.setEmbeddedDocumentURLs(sourceURLs);
             data.setEmbeddedDocumentType(sourceType);
             data.setEmbeddedDocumentStyle(style);
-            /**/
-            // <editor-fold defaultstate="collapsed" desc="until 06/06/2022">
-            /*
-            data.setDisplayWidth(displayWidth);
-            data.setDisplayHeight(displayHeight);
-            data.setResizable(resizable);
-            /**/
-            // </editor-fold>
             /**/
             WHR whrL = new WHR(fieldName, log, L, displayWidth[L], displayHeight[L], MIN_DOC_W, MIN_DOC_H, DEF_DOC_W[L], DEF_DOC_H[L]);
             WHR whrM = new WHR(fieldName, log, M, displayWidth[M], displayHeight[M], MIN_DOC_W, MIN_DOC_H, DEF_DOC_W[M], DEF_DOC_H[M]);
@@ -5294,8 +5268,14 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             data.setMediumDisplayHeight(whrM.displayHeight);
             data.setSmallDisplayWidth(whrS.displayWidth);
             data.setSmallDisplayHeight(whrS.displayHeight);
-            data.setResizable(resizable || whrL.resizable || whrM.resizable || whrS.resizable);
-            /**/
+            if (whrL.resizable || whrM.resizable || whrS.resizable) {
+                data.setResizable(true);
+            } else if (resizable != null) {
+                data.setResizable(resizable);
+            }
+            if (undefined) {
+                data.setUndefinedDisplaySize(undefined);
+            }
             data.setFrameBorder(frameBorder);
             data.setEncryptedMedia(encryptedMedia);
             data.setAccelerometer(accelerometer);
@@ -5306,8 +5286,16 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             data.setLoading(loading);
             data.setReferrerPolicy(referrerPolicy);
             data.setSandbox(sandbox);
-            data.setEncodingEnabled(encoding);
+            if (encoding != null) {
+                data.setEncodingEnabled(encoding);
+            }
         }
+    }
+
+    private static final int[] unspecified_display_size_array = new int[]{0, 0, 0};
+
+    private boolean unspecified(int[] array) {
+        return Arrays.equals(array, unspecified_display_size_array);
     }
 
     private void annotateFileReference(Field field) {
@@ -5341,8 +5329,22 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             } else if (fileLimit < 1 || fileLimit > Constants.MAX_UPLOAD_FILE_LIMIT) {
                 fileLimit = -1;
                 if (log) {
-                    logger.error(fieldName + " has an invalid file limit");
+                    logger.error(fieldName + " file limit is greater than " + Constants.MAX_UPLOAD_FILE_LIMIT);
                     Project.increaseParserErrorCount();
+                }
+            }
+            if (maxInputFileSize < 0) {
+                maxInputFileSize = -1;
+            } else if (maxInputFileSize > Constants.MAX_UPLOAD_SIZE_LIMIT) {
+                maxInputFileSize = -1;
+                if (log) {
+                    logger.error(fieldName + " file size limit is greater than " + StrUtils.getBibytes(Constants.MAX_UPLOAD_SIZE_LIMIT));
+                    Project.increaseParserErrorCount();
+                }
+            } else if (maxInputFileSize > Constants.FIT_UPLOAD_SIZE_LIMIT) {
+                if (log) {
+                    logger.warn(fieldName + " file size limit is greater than " + StrUtils.getBibytes(Constants.FIT_UPLOAD_SIZE_LIMIT));
+                    Project.increaseParserWarningCount();
                 }
             }
             if (undoLimit < 0) {
@@ -5350,12 +5352,9 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             } else if (undoLimit > Constants.MAX_UPLOAD_UNDO_LIMIT) {
                 undoLimit = -1;
                 if (log) {
-                    logger.error(fieldName + " has an invalid undo limit");
+                    logger.error(fieldName + " undo is greater than " + Constants.MAX_UPLOAD_UNDO_LIMIT);
                     Project.increaseParserErrorCount();
                 }
-            }
-            if (maxInputFileSize < 0) {
-                maxInputFileSize = -1;
             }
             Pattern pattern = null;
             if (StringUtils.isNotBlank(regex)) {
@@ -5366,6 +5365,17 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
                         logger.error(fieldName + " has an invalid regular expression");
                         Project.increaseParserErrorCount();
                     }
+                }
+            } else if (log && types != null && types.length > 0) {
+                int n = 0;
+                for (MimeType type : types) {
+                    n += type.getExtensions().length;
+                }
+                String pdq = types.length > 1 ? "types are" : "type is";
+                if (types.length > 1 || n > 30) {
+                    logger.warn(fieldName + " file " + pdq + " equivalent to " + n + " valid file extensions; "
+                        + "consider using regex to specify a smaller number of extensions");
+                    Project.increaseParserWarningCount();
                 }
             }
             if (UploadStorageOption.FILE.equals(uploadStorageOption) && StringUtils.isNotBlank(blobFieldName)) {
@@ -5703,7 +5713,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
 
     private void annotateUniformResourceLocator(Field field) {
         Class<? extends Annotation> annotationClass = UniformResourceLocator.class;
-        Class<?>[] validTypes = new Class<?>[]{StringProperty.class};
+        Class<?>[] validTypes = new Class<?>[]{StringParameter.class, StringProperty.class};
         boolean log = depth() == 0;
         boolean aye = field.isAnnotationPresent(annotationClass)
             && XS1.checkFieldAnnotation(log, field, annotationClass, validTypes);
@@ -5718,7 +5728,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             String[] sourceURLs = null;
             String searchURL = null;
             Pattern pattern = data.getPattern();
-            boolean encoding = annotation.encoding().toBoolean(data.isEncodingEnabled());
+            Boolean encoding = annotation.encoding().toBoolean(data.encodingEnabled());
             if (UrlType.EXTERNAL.equals(urlType)) {
                 sourceURLs = specified(annotation.sourceURLs(), data.getSourceURLs());
                 searchURL = specified(annotation.searchURL(), data.getSearchURL());
@@ -5732,7 +5742,9 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             data.setSourceURLs(sourceURLs);
             data.setSearchURL(searchURL);
             data.setPattern(pattern);
-            data.setEncodingEnabled(encoding);
+            if (encoding != null) {
+                data.setEncodingEnabled(encoding);
+            }
         }
     }
 
@@ -5760,17 +5772,46 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
                 if (previous == null || casting(field, previous)) {
                     _annotatedWithInstanceReference = true;
                     declaringOperation.setOperationKind(OperationKind.INSTANCE);
+                    String fileFieldName = annotation.fileField();
+                    if (StringUtils.isNotBlank(fileFieldName)) {
+                        Entity declaringEntity = declaringOperation.getDeclaringEntity();
+                        String[] strings = {declaringOperation.getName(), getName(), "fileField"};
+                        String role = StringUtils.join(strings, ".");
+                        Field fileField = XS1.getField(true, role, fileFieldName, declaringEntity.getClass(), Entity.class, new Class<?>[]{StringProperty.class});
+                        if (fileField != null) {
+                            if (fileField.getAnnotation(FileReference.class) != null) {
+                                Property fileFieldProperty = XS1.getProperty(fileField, declaringEntity);
+                                if (fileFieldProperty != null) {
+                                    declaringOperation.setFileReferenceFieldName(fileFieldName);
+                                    declaringOperation.setFileReferenceField(fileField);
+                                    declaringOperation.setFileReferenceProperty(fileFieldProperty);
+                                } else if (log) {
+                                    logInvalidFileField();
+                                }
+                            } else if (log) {
+                                logInvalidFileField();
+                            }
+                        } else if (log) {
+                            logInvalidFileField();
+                        }
+                    }
                 } else if (log) {
                     XS1.logDuplicateAnnotation(field, annotationClass, previous);
                 }
             }
         }
-        /**/
         if (_annotatedWithInstanceReference) {
             _required = true;
         }
     }
 
+    private void logInvalidFileField() {
+        String message = getFullName() + " has an invalid file reference field name in its InstanceReference annotation";
+        logger.error(message);
+        Project.increaseParserErrorCount();
+    }
+
+    @SuppressWarnings({"deprecation", "removal"})
     private void annotateParameterField(Field field) {
         Class<? extends Annotation> annotationClass = ParameterField.class;
         boolean aye = field.isAnnotationPresent(annotationClass);
@@ -5778,12 +5819,12 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             ParameterField annotation = field.getAnnotation(ParameterField.class);
             _annotatedWithParameterField = true;
             _auditable = annotation.auditable().toBoolean(_auditable);
-            _password = annotation.password().toBoolean(_password);
+            _password = annotation.password().toBoolean(_password); // deprecated since 21/10/2025
             _required = _annotatedWithInstanceReference ? Boolean.TRUE : annotation.required().toBoolean(_required);
             _hiddenField = !_annotatedWithInstanceReference && annotation.hidden().toBoolean(_hiddenField);
             _linkedFieldName = annotation.linkedField();
             _linkedColumnName = annotation.linkedColumn();
-            _linkedColumnOperator = annotation.operator();
+            _linkedColumnOperator = specified(annotation.operator(), _linkedColumnOperator); // since 08/09/2025
             setAnchorParameter(annotation);
 //          _sequenceNumber = Math.max(0, annotation.sequence());
             _sequenceNumber = annotation.sequence();
@@ -5837,8 +5878,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
         }
     }
 
-    private boolean namesakable() {
-        if (StringUtils.isBlank(_linkedFieldName) && StringUtils.isBlank(_linkedColumnName)) {
+    private boolean namesakable() { // since 08/09/2025 return false if _linkedColumnOperator == NONE
+        if (_linkedColumnOperator != StandardRelationalOp.NONE && StringUtils.isBlank(_linkedFieldName) && StringUtils.isBlank(_linkedColumnName)) {
             Operation declaringOperation = getDeclaringOperation();
             if (declaringOperation instanceof ExportOperation export) {
                 return ExportQueryType.DYNAMIC.equals(export.getQueryType());
@@ -5873,6 +5914,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
         }
     }
 
+    @SuppressWarnings({"deprecation", "removal"})
     private void annotatePropertyField(Field field) {
         Class<? extends Annotation> annotationClass = PropertyField.class;
         boolean log = isLoggable();
@@ -5883,7 +5925,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             _annotatedWithPropertyField = true;
             _propertyAccess = specified(annotation.access(), _propertyAccess);
             _auditable = annotation.auditable().toBoolean(_auditable);
-            _password = annotation.password().toBoolean(_password);
+            _password = annotation.password().toBoolean(_password); // deprecated since 21/10/2025
             _required = annotation.required().toBoolean(_required);
             _hiddenField = annotation.hidden().toBoolean(_hiddenField);
             _hiddenWhenNullField = annotation.hiddenWhenNull().toBoolean(_hiddenWhenNullField);
@@ -6012,6 +6054,46 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
                 logger.warn(message);
                 Project.increaseParserWarningCount();
             }
+        }
+    }
+
+    private void annotatePasswordField(Field field) {
+        Class<? extends Annotation> annotationClass = PasswordField.class;
+        Class<?>[] validTypes = new Class<?>[]{StringParameter.class, StringProperty.class};
+        boolean log = isParameter() || depth() == 0;
+        boolean aye = field.isAnnotationPresent(annotationClass)
+            && XS1.checkFieldAnnotation(log, field, annotationClass, validTypes);
+        /**/
+        StringData data = null;
+        AutoComplete autoComplete = AutoComplete.UNSPECIFIED;
+        Kleenean feedback = Kleenean.UNSPECIFIED;
+        Kleenean ignoreLastPass = Kleenean.UNSPECIFIED;
+        Kleenean redisplay = Kleenean.UNSPECIFIED;
+        Kleenean toggleMask = Kleenean.UNSPECIFIED;
+        if (this instanceof StringData stringData) {
+            data = stringData;
+            autoComplete = data.getAutoComplete();
+            feedback = data.getPasswordFeedback();
+            ignoreLastPass = data.getPasswordIgnoreLastPass();
+            redisplay = data.getPasswordRedisplay();
+            toggleMask = data.getPasswordToggleMask();
+        }
+        if (aye) {
+            _annotatedWithPasswordField = true;
+            _password = true;
+            PasswordField annotation = field.getAnnotation(PasswordField.class);
+            autoComplete = specified(annotation.autoComplete(), autoComplete);
+            feedback = specified(annotation.feedback(), feedback);
+            ignoreLastPass = specified(annotation.ignoreLastPass(), ignoreLastPass);
+            redisplay = specified(annotation.redisplay(), redisplay);
+            toggleMask = specified(annotation.toggleMask(), toggleMask);
+        }
+        if (data != null && (aye || !casting(field))) {
+            data.setAutoComplete(autoComplete);
+            data.setPasswordFeedback(feedback);
+            data.setPasswordIgnoreLastPass(ignoreLastPass);
+            data.setPasswordRedisplay(redisplay);
+            data.setPasswordToggleMask(toggleMask);
         }
     }
 
@@ -6649,6 +6731,10 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             return OperationKind.INSTANCE.equals(operation.getOperationKind()) && parameter.isInstanceReferenceField();
         }
         return false;
+    }
+
+    public boolean isUrlExpirationParameter() {
+        return getDeclaringArtifact() instanceof ReportOperation operation && operation.getUrlExpirationParameter() == this;
     }
 
     /**

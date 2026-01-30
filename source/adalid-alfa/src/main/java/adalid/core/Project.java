@@ -66,13 +66,15 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
 
     private static int _defaultMaxRound = 0;
 
-    private static TableResponsiveMode _defaultEntityTableViewResponsiveMode = TableResponsiveMode.NONE;
+    private static TableResponsiveMode _defaultEntityTableViewResponsiveMode = TableResponsiveMode.AUTO;
 
     private static boolean _replaceEntityTableViewResponsiveMode = false;
 
     private static boolean _defaultEntityCodeGenBPL = true;
 
     private static boolean _defaultEntityCodeGenBWS = false;
+
+    private static boolean _defaultEntityCodeGenCSV = false;
 
     private static boolean _defaultEntityCodeGenDAO = true; // since 22/08/2024
 
@@ -263,7 +265,7 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
      * @param locale objeto Locale que representa una o región geográfica, política, cultural, etc.
      * @param format patrón de fecha y hora
      *
-     * @see <a href="https://docs.oracle.com/javase/8/docs/api/java/text/SimpleDateFormat.html">SimpleDateFormat</a>
+     * @see <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/SimpleDateFormat.html">SimpleDateFormat</a>
      */
     public static void setDateFormat(Locale locale, String format) {
         TimeUtils.setDateFormat(locale, format);
@@ -276,7 +278,7 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
      * @param locale objeto Locale que representa una o región geográfica, política, cultural, etc.
      * @param format patrón de fecha y hora
      *
-     * @see <a href="https://docs.oracle.com/javase/8/docs/api/java/text/SimpleDateFormat.html">SimpleDateFormat</a>
+     * @see <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/SimpleDateFormat.html">SimpleDateFormat</a>
      */
     public static void setTimeFormat(Locale locale, String format) {
         TimeUtils.setTimeFormat(locale, format);
@@ -289,7 +291,7 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
      * @param locale objeto Locale que representa una o región geográfica, política, cultural, etc.
      * @param format patrón de fecha y hora
      *
-     * @see <a href="https://docs.oracle.com/javase/8/docs/api/java/text/SimpleDateFormat.html">SimpleDateFormat</a>
+     * @see <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/SimpleDateFormat.html">SimpleDateFormat</a>
      */
     public static void setTimestampFormat(Locale locale, String format) {
         TimeUtils.setTimestampFormat(locale, format);
@@ -642,7 +644,7 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
      * UNSPECIFIED.
      */
     public static void setDefaultEntityTableViewResponsiveMode(TableResponsiveMode mode, boolean replace) {
-        _defaultEntityTableViewResponsiveMode = mode == null || mode.equals(TableResponsiveMode.UNSPECIFIED) ? TableResponsiveMode.NONE : mode;
+        _defaultEntityTableViewResponsiveMode = mode == null || mode.equals(TableResponsiveMode.UNSPECIFIED) ? TableResponsiveMode.AUTO : mode;
         _replaceEntityTableViewResponsiveMode = replace;
     }
 
@@ -686,6 +688,25 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
      */
     public static void setDefaultEntityCodeGenBWS(boolean b) {
         _defaultEntityCodeGenBWS = b;
+    }
+
+    /**
+     * @return the default @EntityCodeGen CSV (import CSV files) value
+     */
+    public static boolean getDefaultEntityCodeGenCSV() {
+        return _defaultEntityCodeGenCSV;
+    }
+
+    /**
+     * El método setDefaultEntityCodeGenCSV se utiliza para establecer el valor predeterminado del atributo csv de las meta-entidades. El atributo
+     * indica si se debe, o no, generar código de importación de archivos CSV para la entidad.
+     *
+     * El método setDefaultEntityCodeGenCSV es un método estático que debe ejecutarse en el método setStaticAttributes del proyecto maestro.
+     *
+     * @param b valor predeterminado del atributo csv
+     */
+    public static void setDefaultEntityCodeGenCSV(boolean b) {
+        _defaultEntityCodeGenCSV = b;
     }
 
     /**
@@ -3351,8 +3372,8 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
     public boolean evaluateEntity(String entityName, String predicateName) {
         if (entityName != null && predicateName != null) {
             Entity entity = getEntity(entityName);
+            boolean not = predicateName.startsWith("!");
             if (entity != null) {
-                boolean not = predicateName.startsWith("!");
                 String string = not ? predicateName.substring(1) : predicateName;
                 String prefix = string.contains(".") ? "" : "adalid.core.predicates.";
                 Object object = XS1.newInstance(prefix + string);
@@ -3360,6 +3381,8 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
                     boolean b = predicate.evaluate(entity);
                     return not ? !b : b;
                 }
+            } else {
+                return not;
             }
         }
         return false;
@@ -3368,6 +3391,10 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
 
     // <editor-fold defaultstate="collapsed" desc="VSEC">
     public Class<? extends Entity> getUploadedFileEntityClass() {
+        return null;
+    }
+
+    public Class<? extends Entity> getImportedFileTypeEntityClass() {
         return null;
     }
 
@@ -3749,6 +3776,18 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
     public String getBuildDate() {
         String timestamp = getBuildTimestamp(); // yyyyMMdd-HHmm
         return timestamp.substring(0, 8);
+    }
+
+    private final Set<String> _csvImportSet = new TreeSet<>();
+
+    void addCsvImportEntity(Entity entity) {
+        if (entity != null && entity.depth() == 0) {
+            _csvImportSet.add(entity.getDataClass().getSimpleName());
+        }
+    }
+
+    protected Set<String> getCsvImportSet() {
+        return _csvImportSet;
     }
 
     private String timestamp() {
@@ -4356,6 +4395,8 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
             thatMode = that.getDisplayMode();
             if (entity.equals(thatEntity) && format.equals(thatFormat) && mode.equals(thatMode)) {
                 fair = switch (qualifier) {
+                    case null ->
+                        thatMaster == null;
                     case "explicit" ->
                         explicitSwitch(kinship, someEntity, thatMaster, thatReference);
                     case "implicit" ->

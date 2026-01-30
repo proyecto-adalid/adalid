@@ -1,0 +1,47 @@
+/*
+ * Este programa es software libre; usted puede redistribuirlo y/o modificarlo bajo los terminos
+ * de la licencia "GNU General Public License" publicada por la Fundacion "Free Software Foundation".
+ * Este programa se distribuye con la esperanza de que pueda ser util, pero SIN NINGUNA GARANTIA;
+ * vea la licencia "GNU General Public License" para obtener mas informacion.
+ */
+package meta.entidad.comun.operacion.importacion;
+
+import adalid.core.*;
+import adalid.core.annotations.*;
+import adalid.core.enums.*;
+import adalid.core.interfaces.*;
+import java.lang.reflect.Field;
+import meta.entidad.base.PersistentEnumerationEntityBase;
+
+@EntityClass(resourceType = ResourceType.CONFIGURATION, startWith = 0)
+public class TipoArchivoImportado extends PersistentEnumerationEntityBase {
+
+    // <editor-fold defaultstate="collapsed" desc="class constructors">
+    public TipoArchivoImportado(Artifact declaringArtifact, Field declaringField) {
+        super(declaringArtifact, declaringField);
+    }
+    // </editor-fold>
+
+    @Override
+    protected void settleAttributes() {
+        super.settleAttributes();
+        /**/
+        setLocalizedLabel(ENGLISH, "file type");
+        setLocalizedLabel(SPANISH, "tipo de archivo");
+        setLocalizedCollectionLabel(ENGLISH, "File Types");
+        setLocalizedCollectionLabel(SPANISH, "Tipos de Archivo");
+        /**/
+    }
+
+    public Instance INDETERMINADO;
+
+    @Override
+    protected void settleInstances() {
+        super.settleInstances();
+        /**/
+        INDETERMINADO.newInstanceField(codigo, "Indeterminate", ENGLISH);
+        INDETERMINADO.newInstanceField(codigo, "Indeterminado", SPANISH);
+        /**/
+    }
+
+}

@@ -107,6 +107,12 @@ public class SeveridadMensaje extends AbstractPersistentEnumerationEntity {
     @Override
     protected void settleInstances() {
         super.settleInstances();
+        /**/
+        INFORMATIVO.setCustomTag(InstanceTag.BLUE.copy().setLetterCase(LetterCase.UNSPECIFIED).setPillShaped(true));
+        ADVERTENCIA.setCustomTag(InstanceTag.YELLOW.copy().setLetterCase(LetterCase.UNSPECIFIED).setPillShaped(true));
+        ERROR.setCustomTag(InstanceTag.RED.copy().setLetterCase(LetterCase.UNSPECIFIED).setPillShaped(true));
+        FATAL.setCustomTag(InstanceTag.RED.copy().setLetterCase(LetterCase.UPPER).setPillShaped(true));
+        /**/
         // <editor-fold defaultstate="collapsed" desc="localization of SeveridadMensaje's instances">
         /**/
         INFORMATIVO.newInstanceField(codigo, "Informative", ENGLISH);

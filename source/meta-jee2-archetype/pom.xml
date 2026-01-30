@@ -6,7 +6,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.proyecto-adalid.meta</groupId>
     <artifactId>meta-jee2-archetype</artifactId>
-    <version>6.2.0</version><!--adalid-->
+    <version>6.3.0</version><!--adalid-->
     <packaging>maven-archetype</packaging>
     <name>meta-jee2-archetype</name>
     <description>Adalid platform JEE2 meta-project archetype</description>
@@ -53,11 +53,11 @@
             <plugins>
                 <plugin>
                     <artifactId>maven-clean-plugin</artifactId>
-                    <version>3.4.0</version><!--maven-clean-plugin-->
+                    <version>3.5.0</version><!--maven-clean-plugin-->
                 </plugin>
                 <plugin>
                     <artifactId>maven-archetype-plugin</artifactId>
-                    <version>3.3.1</version><!--maven-archetype-plugin-->
+                    <version>3.4.0</version><!--maven-archetype-plugin-->
                     <configuration>
                         <!-- needed to include .gitignore -->
                         <useDefaultExcludes>false</useDefaultExcludes>
@@ -73,11 +73,11 @@
                 </plugin>
                 <plugin>
                     <artifactId>maven-install-plugin</artifactId>
-                    <version>3.1.3</version><!--maven-install-plugin-->
+                    <version>3.1.4</version><!--maven-install-plugin-->
                 </plugin>
                 <plugin>
                     <artifactId>maven-deploy-plugin</artifactId>
-                    <version>3.1.3</version><!--maven-deploy-plugin-->
+                    <version>3.1.4</version><!--maven-deploy-plugin-->
                 </plugin>
                 <plugin>
                     <artifactId>maven-jar-plugin</artifactId>
@@ -95,7 +95,7 @@
                     <plugin>
                         <groupId>org.sonatype.central</groupId>
                         <artifactId>central-publishing-maven-plugin</artifactId>
-                        <version>0.7.0</version>
+                        <version>0.8.0</version>
                         <extensions>true</extensions>
                         <configuration>
                             <publishingServerId>central</publishingServerId>
@@ -113,7 +113,7 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-gpg-plugin</artifactId>
-                        <version>3.2.7</version><!--maven-gpg-plugin-->
+                        <version>3.2.8</version><!--maven-gpg-plugin-->
                         <executions>
                             <execution>
                                 <id>sign-artifacts</id>

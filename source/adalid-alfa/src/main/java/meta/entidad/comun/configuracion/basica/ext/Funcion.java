@@ -229,6 +229,8 @@ public class Funcion extends meta.entidad.comun.configuracion.basica.Funcion {
         esProtegida.setDefaultValue(false);
         esPersonalizable.setInitialValue(false);
         esPersonalizable.setDefaultValue(false);
+        esPersonalizada.setInitialValue(false);
+        esPersonalizada.setDefaultValue(false);
         esSegmentable.setInitialValue(false);
         esSegmentable.setDefaultValue(false);
         esSupervisable.setInitialValue(false);
@@ -286,6 +288,9 @@ public class Funcion extends meta.entidad.comun.configuracion.basica.Funcion {
         /**/
         esPersonalizable.setLocalizedLabel(ENGLISH, "personalizable");
         esPersonalizable.setLocalizedLabel(SPANISH, "personalizable");
+        /**/
+        esPersonalizada.setLocalizedLabel(ENGLISH, "strictly personalized");
+        esPersonalizada.setLocalizedLabel(SPANISH, "estrictamente personalizada");
         /**/
         esSegmentable.setLocalizedLabel(ENGLISH, "segmentable");
         esSegmentable.setLocalizedLabel(SPANISH, "segmentable");
@@ -544,7 +549,7 @@ public class Funcion extends meta.entidad.comun.configuracion.basica.Funcion {
         tab110.newTabField(descripcionFuncion, tipoFuncion, tipoRastroFun, dominio, clase, rango, grupoProceso);
         /**/
         tab120.newTabField(nombreJava, nombreSql, clausulaWhere, clausulaOrder, transiciones);
-        tab120.newTabField(esPublica, esProgramatica, esProtegida, esPersonalizable, esSegmentable, esSupervisable, esConstructor, esHeredada, esCompleja, esMetodoClase, esMetodoInstancia);
+        tab120.newTabField(esPublica, esProgramatica, esProtegida, esPersonalizable, esPersonalizada, esSegmentable, esSupervisable, esConstructor, esHeredada, esCompleja, esMetodoClase, esMetodoInstancia);
         /**/
         tab130.newTabField(minutos, prioridad);
         tab130.newTabField(asuncionAutomatica);

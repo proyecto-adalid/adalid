@@ -16,6 +16,7 @@ import adalid.commons.util.*;
 import adalid.core.annotations.*;
 import adalid.core.enums.*;
 import adalid.core.interfaces.*;
+import adalid.core.parameters.*;
 import java.awt.Color;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
@@ -55,6 +56,8 @@ public abstract class ReportOperation extends Operation {
     private int _summaryRowsLimit = Constants.DEFAULT_REPORT_ROWS_LIMIT;
 
     private int _chartRowsLimit = Constants.DEFAULT_REPORT_ROWS_LIMIT;
+
+    private Object _urlExpirationParameter;
 
     private SortOption _sortOption = SortOption.ASC;
 
@@ -180,6 +183,52 @@ public abstract class ReportOperation extends Operation {
      */
     public int getChartRowsLimit() {
         return _chartRowsLimit;
+    }
+
+    /**
+     * @return the URL expiration date parameter
+     */
+    public Parameter getUrlExpirationParameter() {
+        return (Parameter) _urlExpirationParameter;
+    }
+
+    /**
+     * El método setUrlExpirationDateParameter se utiliza para establecer el parámetro de la operación que corresponde a la fecha de expiración de la
+     * URL del informe en el área pública de la aplicación.
+     *
+     * @param parameter parámetro de la operación
+     */
+    public void setUrlExpirationDateParameter(DateParameter parameter) {
+        setUrlExpirationParameter(parameter);
+    }
+
+    /**
+     * El método setUrlExpirationTimestampParameter se utiliza para establecer el parámetro de la operación que corresponde a la fecha de expiración
+     * de la URL del informe en el área pública de la aplicación.
+     *
+     * @param parameter parámetro de la operación
+     */
+    public void setUrlExpirationTimestampParameter(TimestampParameter parameter) {
+        setUrlExpirationParameter(parameter);
+    }
+
+    private void setUrlExpirationParameter(Parameter parameter) {
+        String message = "failed to set URL expiration parameter of " + getFullName();
+        if (parameter == null) {
+            logger.error(message + "; supplied parameter is null");
+            Project.increaseParserErrorCount();
+        } else if (parameter instanceof AbstractDataArtifact param && this.equals(parameter.getDeclaringOperation())) { // since 08/09/2025
+            _urlExpirationParameter = parameter;
+            param.setLinkedColumnOperator(StandardRelationalOp.NONE); // since 08/09/2025
+        } else {
+            logger.error(message + "; " + parameter + " is not a parameter of that operation");
+            Project.increaseParserErrorCount();
+        }
+    }
+
+    @Override
+    public boolean isComplex() {
+        return super.isComplex() || _urlExpirationParameter != null;
     }
 
     /**

@@ -31,8 +31,7 @@ public @interface UniformResourceLocator {
 
     /**
      * urlType indica el tipo de URL. Su valor es uno de los elementos de la enumeración UrlType. Seleccione INTERNAL si la URL corresponde a una
-     * vista (página) de la aplicación generada; en caso contrario seleccione EXTERNAL. Alternativamente, omita el elemento o seleccione UNSPECIFIED
-     * para utilizar el valor predeterminado del atributo. El valor predeterminado del atributo es EXTERNAL.
+     * vista (página) de la aplicación generada; en caso contrario seleccione EXTERNAL.
      *
      * @return urlType
      */
@@ -51,8 +50,7 @@ public @interface UniformResourceLocator {
     /**
      * urlDisplayType indica el tipo de componente que se utiliza para mostrar el valor de la propiedad en las vistas (páginas) de consulta y
      * registro. Su valor es uno de los elementos de la enumeración UrlDisplayType. Seleccione TEXT para utilizar un cuadro de texto. Seleccione
-     * HYPERLINK para utilizar un hipervínculo. Seleccione BUTTON para utilizar botón de acción. Alternativamente, omita el elemento o seleccione
-     * UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor predeterminado del atributo es HYPERLINK.
+     * HYPERLINK para utilizar un hipervínculo. Seleccione BUTTON para utilizar botón de acción.
      *
      * @return urlDisplayType
      */
@@ -94,7 +92,7 @@ public @interface UniformResourceLocator {
      * </ul>
      *
      * @return encoding
-     * @see <a href="https://docs.oracle.com/javase/8/docs/api/java/util/Base64.html">class Base64</a>
+     * @see <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Base64.html">class Base64</a>
      */
     Kleenean encoding() default Kleenean.UNSPECIFIED;
 

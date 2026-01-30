@@ -24,6 +24,8 @@ import org.apache.commons.lang.StringUtils;
 public class MarkupUtils {
 
     // <editor-fold defaultstate="collapsed" desc="Creole&HTML pseudo-tags">
+    public static final String AA = "<.."; // TAG ANCHOR
+
     public static final String AX = "<::"; // TAG HYPERLINK
 
     public static final String AY = ">:>"; // MID HYPERLINK
@@ -122,6 +124,8 @@ public class MarkupUtils {
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="HTML tags">
+    public static final String aa = "<a id=\"";
+
     public static final String ax = "<a href=\"";
 
     public static final String ay = "\">";
@@ -209,7 +213,7 @@ public class MarkupUtils {
         if (StringUtils.isBlank(string)) {
             return false;
         }
-        final String[] tags = {ULLI, LIUL, AX, AY, AZ, B1, B2, CX, CY, CZ, G1, G2, I1, I2, M1, M2, S1, S2, U1, U2,
+        final String[] tags = {ULLI, LIUL, AA, AX, AY, AZ, B1, B2, CX, CY, CZ, G1, G2, I1, I2, M1, M2, S1, S2, U1, U2,
             H1T1, H1T2, H2T1, H2T2, H3T1, H3T2, H4T1, H4T2, H5T1, H5T2, H6T1, H6T2};
         for (String tag : tags) { // LILI, BR and HT are intentionally excluded
             if (string.contains(tag)) {
@@ -274,6 +278,16 @@ public class MarkupUtils {
     }
 
     // <editor-fold defaultstate="collapsed" desc="pseudo-tagging methods">
+    /**
+     * This method builds an HTML {@code<a>} pseudo-tag, which defines an anchor.
+     *
+     * @param id Specifies the name of the anchor
+     * @return an HTML {@code<a>} pseudo-tag
+     */
+    public static String a(String id) {
+        return AA + id + AY + AZ;
+    }
+
     /**
      * This method builds an HTML {@code<a>} pseudo-tag, which defines a hyperlink.
      *
@@ -547,6 +561,8 @@ public class MarkupUtils {
             html = html.replace(">>", RAQUO);
             html = html.replace(FWLTS, "&lt;");
             html = html.replace(FWGTS, "&gt;");
+            html = html.replace(BR, br);
+            html = html.replace(HT, ht);
         }
         return html;
     }
@@ -564,9 +580,9 @@ public class MarkupUtils {
             html = StringUtils.replace(html, seudoLILI + b + "\t", seudoLILI);
             html = StringUtils.replace(html, seudoLILI + b, seudoLILI);
         }
-        final String[] TAGS = {ULLI, LILI, LIUL, AX, AY, AZ, B1, B2, CX, CY, CZ, G1, G2, I1, I2, M1, M2, S1, S2, U1, U2,
+        final String[] TAGS = {ULLI, LILI, LIUL, AA, AX, AY, AZ, B1, B2, CX, CY, CZ, G1, G2, I1, I2, M1, M2, S1, S2, U1, U2,
             H1T1, H1T2, H2T1, H2T2, H3T1, H3T2, H4T1, H4T2, H5T1, H5T2, H6T1, H6T2, BR, HT}; // BR and HT must be last
-        final String[] tags = {ulli, lili, liul, ax, ay, az, b1, b2, cx, cy, cz, g1, g2, i1, i2, m1, m2, s1, s2, u1, u2,
+        final String[] tags = {ulli, lili, liul, aa, ax, ay, az, b1, b2, cx, cy, cz, g1, g2, i1, i2, m1, m2, s1, s2, u1, u2,
             h1t1, h1t2, h2t1, h2t2, h3t1, h3t2, h4t1, h4t2, h5t1, h5t2, h6t1, h6t2, br, ht}; // br and ht must be last
         for (int i = 0; i < tags.length; i++) { // replace HTML pseudo-tags
             html = StringUtils.replace(html, StringEscapeUtils.escapeHtml(TAGS[i]), tags[i]);
@@ -597,6 +613,7 @@ public class MarkupUtils {
         for (int i = 0; i < UBBU.length; i++) { // replace B, M, U combinations with U+B and B+U pseudo-tags
             creole = StringUtils.replace(creole, BMUC[i], UBBU[i]);
         }
+        creole = creole.replaceAll(AA + ".*" + AY, "");
         creole = creole.replaceAll(AX + ".*" + AY, "");
         creole = creole.replaceAll(CX + ".*" + CY, "");
         final String[] NCPT = {AZ, CZ, G1, G2, H1T1, H1T2, H2T1, H2T2, H3T1, H3T2, H4T1, H4T2, H5T1, H5T2, H6T1, H6T2};
@@ -693,6 +710,7 @@ public class MarkupUtils {
         }
         String text = StringUtils.removeEnd(string, NBSP); // "\b" + NBSP until 26/07/2023
         if (isPseudoHTML(string)) {
+            text = text.replaceAll(AA + ".*" + AY, "");
             text = text.replaceAll(AX + ".*" + AY, "");
             text = text.replaceAll(CX + ".*" + CY, "");
             final String[] TAGS = {AZ, B1, B2, CZ, G1, G2, I1, I2, M1, M2, S1, S2, U1, U2,

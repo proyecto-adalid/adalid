@@ -227,18 +227,26 @@ public class TipoAccesoAnomalo extends AbstractPersistentEnumerationEntity {
         super.settleExpressions();
         /**/
         check111 = intentosAdvertencia.isGreaterOrEqualTo(3).and(intentosAdvertencia.isLessOrEqualTo(15));
+        check111.setLocalizedDescription(ENGLISH, " attempts to warn is between 3 and 15");
+        check111.setLocalizedDescription(SPANISH, " intentos para advertir está entre 3 y 15");
         check111.setLocalizedErrorMessage(ENGLISH, " attempts to warn is less than 3 or greater than 15");
         check111.setLocalizedErrorMessage(SPANISH, " intentos para advertir es menor que 3 o mayor que 15");
         /**/
         check112 = minutosAdvertencia.isGreaterOrEqualTo(5).and(minutosAdvertencia.isLessOrEqualTo(60));
+        check112.setLocalizedDescription(ENGLISH, " minutes to warn is between 5 and 60");
+        check112.setLocalizedDescription(SPANISH, " minutos para advertir está entre 5 y 60");
         check112.setLocalizedErrorMessage(ENGLISH, " minutes to warn is less than 5 or greater than 60");
         check112.setLocalizedErrorMessage(SPANISH, " minutos para advertir es menor que 5 o mayor que 60");
         /**/
         check113 = intentosAlarma.isGreaterOrEqualTo(3).and(intentosAlarma.isLessOrEqualTo(15));
+        check113.setLocalizedDescription(ENGLISH, " attempts to alarm is between 3 and 15");
+        check113.setLocalizedDescription(SPANISH, " intentos para alarmar está entre 3 y 15");
         check113.setLocalizedErrorMessage(ENGLISH, " attempts to alarm is less than 3 or greater than 15");
         check113.setLocalizedErrorMessage(SPANISH, " intentos para alarmar es menor que 3 o mayor que 15");
         /**/
         check114 = minutosAlarma.isGreaterOrEqualTo(5).and(minutosAlarma.isLessOrEqualTo(60));
+        check114.setLocalizedDescription(ENGLISH, " minutes to alarm is between 5 and 60");
+        check114.setLocalizedDescription(SPANISH, " minutos para alarmar está entre 5 y 60");
         check114.setLocalizedErrorMessage(ENGLISH, " minutes to alarm is less than 5 or greater than 60");
         check114.setLocalizedErrorMessage(SPANISH, " minutos para alarmar es menor que 5 o mayor que 60");
         /**/

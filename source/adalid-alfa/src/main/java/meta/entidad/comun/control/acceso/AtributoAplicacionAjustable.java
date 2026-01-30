@@ -139,6 +139,9 @@ public class AtributoAplicacionAjustable extends AbstractPersistentEnumerationEn
             + "que levanta sospecha y genera una advertencia; "
             + "los cambios a este atributo tendrán efecto después que finalice el período de monitoreo en curso");
         /**/
+        incrementoAdvertencia.setLocalizedMaximumValueTag(ENGLISH, "quotient of the division of " + b("users to alarm") + " by 4");
+        incrementoAdvertencia.setLocalizedMaximumValueTag(SPANISH, "cociente de la división de " + b("usuarios para alarmar") + " entre 4");
+        /**/
     }
 
     public Instance GLOBAL;
@@ -157,6 +160,8 @@ public class AtributoAplicacionAjustable extends AbstractPersistentEnumerationEn
         super.settleExpressions();
         /**/
         check111 = periodoMonitor.isGreaterOrEqualTo(5).and(periodoMonitor.isLessOrEqualTo(60));
+        check111.setLocalizedDescription(ENGLISH, " monitor period is between 5 and 60");
+        check111.setLocalizedDescription(SPANISH, " período de monitoreo está entre 5 y 60");
         check111.setLocalizedErrorMessage(ENGLISH, " monitor period is less than 5 or greater than 60");
         check111.setLocalizedErrorMessage(SPANISH, " período de monitoreo es menor que 5 o mayor que 60");
         /**/

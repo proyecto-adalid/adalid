@@ -810,7 +810,7 @@ public class TareaUsuario extends AbstractPersistentEntity {
 
     }
 
-    @OperationClass(access = OperationAccess.RESTRICTED)
+    @OperationClass(access = OperationAccess.RESTRICTED, personalizedAccess = PersonalizedAccess.REQUIRED)
     @ProcessOperationClass
     public class Asumir extends ProcessOperation {
 
@@ -864,7 +864,7 @@ public class TareaUsuario extends AbstractPersistentEntity {
 
     }
 
-    @OperationClass(access = OperationAccess.RESTRICTED)
+    @OperationClass(access = OperationAccess.RESTRICTED, personalizedAccess = PersonalizedAccess.REQUIRED)
     @ProcessOperationClass
     public class Abandonar extends ProcessOperation {
 
@@ -925,7 +925,7 @@ public class TareaUsuario extends AbstractPersistentEntity {
 
     }
 
-    @OperationClass(access = OperationAccess.PROTECTED)
+    @OperationClass(access = OperationAccess.PROTECTED, personalizedAccess = PersonalizedAccess.DISALLOWED)
     @ProcessOperationClass
     public class Asignar extends ProcessOperation {
 
@@ -981,7 +981,7 @@ public class TareaUsuario extends AbstractPersistentEntity {
         /**/
     }
 
-    @OperationClass(access = OperationAccess.PROTECTED)
+    @OperationClass(access = OperationAccess.PROTECTED, personalizedAccess = PersonalizedAccess.DISALLOWED)
     @ProcessOperationClass
     public class Relevar extends ProcessOperation {
 

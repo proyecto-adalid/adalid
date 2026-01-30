@@ -28,6 +28,8 @@ public interface SpecialEntityPack {
 
     Class<? extends Entity> UploadedFileEntityClass = meta.entidad.comun.auditoria.ArchivoAdjunto.class;
 
+    Class<? extends Entity> ImportedFileTypeEntityClass = meta.entidad.comun.operacion.importacion.TipoArchivoImportado.class;
+
     Class<? extends Entity> UserEntityClass = meta.entidad.comun.control.acceso.Usuario.class;
 
     Class<? extends Entity> RoleEntityClass = meta.entidad.comun.control.acceso.Rol.class;
@@ -81,6 +83,18 @@ public interface SpecialEntityPack {
      * @param clazz clase de la entidad <b>Archivo Adjunto</b> del proyecto
      */
     void setUploadedFileEntityClass(Class<? extends Entity> clazz);
+
+    /**
+     * @return the imported file type entity class
+     */
+    Class<? extends Entity> getImportedFileTypeEntityClass();
+
+    /**
+     * El método setImportedFileTypeEntityClass se utiliza para establecer la clase de la entidad <b>Tipo de Archivo Importado</b> del proyecto.
+     *
+     * @param clazz clase de la entidad <b>Tipo de Archivo Importado</b> del proyecto
+     */
+    void setImportedFileTypeEntityClass(Class<? extends Entity> clazz);
 
     /**
      * @return the user entity class

@@ -15,14 +15,22 @@ package adalid.core.expressions;
 import adalid.core.*;
 import adalid.core.enums.*;
 import adalid.core.interfaces.*;
+import java.lang.reflect.Array;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.apache.log4j.Logger;
+
+import static adalid.core.enums.ComparisonOp.*;
 
 /**
  * @author Jorge Campins
  */
 public class BooleanComparisonX extends AbstractComparisonX implements Check, State {
+
+    private static final Logger logger = Logger.getLogger(BooleanComparisonX.class);
 
     BooleanComparisonX(Object x, ComparisonOp operator) {
         super(x, operator);
@@ -30,10 +38,31 @@ public class BooleanComparisonX extends AbstractComparisonX implements Check, St
 
     BooleanComparisonX(Object x, ComparisonOp operator, Object y) {
         super(x, operator, y);
+        checkInArray(x, operator, y);
     }
 
     BooleanComparisonX(Object x, ComparisonOp operator, Object y, Object z) {
         super(x, operator, y, z);
+    }
+
+    private static final List<ComparisonOp> in_operators = List.of(IS_IN, IS_NOT_IN, IS_NULL_OR_IN, IS_NULL_OR_NOT_IN);
+
+    private void checkInArray(Object x, ComparisonOp operator, Object y) {
+        if (operator != null && y != null && in_operators.contains(operator) && y.getClass().isArray() && Array.getLength(y) < 2) {
+            String expression = x + " " + operator + " " + Arrays.toString(toArray(y));
+            String commentary = "; array argument for " + operator + " must have at least two values";
+            logger.error("invalid expression: " + expression + commentary);
+            Project.increaseParserErrorCount();
+        }
+    }
+
+    private Object[] toArray(Object y) {
+        int n = Array.getLength(y);
+        Object[] a = new Object[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = Array.get(y, i);
+        }
+        return a;
     }
 
     // <editor-fold defaultstate="collapsed" desc="BooleanExpression">

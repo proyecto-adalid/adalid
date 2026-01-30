@@ -15,7 +15,7 @@ import adalid.jee2.constants.*;
 import meta.psm.ProjectAttributeKeys;
 
 /**
- * @author ADALID meta-jee2-archetype, version 6.2.0
+ * @author ADALID meta-jee2-archetype, version 6.3.0
  */
 @MasterProject(acronym = Maestro.ACRONYM, alias = Maestro112.ALIAS, helpFile = Maestro112.ALIAS)
 public class Maestro112 extends Maestro {
@@ -146,6 +146,7 @@ public class Maestro112 extends Maestro {
 //      addAttribute(ProjectAttributeKeys.CUSTOM_LAYOUT, true);
 //      addAttribute(ProjectAttributeKeys.DATA_TABLE_SIZE, DataTableSize.SMALL);
 //      addAttribute(ProjectAttributeKeys.DISABLE_BPL_IMPL_GENERATION, true);
+//      addAttribute(ProjectAttributeKeys.DISABLE_CSV_IMPORTER_GENERATION, true);
 //      addAttribute(ProjectAttributeKeys.DISABLE_PAGE_ASSISTANT_GENERATION, true);
 //      addAttribute(ProjectAttributeKeys.FACELETS_REFRESH_PERIOD, -1);
         addAttribute(ProjectAttributeKeys.HELP_DOCUMENT_URL, HELP_DOCUMENT_URL);
@@ -163,8 +164,8 @@ public class Maestro112 extends Maestro {
 //      addAttribute(ProjectAttributeKeys.RPH_DOUBLE_HEIGHT, true);
 //      addAttribute(ProjectAttributeKeys.RPH_LEFT_IMAGE_HEIGHT, 60);
 //      addAttribute(ProjectAttributeKeys.RPH_LEFT_IMAGE_WIDTH, 105);
-//      addAttribute(ProjectAttributeKeys.RPH_NO_LEFT_IMAGE, false);
-//      addAttribute(ProjectAttributeKeys.RPH_NO_RIGHT_IMAGE, false);
+//      addAttribute(ProjectAttributeKeys.RPH_NO_LEFT_IMAGE, true);
+//      addAttribute(ProjectAttributeKeys.RPH_NO_RIGHT_IMAGE, true);
 //      addAttribute(ProjectAttributeKeys.RPH_RIGHT_IMAGE_HEIGHT, 60);
 //      addAttribute(ProjectAttributeKeys.RPH_RIGHT_IMAGE_WIDTH, 105);
 //      addAttribute(ProjectAttributeKeys.SESSION_TIMEOUT, 5);

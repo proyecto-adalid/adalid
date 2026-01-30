@@ -28,6 +28,16 @@ import java.lang.annotation.Target;
 public @interface EntityCodeGen {
 
     /**
+     * bpi indica si se debe, o no, generar una implementación personalizable del código BPL (Business Process Logic) para la entidad. Su valor es uno
+     * de los elementos de la enumeración Kleenean. Seleccione TRUE para generar una implementación personalizable del código BPL; en caso contrario,
+     * seleccione FALSE. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor
+     * predeterminado del atributo es FALSE.
+     *
+     * @return bpi
+     */
+    Kleenean bpi() default Kleenean.UNSPECIFIED; // FALSE
+
+    /**
      * bpl indica si se debe, o no, generar código BPL (Business Process Logic) para la entidad. Su valor es uno de los elementos de la enumeración
      * Kleenean. Seleccione TRUE para generar código BPL; en caso contrario, seleccione FALSE. Alternativamente, omita el elemento o seleccione
      * UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor predeterminado del atributo es TRUE.
@@ -46,6 +56,15 @@ public @interface EntityCodeGen {
      * @return bws
      */
     Kleenean bws() default Kleenean.UNSPECIFIED; // FALSE
+
+    /**
+     * csv indica si se debe, o no, generar código de importación de archivos CSV para la entidad. Su valor es uno de los elementos de la enumeración
+     * Kleenean. Seleccione TRUE para generar código código para importar; en caso contrario, seleccione FALSE. Alternativamente, omita el elemento o
+     * seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor predeterminado del atributo es FALSE.
+     *
+     * @return csv
+     */
+    Kleenean csv() default Kleenean.UNSPECIFIED; // FALSE
 
     /**
      * dao indica si se debe, o no, generar un objeto de acceso a datos (DAO, por las siglas en inglés de Data Access Object) para la entidad. Su
@@ -103,5 +122,19 @@ public @interface EntityCodeGen {
      * @return state
      */
     Kleenean state() default Kleenean.UNSPECIFIED; // TRUE
+
+    /**
+     * importer especifica el nombre de la operación de importación de archivos CSV de la entidad. El valor predeterminado del atributo es "importar".
+     *
+     * @return importer
+     */
+    String importer() default "";
+
+    /**
+     * assistants especifica las clases de página de la entidad para las que se debe generar el asistente.
+     *
+     * @return assistants
+     */
+    DisplayClass[] assistants() default {DisplayClass.UNSPECIFIED};
 
 }

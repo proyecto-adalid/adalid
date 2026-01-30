@@ -85,8 +85,6 @@ public abstract class NumericPrimitive extends Primitive implements Intervalized
                 _defaultValue = null;
                 _minValue = null;
                 _maxValue = null;
-//              _minNumber = null; // 20200104
-//              _maxNumber = null; // 20200104
             }
             if (isPrimaryKeyProperty() || isSequenceProperty() || isVersionProperty()) {
                 _calculableValue = null;
@@ -99,9 +97,30 @@ public abstract class NumericPrimitive extends Primitive implements Intervalized
                 _converterType = NumericFieldType.UNSPECIFIED;
                 _specialConverterName = null;
                 _specialValidatorName = null;
+            } else {
+                setRangeCheck();
             }
         }
         return ok;
+    }
+
+    @Override
+    protected Check buildRangeCheck() {
+        Object min = isDefinedMinValue() ? getMinValue() : null;
+        Check gteq = min == null ? null
+            : min instanceof Number y ? isGreaterOrEqualTo(y)
+                : min instanceof SpecialNumericValue y ? isGreaterOrEqualTo(y)
+                    : min instanceof NumericExpression y ? isGreaterOrEqualTo(y)
+                        : null;
+        /**/
+        Object max = isDefinedMaxValue() ? getMaxValue() : null;
+        Check lteq = max == null ? null
+            : max instanceof Number y ? isLessOrEqualTo(y)
+                : max instanceof SpecialNumericValue y ? isLessOrEqualTo(y)
+                    : max instanceof NumericExpression y ? isLessOrEqualTo(y)
+                        : null;
+        /**/
+        return gteq == null && lteq == null ? null : gteq == null ? isNull().or(lteq) : lteq == null ? isNull().or(gteq) : isNull().or(gteq.and(lteq));
     }
 
     /**
@@ -669,61 +688,6 @@ public abstract class NumericPrimitive extends Primitive implements Intervalized
     }
 
     /**
-     * @return the default range error message
-     */
-    @Override
-    public String getDefaultRangeErrorMessage() {
-        return getLocalizedRangeErrorMessage(null);
-    }
-
-    /**
-     * El método setDefaultRangeErrorMessage se utiliza para establecer el mensaje de error asociado al rango de valores que se almacena en el archivo
-     * de recursos por defecto. En caso de que el archivo de recursos para el idioma seleccionado por el usuario no esté disponible, la interfaz de la
-     * aplicación utiliza el archivo de recursos por defecto para obtener el valor del mensaje.
-     *
-     * El rango de valores es definido mediante los métodos setMinValue y setMaxValue de propiedades y parámetros numéricos y temporales.
-     *
-     * @param message mensaje de error. El mensaje puede contener los marcadores de posición {0}, {1} y {2} para mostrar al usuario el valor
-     * suministrado, el valor mínimo permitido y el valor máximo permitido, respectivamente.
-     */
-    @Override
-    public void setDefaultRangeErrorMessage(String message) {
-        setLocalizedRangeErrorMessage(null, message);
-    }
-
-    /**
-     * @param locale the locale for the range error message
-     * @return the localized range error message
-     */
-    @Override
-    public String getLocalizedRangeErrorMessage(Locale locale) {
-        Locale l = localeReadingKey(locale);
-        return _localizedRangeErrorMessage.get(l);
-    }
-
-    /**
-     * El método setLocalizedRangeErrorMessage se utiliza para establecer el mensaje de error asociado al rango de valores que se almacena en el
-     * archivo de recursos por defecto. En caso de que el archivo de recursos para el idioma seleccionado por el usuario no esté disponible, la
-     * interfaz de la aplicación utiliza el archivo de recursos por defecto para obtener el valor del mensaje.
-     *
-     * El rango de valores es definido mediante los métodos setMinValue y setMaxValue de propiedades y parámetros numéricos y temporales.
-     *
-     * @param locale configuración regional
-     * @param message mensaje de error. El mensaje puede contener los marcadores de posición {0}, {1} y {2} para mostrar al usuario el valor
-     * suministrado, el valor mínimo permitido y el valor máximo permitido, respectivamente.
-     */
-    @Override
-    public void setLocalizedRangeErrorMessage(Locale locale, String message) {
-        checkScope();
-        Locale l = localeWritingKey(locale);
-        if (message == null) {
-            _localizedRangeErrorMessage.remove(l);
-        } else {
-            _localizedRangeErrorMessage.put(l, message);
-        }
-    }
-
-    /**
      * @return the data min
      */
     @Override
@@ -806,8 +770,8 @@ public abstract class NumericPrimitive extends Primitive implements Intervalized
     public int getKnobStep() {
         Object minValue = getMinValue();
         Object maxValue = getMaxValue();
-        int min = minValue instanceof Number number ? NumUtils.toInteger(number) : 0;
-        int max = maxValue instanceof Number number ? NumUtils.toInteger(number) : 100;
+        int min = minValue instanceof Number number ? IntUtils.valueOf(NumUtils.toInteger(number), 0) : 0;
+        int max = maxValue instanceof Number number ? IntUtils.valueOf(NumUtils.toInteger(number), 100) : 100;
         int diff = max - min;
         return diff < 1 || _knobStep < 1 || _knobStep > diff ? 1 : _knobStep;
     }
@@ -976,6 +940,120 @@ public abstract class NumericPrimitive extends Primitive implements Intervalized
 
     public NativeQuerySegment isNotIn(NativeQuery y) {
         return NativeQuerySegment.of(XB.Numeric.Comparison.isNotIn(this, y));
+    }
+    // </editor-fold>
+
+    // <editor-fold defaultstate="collapsed" desc="IntervalizedArtifact">
+    private CheckEvent _rangeCheckEvent = CheckEvent.INSERT_AND_UPDATE;
+
+    /**
+     * @return the event of the range check expression
+     */
+    @Override
+    public CheckEvent getRangeCheckEvent() {
+        return _rangeCheckEvent;
+    }
+
+    /**
+     * El método setRangeCheckEvent se utiliza para establecer en que evento o eventos se debe evaluar la expresión de chequeo del rango de valores
+     * definido mediante los métodos setMinValue y setMaxValue de propiedades y parámetros numéricos y temporales.
+     *
+     * @param checkEvent evento o eventos donde se debe evaluar la expresión. Su valor es uno de los elementos de la enumeración CheckEvent.
+     * Seleccione INSERT o UPDATE si la expresión se debe evaluar solamente al agregar o al actualizar, respectivamente. Seleccione INSERT_AND_UPDATE
+     * para evaluar la expresión en ambos eventos; esta es la opción predeterminada.
+     */
+    @Override
+    public void setRangeCheckEvent(CheckEvent checkEvent) {
+        checkScope();
+        _rangeCheckEvent = checkEvent == null ? CheckEvent.INSERT_AND_UPDATE : checkEvent;
+    }
+
+    private Checkpoint _rangeCheckpoint = Checkpoint.DATABASE_TRIGGER;
+
+    /**
+     * @return the checkpoint of the range check expression
+     */
+    @Override
+    public Checkpoint getRangeCheckpoint() {
+        return _rangeCheckpoint;
+    }
+
+    /**
+     * El método setRangeCheckpoint se utiliza para establecer en que componente o componentes se debe evaluar la expresión de chequeo del rango de
+     * valores definido mediante los métodos setMinValue y setMaxValue de propiedades y parámetros numéricos y temporales.
+     *
+     * @param checkpoint componente o componentes donde se debe evaluar la expresión. Su valor es uno de los elementos de la enumeración Checkpoint.
+     * Seleccione DATABASE_TRIGGER o USER_INTERFACE si la expresión se debe evaluar solamente en un disparador (trigger) de la base de datos o en la
+     * interfaz de usuario, respectivamente. Seleccione WHEREVER_POSSIBLE para evaluar la expresión en ambos componentes, siempre que sea posible;
+     * Seleccione UNSPECIFIED para no evaluar la expresión. La opción predeterminada es DATABASE_TRIGGER.
+     */
+    @Override
+    public void setRangeCheckpoint(Checkpoint checkpoint) {
+        checkScope();
+        _rangeCheckpoint = checkpoint == null ? Checkpoint.UNSPECIFIED : checkpoint;
+    }
+
+    /**
+     * @return the default range error message
+     */
+    @Override
+    public String getDefaultRangeErrorMessage() {
+        return getLocalizedRangeErrorMessage(null);
+    }
+
+    /**
+     * El método setDefaultRangeErrorMessage se utiliza para establecer el mensaje de error asociado al rango de valores que se almacena en el archivo
+     * de recursos por defecto. En caso de que el archivo de recursos para el idioma seleccionado por el usuario no esté disponible, la interfaz de la
+     * aplicación utiliza el archivo de recursos por defecto para obtener el valor del mensaje.
+     *
+     * El rango de valores es definido mediante los métodos setMinValue y setMaxValue de propiedades y parámetros numéricos y temporales.
+     *
+     * @param message mensaje de error. El mensaje puede contener los marcadores de posición {0}, {1} y {2} para mostrar al usuario el valor
+     * suministrado, el valor mínimo permitido y el valor máximo permitido, respectivamente.
+     */
+    @Override
+    public void setDefaultRangeErrorMessage(String message) {
+        setLocalizedRangeErrorMessage(null, message);
+    }
+
+    /**
+     * @param locale the locale for the range error message
+     * @return the localized range error message
+     */
+    @Override
+    public String getLocalizedRangeErrorMessage(Locale locale) {
+        Locale l = localeReadingKey(locale);
+        return _localizedRangeErrorMessage.get(l);
+    }
+
+    /**
+     * El método setLocalizedRangeErrorMessage se utiliza para establecer el mensaje de error asociado al rango de valores que se almacena en el
+     * archivo de recursos por defecto. En caso de que el archivo de recursos para el idioma seleccionado por el usuario no esté disponible, la
+     * interfaz de la aplicación utiliza el archivo de recursos por defecto para obtener el valor del mensaje.
+     *
+     * El rango de valores es definido mediante los métodos setMinValue y setMaxValue de propiedades y parámetros numéricos y temporales.
+     *
+     * @param locale configuración regional
+     * @param message mensaje de error. El mensaje puede contener los marcadores de posición {0}, {1} y {2} para mostrar al usuario el valor
+     * suministrado, el valor mínimo permitido y el valor máximo permitido, respectivamente.
+     */
+    @Override
+    public void setLocalizedRangeErrorMessage(Locale locale, String message) {
+        checkScope();
+        Locale l = localeWritingKey(locale);
+        if (message == null) {
+            _localizedRangeErrorMessage.remove(l);
+        } else {
+            _localizedRangeErrorMessage.put(l, message);
+        }
+    }
+
+    /**
+     * @return the localized range error message map
+     */
+    @Override
+    public Map<Locale, String> getLocalizedRangeErrorMessageMap() {
+        return _localizedRangeErrorMessage;
     }
     // </editor-fold>
 

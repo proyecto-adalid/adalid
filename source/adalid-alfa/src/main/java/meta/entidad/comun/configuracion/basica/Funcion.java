@@ -84,6 +84,9 @@ public class Funcion extends AbstractPersistentEntity {
     public BooleanProperty esPersonalizable;
 
     @ColumnField(nullable = Kleenean.FALSE)
+    public BooleanProperty esPersonalizada;
+
+    @ColumnField(nullable = Kleenean.FALSE)
     public BooleanProperty esSegmentable;
 
     @ColumnField(nullable = Kleenean.FALSE)
@@ -141,6 +144,8 @@ public class Funcion extends AbstractPersistentEntity {
         esProtegida.setDefaultValue(false);
         esPersonalizable.setInitialValue(false);
         esPersonalizable.setDefaultValue(false);
+        esPersonalizada.setInitialValue(false);
+        esPersonalizada.setDefaultValue(false);
         esSegmentable.setInitialValue(false);
         esSegmentable.setDefaultValue(false);
         esSupervisable.setInitialValue(false);
@@ -196,6 +201,9 @@ public class Funcion extends AbstractPersistentEntity {
         /**/
         esPersonalizable.setLocalizedLabel(ENGLISH, "personalizable");
         esPersonalizable.setLocalizedLabel(SPANISH, "personalizable");
+        /**/
+        esPersonalizada.setLocalizedLabel(ENGLISH, "strictly personalized");
+        esPersonalizada.setLocalizedLabel(SPANISH, "estrictamente personalizada");
         /**/
         esSegmentable.setLocalizedLabel(ENGLISH, "segmentable");
         esSegmentable.setLocalizedLabel(SPANISH, "segmentable");

@@ -306,6 +306,14 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
 
     private OperationAccess _operationAccess = OperationAccess.UNSPECIFIED;
 
+    private PersonalizedAccess _personalizedAccess = PersonalizedAccess.UNSPECIFIED;
+
+    private String _fileReferenceFieldName = "";
+
+    private Field _fileReferenceField;
+
+    private Property _fileReferenceProperty;
+
     private Kleenean _asynchronous = Kleenean.UNSPECIFIED;
 
     private Kleenean _shellEnabled = Kleenean.UNSPECIFIED;
@@ -674,6 +682,41 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
     }
 
     /**
+     * @return the personalized access type
+     */
+    public PersonalizedAccess getPersonalizedAccess() {
+        return _personalizedAccess;
+    }
+
+    public void setPersonalizedAccess(PersonalizedAccess personalizedAccess) {
+        _personalizedAccess = personalizedAccess;
+    }
+
+    public String getFileReferenceFieldName() {
+        return _fileReferenceFieldName;
+    }
+
+    void setFileReferenceFieldName(String fieldName) {
+        _fileReferenceFieldName = fieldName;
+    }
+
+    public Field getFileReferenceField() {
+        return _fileReferenceField;
+    }
+
+    void setFileReferenceField(Field field) {
+        _fileReferenceField = field;
+    }
+
+    public Property getFileReferenceProperty() {
+        return _fileReferenceProperty;
+    }
+
+    void setFileReferenceProperty(Property property) {
+        _fileReferenceProperty = property;
+    }
+
+    /**
      * @return the asynchronous execution indicator
      */
     public boolean isAsynchronous() {
@@ -898,6 +941,14 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
 
     public boolean isLocalizedSuccessMessageDefined() {
         return !_localizedSuccessMessage.isEmpty();
+    }
+
+    public boolean isCsvImporterOperation() {
+        String name = getName();
+        return name != null
+            && getDeclaringEntityRoot() instanceof AbstractEntity entity
+            && entity.csvCodeGenEnabled()
+            && StringUtils.equals(name, entity.importerOperationName());
     }
 
     public Operation() {
@@ -1437,15 +1488,6 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
                 }
             }
         }
-        /*
-        if (!list.isEmpty()) {
-            System.out.println(getFullName());
-            for (Parameter parameter : list) {
-                System.out.println("\t" + parameter.getDisplaySortKey() + "\t" + parameter.getName());
-            }
-            System.out.println();
-        }
-        /**/
     }
 
     private void setChildrenDisplaySortKey(Parameter parent, List<Parameter> list) {
@@ -1608,6 +1650,7 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
             OperationClass annotation = annotatedClass.getAnnotation(OperationClass.class);
             if (annotation != null) {
                 _operationAccess = specified(annotation.access(), _operationAccess);
+                _personalizedAccess = specified(annotation.personalizedAccess(), _personalizedAccess);
                 _asynchronous = annotation.asynchronous();
                 _shellEnabled = annotation.shell();
                 _confirmationRequired = annotation.confirmation().toBoolean(_confirmationRequired);

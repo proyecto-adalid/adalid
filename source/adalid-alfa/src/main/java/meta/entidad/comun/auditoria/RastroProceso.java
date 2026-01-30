@@ -115,7 +115,7 @@ public class RastroProceso extends AbstractPersistentEntity {
     public StringProperty nombreFuncion;
 
     @ColumnField(calculable = Kleenean.TRUE)
-    @PropertyField(table = Kleenean.FALSE)
+    @PropertyField(hiddenWhenNull = Kleenean.TRUE, table = Kleenean.FALSE)
     @StringField(maxLength = 0)
     public StringProperty descripcionFuncion;
 
@@ -156,11 +156,11 @@ public class RastroProceso extends AbstractPersistentEntity {
     public LongProperty versionRecurso;
 
     @ColumnField(indexed = Kleenean.FALSE)
-    @PropertyField(responsivePriority = 5, table = Kleenean.TRUE, report = Kleenean.TRUE, search = Kleenean.TRUE, overlay = Kleenean.TRUE)
+    @PropertyField(responsivePriority = 5, hiddenWhenNull = Kleenean.TRUE, table = Kleenean.TRUE, report = Kleenean.TRUE, search = Kleenean.TRUE, overlay = Kleenean.TRUE)
     public StringProperty codigoRecurso;
 
     @ColumnField(indexed = Kleenean.FALSE)
-    @PropertyField(table = Kleenean.FALSE, report = Kleenean.TRUE, search = Kleenean.TRUE, overlay = Kleenean.TRUE, anchor = "codigoRecurso", anchorType = AnchorType.INLINE)
+    @PropertyField(hiddenWhenNull = Kleenean.TRUE, table = Kleenean.FALSE, report = Kleenean.TRUE, search = Kleenean.TRUE, overlay = Kleenean.TRUE, anchor = "codigoRecurso", anchorType = AnchorType.INLINE)
     public StringProperty nombreRecurso;
 
     @PropertyField(hidden = Kleenean.TRUE)
@@ -326,6 +326,9 @@ public class RastroProceso extends AbstractPersistentEntity {
     protected void settleAttributes() {
         super.settleAttributes();
 //      setSchema(ProyectoBase.getEsquemaEntidadesComunes());
+        // since 11/11/2025
+        setSerializableField(false);
+        /**/
         // <editor-fold defaultstate="collapsed" desc="localization of RastroProceso's attributes">
         /**/
         setLocalizedLabel(ENGLISH, "process audit trail");
@@ -780,7 +783,7 @@ public class RastroProceso extends AbstractPersistentEntity {
         );
         pendiente = and(procesoAsincrono, superior.isNull(), finalizado, not(leido), not(descargado));
         /**/
-        mis = codigoUsuario.isEqualTo(CURRENT_USER_CODE);
+        mis = usuario.id.isEqualTo(CURRENT_USER_ID);
         finalizadoActual = mis.and(finalizado);
         pendienteActual = mis.and(pendiente);
         /**/
@@ -910,7 +913,7 @@ public class RastroProceso extends AbstractPersistentEntity {
 
     protected MarcarComoLeido marcarComoLeido;
 
-    @OperationClass(access = OperationAccess.RESTRICTED)
+    @OperationClass(access = OperationAccess.RESTRICTED, personalizedAccess = PersonalizedAccess.ALLOWED) // debe permitir OPERADOR
     public class MarcarComoLeido extends ProcessOperation {
 
         @InstanceReference
@@ -950,50 +953,64 @@ public class RastroProceso extends AbstractPersistentEntity {
             /**/
         }
 
+        BooleanExpression claim10a, claim10b, claim10c;
+
         protected Check check101, check102, check103, check104, check105;
 
         @Override
         protected void settleExpressions() {
             super.settleExpressions();
             /**/
-            check101 = proceso.condicionEjeFun.isIn(
+            claim10a = proceso.usuario.id.isEqualTo(CURRENT_USER_ID);
+            claim10b = proceso.usuario.isEqualTo(proceso.usuario.OPERADOR);
+            claim10c = claim10a.or(claim10b);
+            /**/
+            check101 = proceso.usuario.isNotNull().and(claim10c);
+            check102 = not(or(proceso.leido, proceso.descargado));
+            check103 = proceso.procesoAsincrono.isTrue();
+            check104 = proceso.superior.isNull();
+            check105 = proceso.condicionEjeFun.isIn(
                 proceso.condicionEjeFun.EJECUTADO_SIN_ERRORES,
                 proceso.condicionEjeFun.EJECUTADO_CON_ERRORES,
                 proceso.condicionEjeFun.EJECUCION_CANCELADA
             );
-            check102 = proceso.codigoUsuario.isEqualTo(CURRENT_USER_CODE).or(proceso.usuario.isEqualTo(proceso.usuario.OPERADOR));
-            check103 = not(proceso.leido.or(proceso.descargado));
-            check104 = proceso.procesoAsincrono.isTrue();
-            check105 = proceso.superior.isNull();
             /**/
             // <editor-fold defaultstate="collapsed" desc="localization of MarcarComoLeido's expressions">
             /**/
-            check101.setLocalizedDescription(ENGLISH, "the process has finished");
-            check101.setLocalizedDescription(SPANISH, "el proceso ha terminado");
-            check101.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as read those processes that have not finished");
-            check101.setLocalizedErrorMessage(SPANISH, "no se permite marcar como leídos aquellos procesos que no hayan finalizado");
+            check101.setLocalizedDescription(ENGLISH, "the process belongs to the current user");
+            check101.setLocalizedDescription(SPANISH, "el proceso le pertenece al usuario actual");
+            check101.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as unread processes that do not belong to the user");
+            check101.setLocalizedErrorMessage(SPANISH, "no está permitido marcar como no leídos procesos que no pertenecen al usuario");
             /**/
-            check102.setLocalizedDescription(ENGLISH, "the process belongs to the current user");
-            check102.setLocalizedDescription(SPANISH, "el proceso le pertenece al usuario actual");
-            check102.setLocalizedErrorMessage(ENGLISH, "the process does not belong to your user");
-            check102.setLocalizedErrorMessage(SPANISH, "el proceso no le pertenece a su usuario");
+            check102.setLocalizedDescription(ENGLISH, "the process has not been read or downloaded");
+            check102.setLocalizedDescription(SPANISH, "el proceso no ha sido leído o descargado");
+            check102.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as read processes that have been read or downloaded");
+            check102.setLocalizedErrorMessage(SPANISH, "no está permitido marcar como leídos procesos que han sido leídos o descargados");
             /**/
-            check103.setLocalizedDescription(ENGLISH, "the process has not been read nor downloaded");
-            check103.setLocalizedDescription(SPANISH, "el proceso no ha sido leído ni descargado");
-            check103.setLocalizedErrorMessage(ENGLISH, "the process has been read or downloaded");
-            check103.setLocalizedErrorMessage(SPANISH, "el proceso ya fue leído o descargado");
+            check103.setLocalizedDescription(ENGLISH, "the process is asynchronous");
+            check103.setLocalizedDescription(SPANISH, "el proceso es asíncrónico");
+            check103.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark synchronous processes as unread");
+            check103.setLocalizedErrorMessage(SPANISH, "no está permitido marcar procesos síncrónicos como no leídos");
             /**/
-            check104.setLocalizedDescription(ENGLISH, "the process is asynchronous");
-            check104.setLocalizedDescription(SPANISH, "el proceso es asíncrono");
-            check104.setLocalizedErrorMessage(ENGLISH, "the process is synchronous");
-            check104.setLocalizedErrorMessage(SPANISH, "el proceso es sincronizado");
+            check104.setLocalizedDescription(ENGLISH, "the process is not a subprocess");
+            check104.setLocalizedDescription(SPANISH, "el proceso no es un subproceso");
+            check104.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark subprocesses as unread");
+            check104.setLocalizedErrorMessage(SPANISH, "no está permitido marcar subprocesos como no leídos");
             /**/
-            check105.setLocalizedDescription(ENGLISH, "the process is not a subprocess");
-            check105.setLocalizedDescription(SPANISH, "el proceso no es un subproceso");
-            check105.setLocalizedErrorMessage(ENGLISH, "the process is a subprocess");
-            check105.setLocalizedErrorMessage(SPANISH, "el proceso es un subproceso");
+            check105.setLocalizedDescription(ENGLISH, "the process has finished");
+            check105.setLocalizedDescription(SPANISH, "el proceso ha terminado");
+            check105.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as unread processes that have not finished");
+            check105.setLocalizedErrorMessage(SPANISH, "no está permitido marcar como no leídos procesos que no hayan finalizado");
             /**/
             // </editor-fold>
+            /**/
+        }
+
+        @Override
+        protected void settleFilters() {
+            super.settleFilters();
+            /**/
+            proceso.setSearchQueryFilter(and(claim10c, check102, check103, check104, check105));
             /**/
         }
 
@@ -1001,7 +1018,7 @@ public class RastroProceso extends AbstractPersistentEntity {
 
     protected MarcarComoNoLeido marcarComoNoLeido;
 
-    @OperationClass(access = OperationAccess.RESTRICTED)
+    @OperationClass(access = OperationAccess.RESTRICTED, personalizedAccess = PersonalizedAccess.ALLOWED) // debe permitir OPERADOR
     public class MarcarComoNoLeido extends ProcessOperation {
 
         @InstanceReference
@@ -1042,50 +1059,64 @@ public class RastroProceso extends AbstractPersistentEntity {
             /**/
         }
 
+        BooleanExpression claim10a, claim10b, claim10c;
+
         protected Check check101, check102, check103, check104, check105;
 
         @Override
         protected void settleExpressions() {
             super.settleExpressions();
             /**/
-            check101 = proceso.condicionEjeFun.isIn(
+            claim10a = proceso.usuario.id.isEqualTo(CURRENT_USER_ID);
+            claim10b = proceso.usuario.isEqualTo(proceso.usuario.OPERADOR);
+            claim10c = claim10a.or(claim10b);
+            /**/
+            check101 = proceso.usuario.isNotNull().and(claim10c);
+            check102 = or(proceso.leido, proceso.descargado);
+            check103 = proceso.procesoAsincrono.isTrue();
+            check104 = proceso.superior.isNull();
+            check105 = proceso.condicionEjeFun.isIn(
                 proceso.condicionEjeFun.EJECUTADO_SIN_ERRORES,
                 proceso.condicionEjeFun.EJECUTADO_CON_ERRORES,
                 proceso.condicionEjeFun.EJECUCION_CANCELADA
             );
-            check102 = proceso.codigoUsuario.isEqualTo(CURRENT_USER_CODE).or(proceso.usuario.isEqualTo(proceso.usuario.OPERADOR));
-            check103 = proceso.leido.or(proceso.descargado);
-            check104 = proceso.procesoAsincrono.isTrue();
-            check105 = proceso.superior.isNull();
             /**/
             // <editor-fold defaultstate="collapsed" desc="localization of MarcarComoNoLeido's expressions">
             /**/
-            check101.setLocalizedDescription(ENGLISH, "the process has finished");
-            check101.setLocalizedDescription(SPANISH, "el proceso ha terminado");
-            check101.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as unread those processes that have not finished");
-            check101.setLocalizedErrorMessage(SPANISH, "no se permite marcar como no leídos aquellos procesos que no hayan finalizado");
+            check101.setLocalizedDescription(ENGLISH, "the process belongs to the current user");
+            check101.setLocalizedDescription(SPANISH, "el proceso le pertenece al usuario actual");
+            check101.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as unread processes that do not belong to the user");
+            check101.setLocalizedErrorMessage(SPANISH, "no está permitido marcar como no leídos procesos que no pertenecen al usuario");
             /**/
-            check102.setLocalizedDescription(ENGLISH, "the process belongs to the current user");
-            check102.setLocalizedDescription(SPANISH, "el proceso le pertenece al usuario actual");
-            check102.setLocalizedErrorMessage(ENGLISH, "the process does not belong to your user");
-            check102.setLocalizedErrorMessage(SPANISH, "el proceso no le pertenece a su usuario");
+            check102.setLocalizedDescription(ENGLISH, "the process has been read or downloaded");
+            check102.setLocalizedDescription(SPANISH, "el proceso ha sido leído o descargado");
+            check102.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as unread processes that have not been read or downloaded");
+            check102.setLocalizedErrorMessage(SPANISH, "no está permitido marcar como no leídos procesos que no han sido leídos o descargados");
             /**/
-            check103.setLocalizedDescription(ENGLISH, "the process has been read or downloaded");
-            check103.setLocalizedDescription(SPANISH, "el proceso ya fue leído o descargado");
-            check103.setLocalizedErrorMessage(ENGLISH, "the process has not been read nor downloaded");
-            check103.setLocalizedErrorMessage(SPANISH, "el proceso no ha sido leído ni descargado");
+            check103.setLocalizedDescription(ENGLISH, "the process is asynchronous");
+            check103.setLocalizedDescription(SPANISH, "el proceso es asíncrónico");
+            check103.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark synchronous processes as unread");
+            check103.setLocalizedErrorMessage(SPANISH, "no está permitido marcar procesos síncrónicos como no leídos");
             /**/
-            check104.setLocalizedDescription(ENGLISH, "the process is asynchronous");
-            check104.setLocalizedDescription(SPANISH, "el proceso es asíncrono");
-            check104.setLocalizedErrorMessage(ENGLISH, "the process is synchronous");
-            check104.setLocalizedErrorMessage(SPANISH, "el proceso es sincronizado");
+            check104.setLocalizedDescription(ENGLISH, "the process is not a subprocess");
+            check104.setLocalizedDescription(SPANISH, "el proceso no es un subproceso");
+            check104.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark subprocesses as unread");
+            check104.setLocalizedErrorMessage(SPANISH, "no está permitido marcar subprocesos como no leídos");
             /**/
-            check105.setLocalizedDescription(ENGLISH, "the process is not a subprocess");
-            check105.setLocalizedDescription(SPANISH, "el proceso no es un subproceso");
-            check105.setLocalizedErrorMessage(ENGLISH, "the process is a subprocess");
-            check105.setLocalizedErrorMessage(SPANISH, "el proceso es un subproceso");
+            check105.setLocalizedDescription(ENGLISH, "the process has finished");
+            check105.setLocalizedDescription(SPANISH, "el proceso ha terminado");
+            check105.setLocalizedErrorMessage(ENGLISH, "it is not allowed to mark as unread processes that have not finished");
+            check105.setLocalizedErrorMessage(SPANISH, "no está permitido marcar como no leídos procesos que no hayan finalizado");
             /**/
             // </editor-fold>
+            /**/
+        }
+
+        @Override
+        protected void settleFilters() {
+            super.settleFilters();
+            /**/
+            proceso.setSearchQueryFilter(and(claim10c, check102, check103, check104, check105));
             /**/
         }
 

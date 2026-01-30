@@ -182,6 +182,22 @@ public abstract class AbstractSqlProgrammer extends AbstractProgrammer implement
 //      return neverNull(columna) ? columnb : columna + SPC$ + getIsNotNullAnd() + SPC$ + columnb;
         return columnb; // since 20201221
     }
+
+    protected String getIsNotNullAndSimilarTo(String arg1, int index) {
+        return getIsNotNullAnd(arg1) + getLike() + SPC$ + containsArgument(index);
+    }
+
+    protected String getIsNotNullAndNotSimilarTo(String arg1, int index) {
+        return getIsNotNullAnd(arg1) + getNotLike() + SPC$ + containsArgument(index);
+    }
+
+    protected String getIsNullOrSimilarTo(String arg1, int index) {
+        return getIsNullOr(arg1) + getLike() + SPC$ + containsArgument(index);
+    }
+
+    protected String getIsNullOrNotSimilarTo(String arg1, int index) {
+        return getIsNullOr(arg1) + getNotLike() + SPC$ + containsArgument(index);
+    }
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="referential integrity options">
@@ -1178,6 +1194,8 @@ public abstract class AbstractSqlProgrammer extends AbstractProgrammer implement
             return getSpecialTemporalValue(value);
         } else if (object instanceof NamedValue value) {
             return value.name();
+        } else if (object instanceof ListOptionsReference) {
+            return null;
         } else {
             return getDelimitedString(object);
         }
@@ -1446,6 +1464,8 @@ public abstract class AbstractSqlProgrammer extends AbstractProgrammer implement
             return nativeQuery.getString(qualifier);
         } else if (object instanceof Artifact artifact) {
             return getSqlQualifiedName(artifact);
+        } else if (object instanceof ListOptionsReference) {
+            return null;
         } else {
             return getDelimitedString(object);
         }
@@ -1588,6 +1608,10 @@ public abstract class AbstractSqlProgrammer extends AbstractProgrammer implement
                 pattern = getIsNotNullAnd(arg1) + getLike() + SPC$ + endsWithArgument(1);
             case NOT_ENDS_WITH ->
                 pattern = getIsNotNullAnd(arg1) + getNotLike() + SPC$ + endsWithArgument(1);
+            case IS_SIMILAR_TO ->
+                pattern = getIsNotNullAndSimilarTo(arg1, 1);
+            case IS_NOT_SIMILAR_TO ->
+                pattern = getIsNotNullAndNotSimilarTo(arg1, 1);
             case IS_IN ->
                 pattern = getIsNotNullAnd(arg1) + getIn() + SPC$ + StrUtils.encloseSqlExpression(arg2);
             case IS_NOT_IN ->
@@ -1620,6 +1644,10 @@ public abstract class AbstractSqlProgrammer extends AbstractProgrammer implement
                 pattern = getIsNullOr(arg1) + getLike() + SPC$ + endsWithArgument(1);
             case IS_NULL_OR_NOT_ENDS_WITH ->
                 pattern = getIsNullOr(arg1) + getNotLike() + SPC$ + endsWithArgument(1);
+            case IS_NULL_OR_SIMILAR_TO ->
+                pattern = getIsNullOrSimilarTo(arg1, 1);
+            case IS_NULL_OR_NOT_SIMILAR_TO ->
+                pattern = getIsNullOrNotSimilarTo(arg1, 1);
             case IS_NULL_OR_IN ->
                 pattern = getIsNullOr(arg1) + getIn() + SPC$ + StrUtils.encloseSqlExpression(arg2);
             case IS_NULL_OR_NOT_IN ->
@@ -2836,6 +2864,10 @@ public abstract class AbstractSqlProgrammer extends AbstractProgrammer implement
                 getIsNotNullAnd(arg1) + getLike() + SPC$ + startsWithArgument(1);
             case NOT_LIKE ->
                 getIsNotNullAnd(arg1) + getNotLike() + SPC$ + startsWithArgument(1);
+            case SIMILAR ->
+                getIsNotNullAndSimilarTo(arg1, 1);
+            case NOT_SIMILAR ->
+                getIsNotNullAndNotSimilarTo(arg1, 1);
             case IS_NULL_OR_EQ ->
                 getIsNullOr(arg1) + getEQ() + SPC$ + arg2;
             case IS_NULL_OR_NEQ ->
@@ -2852,46 +2884,16 @@ public abstract class AbstractSqlProgrammer extends AbstractProgrammer implement
                 getIsNullOr(arg1) + getLike() + SPC$ + startsWithArgument(1);
             case IS_NULL_OR_NOT_LIKE ->
                 getIsNullOr(arg1) + getNotLike() + SPC$ + startsWithArgument(1);
+            case IS_NULL_OR_SIMILAR ->
+                getIsNullOrSimilarTo(arg1, 1);
+            case IS_NULL_OR_NOT_SIMILAR ->
+                getIsNullOrNotSimilarTo(arg1, 1);
             default ->
                 arg1 + SPC$ + getEQ() + SPC$ + arg2;
         };
         return expression;
     }
 
-    /*
-    private String like(int likeness, String unlimited) {
-        String like1 = getLikeString();
-        String like2 = getDelimitedString(like1);
-        switch (likeness) {
-            case 1:
-                return getDelimitedString(unlimited + like1);
-            case 2:
-                return unlimited + getConcat() + like2;
-            case 3:
-                return getDelimitedString(like1 + unlimited + like1);
-            case 4:
-                return like2 + getConcat() + unlimited + getConcat() + like2;
-            case 5:
-                return getDelimitedString(like1 + unlimited);
-            case 6:
-                return like2 + getConcat() + unlimited;
-        }
-        return unlimited;
-    }
-
-    private String startsWithValue(Object valor) {
-        return getString(valor) + getLikeString();
-    }
-
-    private String containsValue(Object valor) {
-        return getLikeString() + getString(valor) + getLikeString();
-    }
-
-    private String endsWithValue(Object valor) {
-        return getLikeString() + getString(valor);
-    }
-
-    /**/
     private String startsWithArgument(int index) {
         String argx = LCB$ + index + RCB$;
         String like = SQM$ + getLikeString() + SQM$;

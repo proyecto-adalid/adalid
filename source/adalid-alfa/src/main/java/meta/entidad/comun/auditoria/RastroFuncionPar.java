@@ -127,6 +127,9 @@ public class RastroFuncionPar extends AbstractPersistentEntity {
     protected void settleAttributes() {
         super.settleAttributes();
 //      setSchema(ProyectoBase.getEsquemaEntidadesComunes());
+        // since 11/11/2025
+        setSerializableField(false);
+        /**/
         // <editor-fold defaultstate="collapsed" desc="localization of RastroFuncionPar's attributes">
         setLocalizedLabel(ENGLISH, "function parameter audit trail");
         setLocalizedLabel(SPANISH, "rastro de auditoría de parámetro de función");
@@ -510,7 +513,9 @@ public class RastroFuncionPar extends AbstractPersistentEntity {
             /**/
             diferente.setLocalizedLabel(ENGLISH, "different");
             diferente.setLocalizedLabel(SPANISH, "diferente");
+            /**/
             // </editor-fold>
+            /**/
         }
 
     }
@@ -554,6 +559,11 @@ public class RastroFuncionPar extends AbstractPersistentEntity {
         @ParameterField(linkedField = "diferenteValor")
         protected BooleanParameter diferente;
 
+        /**/
+        @ParameterField
+        protected DateParameter expiracion;
+
+        /**/
         @Override
         protected void settleParameters() {
             super.settleParameters();
@@ -563,6 +573,14 @@ public class RastroFuncionPar extends AbstractPersistentEntity {
             /**/
             hasta.setMinValue(desde);
             hasta.setMaxValue(SpecialTemporalValue.CURRENT_TIMESTAMP);
+            /**/
+            setUrlExpirationDateParameter(expiracion);
+            TemporalExpression min = CURRENT_DATE.addDays(1);
+            TemporalExpression max = CURRENT_DATE.addDays(30);
+            expiracion.setDefaultValue(max);
+            expiracion.setInitialValue(max);
+            expiracion.setMinValue(min);
+            expiracion.setMaxValue(max);
             /**/
             // <editor-fold defaultstate="collapsed" desc="localization of EmitirInformeRastrosConParametros's parameters">
             desde.setLocalizedDescription(ENGLISH, "date and time of the function execution");
@@ -592,7 +610,23 @@ public class RastroFuncionPar extends AbstractPersistentEntity {
             /**/
             diferente.setLocalizedLabel(ENGLISH, "different");
             diferente.setLocalizedLabel(SPANISH, "diferente");
+            /**/
+            expiracion.setLocalizedLabel(ENGLISH, "QR expiration");
+            expiracion.setLocalizedDescription(ENGLISH, ""
+                + "expiration date of the public access QR code; "
+                + "the report will include the QR code only if its expiration date is specified; "
+                + "the validity of the code ends at midnight of that day"
+                + "");
+            /**/
+            expiracion.setLocalizedLabel(SPANISH, "expiración del QR");
+            expiracion.setLocalizedDescription(SPANISH, ""
+                + "fecha de expiración del código QR de acceso público; "
+                + "el informe incluirá el código QR solo si se especifica su fecha de expiración; "
+                + "la validez del código finaliza a la medianoche de ese día"
+                + "");
+            /**/
             // </editor-fold>
+            /**/
         }
 
     }

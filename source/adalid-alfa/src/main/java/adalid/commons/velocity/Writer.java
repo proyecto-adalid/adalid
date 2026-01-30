@@ -1375,12 +1375,6 @@ public class Writer {
                 if (object2 != null) {
                     velocityKey = StrUtils.getCamelCase(string1, true);
                     context.put(velocityKey, object2);
-                    /*
-                    if ("BundleClass".equals(string1)) {
-                        System.out.println(propertiesFile);
-                        System.out.println(name + " / " + string1 + " / " + string2 + " / ${" + velocityKey + "} / " + object2);
-                    }
-                    /**/
                     continue;
                 }
                 throw new RuntimeException(message, new IllegalArgumentException(string2));
@@ -1392,12 +1386,6 @@ public class Writer {
                 if (object2 != null) {
                     velocityKey = StrUtils.getCamelCase(string1, true);
                     context.put(velocityKey, object2);
-                    /*
-                    if ("BundleClass".equals(string1)) {
-                        System.out.println(propertiesFile);
-                        System.out.println(name + " / " + string1 + " / " + string2 + " / ${" + velocityKey + "} / " + object2);
-                    }
-                    /**/
                     continue;
                 }
                 throw new RuntimeException(message, new IllegalArgumentException(string2));

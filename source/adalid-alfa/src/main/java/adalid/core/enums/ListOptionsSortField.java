@@ -17,6 +17,6 @@ package adalid.core.enums;
  */
 public enum ListOptionsSortField {
 
-    LABEL, VALUE
+    UNSPECIFIED, LABEL, VALUE
 
 }

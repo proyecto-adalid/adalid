@@ -56,6 +56,17 @@ public @interface OperationClass {
     OperationAccess access() default OperationAccess.RESTRICTED;
 
     /**
+     * personalizedAccess especifica el tipo de control de acceso personalizado de la operación. Su valor debe ser uno de los elementos de la
+     * enumeración PersonalizedAccess. Este elemento solo es relevante si la operación es personalizable, es decir, pertenece a una entidad que tiene
+     * una propiedad "propietario". Seleccione ALLOWED, DISALLOWED o REQUIRED si la operación permite, prohíbe o requiere el acceso personalizado,
+     * respectivamente. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor
+     * predeterminado del atributo es ALLOWED.
+     *
+     * @return personalizedAccess
+     */
+    PersonalizedAccess personalizedAccess() default PersonalizedAccess.ALLOWED;
+
+    /**
      * asynchronous indica si la operación se debe ejecutar de manera síncrona o asíncrona. Su valor es uno de los elementos de la enumeración
      * Kleenean. Seleccione TRUE si se debe ejecutar de manera asíncrona; en caso contrario, seleccione FALSE. Alternativamente, omita el elemento o
      * seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor predeterminado del atributo es TRUE para operaciones de

@@ -58,6 +58,14 @@ public class StringData extends CharacterPrimitive {
 
     private AutoComplete _autoComplete = AutoComplete.UNSPECIFIED;
 
+    private Kleenean _passwordFeedback = Kleenean.UNSPECIFIED;
+
+    private Kleenean _passwordIgnoreLastPass = Kleenean.UNSPECIFIED;
+
+    private Kleenean _passwordRedisplay = Kleenean.UNSPECIFIED;
+
+    private Kleenean _passwordToggleMask = Kleenean.UNSPECIFIED;
+
     private LetterCase _letterCase = LetterCase.UNSPECIFIED;
 
     private boolean _allowDiacritics = true;
@@ -172,7 +180,7 @@ public class StringData extends CharacterPrimitive {
     private int _smallDisplayHeight = Constants.DEFAULT_SMALL_DOCUMENT_HEIGHT;
     // </editor-fold>
 
-    private boolean _resizable = true;
+    private Boolean _resizable;
 
     private Boolean _frameBorder;
 
@@ -194,7 +202,7 @@ public class StringData extends CharacterPrimitive {
 
     private EmbeddedDocumentSandbox _sandbox = EmbeddedDocumentSandbox.UNSPECIFIED;
 
-    private boolean _encodingEnabled = false;
+    private Boolean _encodingEnabled;
 
     private EncodingType _encodingType = EncodingType.UNSPECIFIED;
 
@@ -409,7 +417,7 @@ public class StringData extends CharacterPrimitive {
     }
 
     public String getPatternRegex() {
-        return _pattern == null ? null : _pattern.pattern();
+        return getPattern() instanceof Pattern p ? p.pattern() : null;
     }
 
     /**
@@ -472,6 +480,66 @@ public class StringData extends CharacterPrimitive {
     public void setAutoComplete(AutoComplete autoComplete) {
         checkScope();
         _autoComplete = autoComplete == null ? AutoComplete.UNSPECIFIED : autoComplete;
+    }
+
+    /**
+     * @return the password feedback option
+     */
+    public Kleenean getPasswordFeedback() {
+        return _passwordFeedback;
+    }
+
+    /**
+     * @param feedback the password feedback option to set
+     */
+    public void setPasswordFeedback(Kleenean feedback) {
+        checkScope();
+        _passwordFeedback = feedback == null ? Kleenean.UNSPECIFIED : feedback;
+    }
+
+    /**
+     * @return the password ignore-last-pass option
+     */
+    public Kleenean getPasswordIgnoreLastPass() {
+        return _passwordIgnoreLastPass;
+    }
+
+    /**
+     * @param ignore the password ignore-last-pass option to set
+     */
+    public void setPasswordIgnoreLastPass(Kleenean ignore) {
+        checkScope();
+        _passwordIgnoreLastPass = ignore == null ? Kleenean.UNSPECIFIED : ignore;
+    }
+
+    /**
+     * @return the password redisplay option
+     */
+    public Kleenean getPasswordRedisplay() {
+        return _passwordRedisplay;
+    }
+
+    /**
+     * @param redisplay the password redisplay option to set
+     */
+    public void setPasswordRedisplay(Kleenean redisplay) {
+        checkScope();
+        _passwordRedisplay = redisplay == null ? Kleenean.UNSPECIFIED : redisplay;
+    }
+
+    /**
+     * @return the password toggle-mask option
+     */
+    public Kleenean getPasswordToggleMask() {
+        return _passwordToggleMask;
+    }
+
+    /**
+     * @param ignore the password toggle-mask option to set
+     */
+    public void setPasswordToggleMask(Kleenean ignore) {
+        checkScope();
+        _passwordToggleMask = ignore == null ? Kleenean.UNSPECIFIED : ignore;
     }
 
     /**
@@ -602,7 +670,7 @@ public class StringData extends CharacterPrimitive {
      * @return the list options sort field
      */
     public ListOptionsSortField getListOptionsSortField() {
-        return _listOptionsSortField;
+        return _listOptionsSortField == ListOptionsSortField.UNSPECIFIED ? null : _listOptionsSortField;
     }
 
     /**
@@ -610,7 +678,7 @@ public class StringData extends CharacterPrimitive {
      */
     public void setListOptionsSortField(ListOptionsSortField field) {
         checkScope();
-        _listOptionsSortField = field;
+        _listOptionsSortField = field == ListOptionsSortField.UNSPECIFIED ? null : field;
     }
 
     /**
@@ -696,7 +764,7 @@ public class StringData extends CharacterPrimitive {
     }
 
     private boolean sourceURLsEquals(String string) {
-        return _sourceURLs != null && _sourceURLs.length == 1 && _sourceURLs[0].equals(string);
+        return getSourceURLs() instanceof String[] urls && urls.length == 1 && urls[0].equals(string);
     }
 
     /**
@@ -715,18 +783,40 @@ public class StringData extends CharacterPrimitive {
     }
 
     /**
+     * @return the inline frame indicator of embedded calendars
+     */
+    public boolean isGoogleCalendarEmbedInlineFrame() {
+        return EmbeddedDocumentType.IFRAME.equals(getEmbeddedDocumentType())
+            && sourceURLsEquals(TrustedSites.EMBED_CALENDAR);
+    }
+
+    /**
      * @return the inline frame indicator of embedded maps
      */
     public boolean isGoogleMapsEmbedInlineFrame() {
-        return EmbeddedDocumentType.IFRAME.equals(_embeddedDocumentType)
-            // TrustedSites.GOOGLE_MAPS.equals(_searchURL)
+        return EmbeddedDocumentType.IFRAME.equals(getEmbeddedDocumentType())
             && sourceURLsEquals(TrustedSites.EMBED_MAPS);
+    }
+
+    /**
+     * @return the inline frame indicator of embedded YouTube videos
+     */
+    public boolean isYouTubeInlineFrame() {
+        return EmbeddedDocumentType.IFRAME.equals(getEmbeddedDocumentType())
+            && sourceURLsEquals(TrustedSites.EMBED_YOUTUBE);
     }
 
     /**
      * @return the encoding-enabled indicator
      */
     public boolean isEncodingEnabled() {
+        return _encodingEnabled != null && _encodingEnabled;
+    }
+
+    /**
+     * @return the encoding-enabled indicator
+     */
+    public Boolean encodingEnabled() {
         return _encodingEnabled;
     }
 
@@ -744,7 +834,7 @@ public class StringData extends CharacterPrimitive {
      * </ul>
      *
      * @param encoding true para habilitar la codificación
-     * @see <a href="https://docs.oracle.com/javase/8/docs/api/java/util/Base64.html">Class Base64</a>
+     * @see <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Base64.html">Class Base64</a>
      */
     public void setEncodingEnabled(boolean encoding) {
         checkScope();
@@ -755,7 +845,7 @@ public class StringData extends CharacterPrimitive {
      * @return the encoding type
      */
     public EncodingType getEncodingType() {
-        return !_encodingEnabled ? EncodingType.UNSPECIFIED
+        return !isEncodingEnabled() ? EncodingType.UNSPECIFIED
             : isEmbeddedDocumentField() ? EncodingType.BASIC
                 : isFileReferenceField() ? EncodingType.FILENAME
                     : isUniformResourceLocatorField() || isUrlProperty() ? EncodingType.URL
@@ -793,7 +883,7 @@ public class StringData extends CharacterPrimitive {
      * </ul>
      *
      * @param encoding tipo de codificación
-     * @see <a href="https://docs.oracle.com/javase/8/docs/api/java/util/Base64.html">Class Base64</a>
+     * @see <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Base64.html">Class Base64</a>
      */
     public void setEncodingType(EncodingType encoding) {
         checkScope();
@@ -932,7 +1022,8 @@ public class StringData extends CharacterPrimitive {
      */
 //  @Override -- Implements method from: FileReference (StringProperty/StringParameter)
     public int getMaxInputFileSize() {
-        return _maxInputFileSize < 0 ? Constants.DEFAULT_MAX_INPUT_FILE_SIZE : _maxInputFileSize;
+        return _maxInputFileSize < 0 ? Constants.DEFAULT_MAX_INPUT_FILE_SIZE
+            : (_maxInputFileSize == 0 || _maxInputFileSize > Constants.MAX_UPLOAD_SIZE_LIMIT) ? Constants.MAX_UPLOAD_SIZE_LIMIT : _maxInputFileSize;
     }
 
     protected int maxInputFileSize() {
@@ -963,9 +1054,9 @@ public class StringData extends CharacterPrimitive {
         _validInputFileTypes = types == null ? new MimeType[]{} : types;
     }
 
-    private final static String MIME_TYPES_REGEX_PREFIX = "^(.*)(\\.)";
+    private static final String MIME_TYPES_REGEX_PREFIX = "^(.*)(\\.)";
 
-    private final static String MIME_TYPES_REGEX_SUFFIX = "$";
+    private static final String MIME_TYPES_REGEX_SUFFIX = "$";
 
     /**
      * @return the valid input file regex
@@ -1001,7 +1092,7 @@ public class StringData extends CharacterPrimitive {
     }
 
     public String getValidInputFilePatternRegex() {
-        return _validInputFilePattern == null ? null : _validInputFilePattern.pattern();
+        return getValidInputFilePattern() instanceof Pattern p ? p.pattern() : null;
     }
 
     /**
@@ -1314,7 +1405,7 @@ public class StringData extends CharacterPrimitive {
     }
 
     public String getEmbeddedDocumentURLsJoint() {
-        return _sourceURLs == null ? "" : StringUtils.join(_sourceURLs, MIDDOT);
+        return getSourceURLs() instanceof String[] urls && urls.length > 0 ? StringUtils.join(urls, MIDDOT) : "";
     }
 
     public String[] getEmbeddedDocumentURLs() {
@@ -1385,28 +1476,6 @@ public class StringData extends CharacterPrimitive {
         _embeddedDocumentStyle = style == null ? EmbeddedDocumentStyle.UNSPECIFIED : style;
     }
 
-    // <editor-fold defaultstate="collapsed" desc="until 06/06/2022">
-    /*
-    public int getDisplayWidth() {
-        return _displayWidth;
-    }
-
-    public void setDisplayWidth(int width) {
-        checkScope();
-        _displayWidth = width;
-    }
-
-    public int getDisplayHeight() {
-        return _displayHeight;
-    }
-
-    public void setDisplayHeight(int height) {
-        checkScope();
-        _displayHeight = height;
-    }
-    /**/
-    // </editor-fold>
-//
     // <editor-fold defaultstate="collapsed" desc="since 06/06/2022">
     public int getLargeDisplayWidth() {
         return _largeDisplayWidth;
@@ -1474,12 +1543,26 @@ public class StringData extends CharacterPrimitive {
     // </editor-fold>
 
     public boolean isResizable() {
+        return _resizable == null || _resizable;
+    }
+
+    public Boolean resizable() {
         return _resizable;
     }
 
     public void setResizable(boolean resizable) {
         checkScope();
         _resizable = resizable;
+    }
+
+    private boolean _undefinedDisplaySize;
+
+    public boolean isUndefinedDisplaySize() {
+        return _undefinedDisplaySize;
+    }
+
+    public void setUndefinedDisplaySize(boolean undefined) {
+        _undefinedDisplaySize = undefined;
     }
 
     public Boolean getFrameBorder() {

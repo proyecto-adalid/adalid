@@ -72,8 +72,9 @@ public class UsuarioPassword extends AbstractPersistentEntity {
     @ManyToOne(view = MasterDetailView.NONE)
     public Usuario usuario;
 
+    @PasswordField
     @ColumnField(nullable = Kleenean.FALSE)
-    @PropertyField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, hidden = Kleenean.TRUE)
+    @PropertyField(auditable = Kleenean.FALSE, hidden = Kleenean.TRUE)
     @StringField(maxLength = 128, displayLength = 36)
     public StringProperty passwordUsuario;
 

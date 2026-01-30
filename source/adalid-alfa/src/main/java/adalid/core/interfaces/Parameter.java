@@ -233,9 +233,19 @@ public interface Parameter extends DataArtifact, ValuedArtifact {
     boolean isInstanceReferenceField();
 
     /**
+     * @return the embedded document indicator
+     */
+    boolean isEmbeddedDocumentField();
+
+    /**
      * @return the file reference indicator
      */
     boolean isFileReferenceField();
+
+    /**
+     * @return the URL indicator
+     */
+    boolean isUniformResourceLocatorField();
 
     /**
      * @return true if it is a Primitive; otherwise false

@@ -52,8 +52,11 @@ public @interface PropertyField {
      * propiedad es una contraseña; en caso contrario, seleccione FALSE. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el
      * valor predeterminado del atributo. El valor predeterminado del atributo es FALSE.
      *
+     * @deprecated Desde la versión 6.3. Utilice la anotación {@link PasswordField} en su lugar.
+     *
      * @return password
      */
+    @Deprecated(since = "6.3", forRemoval = true)
     Kleenean password() default Kleenean.UNSPECIFIED; // FALSE
 
     /**

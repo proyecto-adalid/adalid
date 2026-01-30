@@ -24,7 +24,7 @@ import java.lang.reflect.Field;
  * @author Jorge Campins
  */
 @EntityClass(catalog = Kleenean.TRUE, independent = Kleenean.TRUE, resourceType = ResourceType.CONFIGURATION, resourceGender = ResourceGender.FEMININE)
-@EntityCodeGen(bws = Kleenean.FALSE, fws = Kleenean.FALSE)
+@EntityCodeGen(bws = Kleenean.TRUE, fws = Kleenean.FALSE)
 @EntitySelectOperation(enabled = Kleenean.TRUE, access = OperationAccess.PUBLIC, rowsLimit = 0)
 @EntityInsertOperation(enabled = Kleenean.FALSE)
 @EntityUpdateOperation(enabled = Kleenean.FALSE)
@@ -153,6 +153,21 @@ public class Aplicacion extends AbstractPersistentEntity {
         esEspecial.setLocalizedLabel(SPANISH, "especial");
         /**/
         // </editor-fold>
+    }
+
+    protected AbrirDialogo abrirDialogo;
+
+    @OperationClass(access = OperationAccess.PRIVATE, dialogSize = 90)
+    @ProcessOperationClass(bpl = Kleenean.FALSE, sql = Kleenean.FALSE)
+    public class AbrirDialogo extends ProcessOperation {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            setLocalizedLabel(ENGLISH, "open dialog");
+            setLocalizedLabel(SPANISH, "abrir diálogo");
+        }
+
     }
 
     protected EnviarMensaje enviarMensaje;

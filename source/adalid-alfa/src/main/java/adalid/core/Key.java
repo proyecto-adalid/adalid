@@ -49,9 +49,14 @@ public class Key extends AbstractArtifact {
 
     private boolean _containsNullProperties;
 
+    private boolean _dubiousKeyFieldsWarningEnabled = true;
+
     @Override
     public String getKeyFeatures(String prefix, String suffix) {
         String unique = isUnique() ? ",UNIQUE" : "";
+        if (isNullsNotDistinct()) {
+            unique += ",NULLS NOT DISTINCT";
+        }
         String fields = keyFieldsFeatures(prefix, suffix);
         return "(Key" + fields + unique + ")";
     }
@@ -121,6 +126,23 @@ public class Key extends AbstractArtifact {
      */
     public void setNullsNotDistinct(boolean nullsNotDistinct) {
         _nullsNotDistinct = nullsNotDistinct;
+    }
+
+    /**
+     * @return the dubious key fields warning enabled indicator
+     */
+    public boolean isDubiousKeyFieldsWarningEnabled() {
+        return _dubiousKeyFieldsWarningEnabled;
+    }
+
+    /**
+     * el método setDubiousKeyFieldsWarningsEnabled establece si se debe, o no, emitir un mensaje de advertencia cuando la clave tiene campos
+     * considerados dudosos. El valor predeterminado del atributo es true.
+     *
+     * @param enabled true, si se debe emitir un mensaje de advertencia cuando la clave tiene campos considerados dudosos; de lo contrario false
+     */
+    public void setDubiousKeyFieldsWarningEnabled(boolean enabled) {
+        _dubiousKeyFieldsWarningEnabled = enabled;
     }
 
     /* commented on 21/03/2021
@@ -386,8 +408,8 @@ public class Key extends AbstractArtifact {
 
     public List<Property> dubiousProperties(PersistentEntity entity) {
         /*
-        Oracle 18c Unique Constraints
-        https://docs.oracle.com/en/database/oracle/oracle-database/18/sqlrf/constraint.html#GUID-1055EA97-BA6F-4764-A15F-1024FD5B6DFE
+        Oracle 21c Unique Constraints
+        https://docs.oracle.com/en/database/oracle/oracle-database/21/sqlrf/constraint.html#GUID-1055EA97-BA6F-4764-A15F-1024FD5B6DFE
         Any row that contains nulls in all key columns satisfies the constraint; hence, any unique key made up of a single column can contain nulls.
         Two rows that contain nulls for one or more key columns and the same combination of values for the other key columns violate the constraint.
         /**/

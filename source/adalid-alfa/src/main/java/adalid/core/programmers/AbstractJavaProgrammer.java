@@ -305,6 +305,8 @@ public abstract class AbstractJavaProgrammer extends AbstractProgrammer implemen
             return getSpecialTemporalValue(value);
         } else if (object instanceof NamedValue value) {
             return getNamedValueName(value);
+        } else if (object instanceof ListOptionsReference) {
+            return null;
         } else {
             return getJavaPrimitiveValue(object, type);
         }
@@ -731,9 +733,6 @@ public abstract class AbstractJavaProgrammer extends AbstractProgrammer implemen
         } else if (object instanceof Entity entity) {
             return getFullVariableName(entity, px);
         } else if (object instanceof Instance instance) {
-            /* until 06/12/2024
-            return getDelimitedString(instance.getInstanceKeyValue());
-            /**/
             return getJavaPrimitiveValue(instance.getInstanceKeyValue(), instance.getInstanceKeyType());
         } else if (object instanceof SpecialBinaryValue value) {
             return getSpecialBinaryValue(value, px);
@@ -755,6 +754,8 @@ public abstract class AbstractJavaProgrammer extends AbstractProgrammer implemen
             return getJavaExpression(expression, px, enclose);
         } else if (object instanceof Artifact artifact) {
             return getJavaQualifiedName(artifact);
+        } else if (object instanceof ListOptionsReference) {
+            return null;
         } else {
             return getJavaValue(object);
         }

@@ -12,12 +12,45 @@
  */
 package adalid.core.interfaces;
 
+import adalid.core.enums.*;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * @author Jorge Campins
  */
 public interface IntervalizedArtifact extends BoundedArtifact, DataArtifact {
+
+    /**
+     * @return the event of the range check expression
+     */
+    CheckEvent getRangeCheckEvent();
+
+    /**
+     * El método setRangeCheckEvent se utiliza para establecer en que evento o eventos se debe evaluar la expresión de chequeo del rango de valores
+     * definido mediante los métodos setMinValue y setMaxValue de propiedades y parámetros numéricos y temporales.
+     *
+     * @param checkEvent evento o eventos donde se debe evaluar la expresión. Su valor es uno de los elementos de la enumeración CheckEvent.
+     * Seleccione INSERT o UPDATE si la expresión se debe evaluar solamente al agregar o al actualizar, respectivamente. Seleccione INSERT_AND_UPDATE
+     * para evaluar la expresión en ambos eventos; esta es la opción predeterminada.
+     */
+    void setRangeCheckEvent(CheckEvent checkEvent);
+
+    /**
+     * @return the checkpoint of the range check expression
+     */
+    Checkpoint getRangeCheckpoint();
+
+    /**
+     * El método setRangeCheckpoint se utiliza para establecer en que componente o componentes se debe evaluar la expresión de chequeo del rango de
+     * valores definido mediante los métodos setMinValue y setMaxValue de propiedades y parámetros numéricos y temporales.
+     *
+     * @param checkpoint componente o componentes donde se debe evaluar la expresión. Su valor es uno de los elementos de la enumeración Checkpoint.
+     * Seleccione DATABASE_TRIGGER o USER_INTERFACE si la expresión se debe evaluar solamente en un disparador (trigger) de la base de datos o en la
+     * interfaz de usuario, respectivamente. Seleccione WHEREVER_POSSIBLE para evaluar la expresión en ambos componentes, siempre que sea posible;
+     * Seleccione UNSPECIFIED para no evaluar la expresión. La opción predeterminada es DATABASE_TRIGGER.
+     */
+    void setRangeCheckpoint(Checkpoint checkpoint);
 
     /**
      * @return the default range error message
@@ -54,5 +87,10 @@ public interface IntervalizedArtifact extends BoundedArtifact, DataArtifact {
      * suministrado, el valor mínimo permitido y el valor máximo permitido, respectivamente.
      */
     void setLocalizedRangeErrorMessage(Locale locale, String message);
+
+    /**
+     * @return the localized range error message map
+     */
+    Map<Locale, String> getLocalizedRangeErrorMessageMap();
 
 }

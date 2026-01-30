@@ -138,8 +138,10 @@ public class RolFuncion extends AbstractPersistentEntity {
         /**/
         nombre.setCalculableValueExpression(concatenate(funcion.codigoFuncion, SLASH, rol.codigoRol));
         /**/
-        esAccesoPersonalizado.setInitialValue(funcion.esPersonalizable);
-        esAccesoPersonalizado.setDefaultValue(funcion.esPersonalizable);
+        BooleanExpression supervisableConConjunto = funcion.esSupervisable.and(conjuntoSegmento.isNotNull());
+        esAccesoPersonalizado.setInitialValue(supervisableConConjunto.then(false).otherwise(funcion.esPersonalizable));
+        esAccesoPersonalizado.setDefaultValue(supervisableConConjunto.then(false).otherwise(funcion.esPersonalizable));
+        /**/
         esTarea.setInitialValue(false);
         esTarea.setDefaultValue(false);
         /**/
@@ -168,6 +170,18 @@ public class RolFuncion extends AbstractPersistentEntity {
         esAccesoPersonalizado.setLocalizedLabel(SPANISH, "acceso personalizado");
         esAccesoPersonalizado.setLocalizedColumnHeader(ENGLISH, "personalized", "access");
         esAccesoPersonalizado.setLocalizedColumnHeader(SPANISH, "acceso", "personalizado");
+        esAccesoPersonalizado.setLocalizedInitialValueTag(ENGLISH, ""
+            + "if the function is not personalizable, or is supervisable and a segment set is specified, then it is not personalized access;"
+            + "otherwise, it is personalized access");
+        esAccesoPersonalizado.setLocalizedInitialValueTag(SPANISH, ""
+            + "si la función no es personalizable, o es supervisable y se especifica un conjunto de segmentos, entonces no es acceso personalizado; "
+            + "de lo contrario, es acceso personalizado");
+        esAccesoPersonalizado.setLocalizedDefaultValueTag(ENGLISH, ""
+            + "if the function is not personalizable, or is supervisable and a segment set is specified, then it is not personalized access;"
+            + "otherwise, it is personalized access");
+        esAccesoPersonalizado.setLocalizedDefaultValueTag(SPANISH, ""
+            + "si la función no es personalizable, o es supervisable y se especifica un conjunto de segmentos, entonces no es acceso personalizado; "
+            + "de lo contrario, es acceso personalizado");
         /**/
         esTarea.setLocalizedLabel(ENGLISH, "task");
         esTarea.setLocalizedLabel(SPANISH, "tarea");
@@ -200,11 +214,7 @@ public class RolFuncion extends AbstractPersistentEntity {
 
     protected Segment conjuntables;
 
-//  protected Check checkAccesoPersonalizado;
-//
-//  protected Check checkAccesoExtremo;
-//
-    protected Check checkAccesoUsuario;
+    protected Check autorizables;
 
     protected Check checkFuncionPersonalizada;
 
@@ -220,11 +230,14 @@ public class RolFuncion extends AbstractPersistentEntity {
         /**/
         modificables = rol.id.isGreaterOrEqualTo(10000L);
         conjuntables = conjuntoSegmento.claseRecurso.isEqualTo(funcion.dominio.claseRecurso.claseRecursoSegmento);
-        checkAccesoUsuario = funcion.esProgramatica.isFalse();
+        autorizables = funcion.esPublica.isFalse().and(funcion.esProgramatica.isFalse());
         checkFuncionPersonalizada = funcion.esPersonalizable.isFalse().implies(esAccesoPersonalizado.isNotTrue());
         checkFuncionSegmentada = funcion.esSegmentable.isFalse().implies(conjuntoSegmento.isNull());
         checkConjuntoSegmentos = conjuntoSegmento.isNull().or(conjuntables);
         checkTipoFuncionTarea = funcion.tipoFuncion.isNullOrNotEqualTo(funcion.tipoFuncion.PROCESO).implies(esTarea.isNotTrue());
+        /**/
+        autorizables.setCheckEvent(CheckEvent.INSERT_AND_UPDATE);
+        autorizables.setCheckpoint(Checkpoint.USER_INTERFACE);
         /**/
         // <editor-fold defaultstate="collapsed" desc="localization of RolFuncion's expressions">
         /**/
@@ -240,10 +253,10 @@ public class RolFuncion extends AbstractPersistentEntity {
         conjuntables.setLocalizedErrorMessage(ENGLISH, "the segment set is not of the same resource class as the function");
         conjuntables.setLocalizedErrorMessage(SPANISH, "el conjunto de segmentos no es de la misma clase de recursos que la función");
         /**/
-        checkAccesoUsuario.setLocalizedDescription(ENGLISH, "access can only be granted to non-programmatic functions");
-        checkAccesoUsuario.setLocalizedDescription(SPANISH, "solo se puede otorgar acceso a funciones no programáticas");
-        checkAccesoUsuario.setLocalizedErrorMessage(ENGLISH, "the function is programmatic");
-        checkAccesoUsuario.setLocalizedErrorMessage(SPANISH, "la función es programática");
+        autorizables.setLocalizedDescription(ENGLISH, "access can only be granted to non-public and non-programmatic functions");
+        autorizables.setLocalizedDescription(SPANISH, "solo se puede otorgar acceso a funciones no públicas y no programáticas");
+        autorizables.setLocalizedErrorMessage(ENGLISH, "the function is public or programmatic");
+        autorizables.setLocalizedErrorMessage(SPANISH, "la función es pública o programática");
         /**/
         checkFuncionPersonalizada.setLocalizedDescription(ENGLISH, "personalized access can only be granted to personalizable functions");
         checkFuncionPersonalizada.setLocalizedDescription(SPANISH, "solo se puede otorgar acceso personalizado a funciones personalizables");
@@ -277,15 +290,21 @@ public class RolFuncion extends AbstractPersistentEntity {
         setUpdateFilter(modificables);
         setDeleteFilter(modificables);
         /**/
-//      funcion.setSearchQueryFilter(checkAccesoUsuario);
-        funcion.setSearchQueryFilter(checkAccesoUsuario.and(clase.isNull().or(funcion.dominio.claseRecurso.isEqualTo(clase))));
+//      funcion.setSearchQueryFilter(autorizables);
+        funcion.setSearchQueryFilter(autorizables.and(clase.isNull().or(funcion.dominio.claseRecurso.isEqualTo(clase))));
+        /**/
+        BooleanExpression supervisablePersonalizada = funcion.esSupervisable.and(funcion.esPersonalizada);
         conjuntoSegmento.setSearchQueryFilter(conjuntables);
-        conjuntoSegmento.setModifyingFilter(funcion.dominio.claseRecurso.claseRecursoSegmento.isNotNull());
-        conjuntoSegmento.setNullifyingFilter(funcion.dominio.claseRecurso.claseRecursoSegmento.isNull());
-        esAccesoPersonalizado.setModifyingFilter(funcion.esPersonalizable.isTrue());
-        esAccesoPersonalizado.setNullifyingFilter(funcion.esPersonalizable.isNotTrue());
+        conjuntoSegmento.setModifyingFilter(and(funcion.dominio.claseRecurso.claseRecursoSegmento.isNotNull(), not(supervisablePersonalizada)));
+        conjuntoSegmento.setNullifyingFilter(or(funcion.dominio.claseRecurso.claseRecursoSegmento.isNull(), supervisablePersonalizada));
+        /**/
+        BooleanExpression supervisableConConjunto = funcion.esSupervisable.and(conjuntoSegmento.isNotNull());
+        esAccesoPersonalizado.setModifyingFilter(and(funcion.esPersonalizable.isTrue(), funcion.esPersonalizada.isFalse(), not(supervisableConConjunto)));
+        esAccesoPersonalizado.setNullifyingFilter(or(funcion.esPersonalizable.isFalse(), supervisableConConjunto));
+        /**/
         esTarea.setModifyingFilter(funcion.tipoFuncion.isEqualTo(funcion.tipoFuncion.PROCESO));
         esTarea.setNullifyingFilter(funcion.tipoFuncion.isNullOrNotEqualTo(funcion.tipoFuncion.PROCESO));
+        /**/
     }
 
 }

@@ -1343,7 +1343,17 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     /**
      *
      */
+    private boolean _bplImplGenEnabled = false;
+
+    /**
+     *
+     */
     private boolean _bwsCodeGenEnabled = Project.getDefaultEntityCodeGenBWS(); // && !isEnumerationEntity();
+
+    /**
+     *
+     */
+    private boolean _csvCodeGenEnabled = Project.getDefaultEntityCodeGenCSV() && !isEnumerationEntity();
 
     /**
      *
@@ -1374,6 +1384,16 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
      *
      */
     private boolean _smcCodeGenEnabled = Project.getDefaultEntityCodeGenSMC();
+
+    /**
+     *
+     */
+    private String _importerOperationName = null;
+
+    /**
+     *
+     */
+    private DisplayClass[] _displayAssistants = DisplayClass.NONE;
 
     /**
      *
@@ -1473,12 +1493,17 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     /**
      * annotated with EntityReferenceSearch
      */
+    private ListOptionsSortField _listOptionsSortField = ListOptionsSortField.UNSPECIFIED;
+
+    /**
+     * annotated with EntityReferenceSearch
+     */
     private int _radioColumns;
 
     /**
      * annotated with EntityReferenceSearch
      */
-    private boolean _descendingOrder;
+    private Kleenean _descendingOrder = Kleenean.UNSPECIFIED;
 
     /**
      * annotated with EntityReferenceSearch
@@ -5110,6 +5135,28 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     }
 
     /**
+     * @return the business process logic impl generation enabled indicator
+     */
+    @Override
+    public boolean isBplImplGenEnabled() {
+        return _bplImplGenEnabled || isCsvCodeGenEnabled();
+    }
+
+    /**
+     * El método setBplImplGenEnabled se utiliza para especificar si se debe, o no, generar una implementación personalizable del código BPL (Business
+     * Process Logic) para la entidad.
+     *
+     * El método setBplImplGenEnabled debe ejecutarse en el método settleAttributes de la entidad.
+     *
+     * @param enabled true o false para generar, o no, una implementación personalizable del código BPL para la entidad
+     */
+    @Override
+    public void setBplImplGenEnabled(boolean enabled) {
+        checkScope();
+        _bplImplGenEnabled = enabled;
+    }
+
+    /**
      * @return the business web service code generation enabled indicator
      */
     @Override
@@ -5128,6 +5175,46 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public void setBwsCodeGenEnabled(boolean enabled) {
         checkScope();
         _bwsCodeGenEnabled = enabled;
+    }
+
+    /**
+     * @return the import CSV files code generation enabled indicator
+     */
+    @Override
+    public boolean isCsvCodeGenEnabled() {
+        return csvCodeGenEnabled() && !isAbstractClass() && entityWithImporterOperation();
+    }
+
+    boolean csvCodeGenEnabled() {
+        return _csvCodeGenEnabled && isPersistentNonEnumerationEntity();
+    }
+
+    private boolean entityWithImporterOperation() {
+        return getOperationsMap().containsKey(importerOperationName());
+    }
+
+    /**
+     * El método setCsvCodeGenEnabled se utiliza para especificar si se debe, o no, generar código de importación de archivos CSV para la entidad.
+     *
+     * El método setCsvCodeGenEnabled debe ejecutarse en el método settleAttributes de la entidad.
+     *
+     * @param enabled true o false para generar, o no, código de importación de archivos CSV para la entidad
+     */
+    @Override
+    public void setCsvCodeGenEnabled(boolean enabled) {
+        checkScope();
+        if (isEnumerationEntity()) {
+            _csvCodeGenEnabled = false;
+            if (enabled && depth() == 0) {
+                logger.error(getFullName() + " is an enumeration entity and therefore its CSV file import code generation is disabled");
+                Project.increaseParserErrorCount();
+            }
+        } else {
+            _csvCodeGenEnabled = enabled;
+            if (enabled && depth() == 0) {
+                TLC.getProject().addCsvImportEntity(this);
+            }
+        }
     }
 
     /**
@@ -5235,6 +5322,51 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public void setSqlCodeGenEnabled(boolean enabled) {
         checkScope();
         _sqlCodeGenEnabled = enabled;
+    }
+
+    /**
+     * @return the importer operation name
+     */
+    public String getImporterOperationName() {
+        return isCsvCodeGenEnabled() ? importerOperationName() : null;
+    }
+
+    String importerOperationName() {
+        return StringUtils.defaultIfBlank(_importerOperationName, "importar");
+    }
+
+    /**
+     * El método setImporterOperationName se utiliza para especificar el nombre de la operación de importación de archivos CSV de la entidad.
+     *
+     * El método setImporterOperationName debe ejecutarse en el método settleAttributes de la entidad.
+     *
+     * @param name nombre de la operación de importación de archivos CSV.
+     */
+    public void setImporterOperationName(String name) {
+        checkScope();
+        _importerOperationName = StringUtils.trimToNull(name);
+    }
+
+    /**
+     * @return the display assistants
+     */
+    @Override
+    public DisplayClass[] getDisplayAssistants() {
+        return _displayAssistants;
+    }
+
+    /**
+     * El método setDisplayAssistants se utiliza para especificar las clases de página de la entidad para las que se debe generar el asistente.
+     *
+     * El método setDisplayAssistants debe ejecutarse en el método settleAttributes de la entidad.
+     *
+     * @param classes clases de página de la entidad para las que se debe generar el asistente.
+     */
+    public void setDisplayAssistants(DisplayClass... classes) {
+        checkScope();
+        if (!(classes == null || classes.length == 0 || ArrayUtils.contains(classes, DisplayClass.UNSPECIFIED))) {
+            _displayAssistants = ArrayUtils.contains(classes, DisplayClass.ALL) ? DisplayClass.FULL : classes;
+        }
     }
 
     /**
@@ -5662,6 +5794,15 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         return code != null && name != null ? ListStyle.CHARACTER_KEY_AND_NAME : codeOrNameListStyle(code, name, defaultStyle);
     }
 
+    public ListOptionsSortField getListOptionsSortField() {
+        return _listOptionsSortField == null ? ListOptionsSortField.UNSPECIFIED : _listOptionsSortField;
+    }
+
+    public void setListOptionsSortField(ListOptionsSortField field) {
+        checkScope();
+        _listOptionsSortField = field == null ? ListOptionsSortField.UNSPECIFIED : field;
+    }
+
     /**
      * @return the radio columns
      */
@@ -5688,12 +5829,12 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
      * @return the descending order indicator
      */
     public boolean isDescendingOrder() {
-        return _descendingOrder;
+        return _descendingOrder != null && _descendingOrder.toBoolean(false);
     }
 
-    public void setDescendingOrder(boolean descendingOrder) {
+    public void setDescendingOrder(Kleenean descendingOrder) {
         checkScope();
-        _descendingOrder = descendingOrder;
+        _descendingOrder = descendingOrder == null ? Kleenean.UNSPECIFIED : descendingOrder;
     }
 
     /**
@@ -7586,7 +7727,16 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
      */
     @Override
     public Object getInitialValue() {
+        if (_initialValue instanceof ListOptionsReference reference) {
+            if (reference == ListOptionsReference.UNSPECIFIED || neitherListNorRadio() || isHiddenField()) {
+                return null;
+            }
+        }
         return getInitialValue(_initialValue);
+    }
+
+    private boolean neitherListNorRadio() {
+        return _searchType == null || (_searchType != SearchType.LIST && _searchType != SearchType.RADIO);
     }
 
     /**
@@ -7639,6 +7789,19 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public void setInitialValue(SpecialEntityValue initialValue) {
         checkScope();
         _initialValue = validInitialValue(initialValue) && validSpecialEntityValue(initialValue) ? initialValue : null;
+    }
+
+    /**
+     * El método setInitialValue se utiliza para establecer el valor inicial de propiedades y parámetros. El valor inicial de las propiedades se
+     * utiliza para inicializar el valor de la propiedad en la operación insert de las vistas (páginas) de registro. El valor inicial de los
+     * parámetros se utiliza para inicializar el valor del parámetro al ejecutar la operación.
+     *
+     * @param initialValue valor inicial de la propiedad o el parámetro
+     */
+    @Override
+    public void setInitialValue(ListOptionsReference initialValue) {
+        checkScope();
+        _initialValue = isEnumerationEntity() ? ListOptionsReference.UNSPECIFIED : initialValue;
     }
 
     /**
@@ -8798,6 +8961,49 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     }
 
     @Override
+    public boolean isSerializableField() {
+        return super.isSerializableField() && !unserializableReference();
+    }
+
+    @Override
+    public boolean isSerializableIUID() {
+        return super.isSerializableIUID() || unserializableReference();
+    }
+
+    private boolean unserializableReference() {
+        return round() > 0 || catalogReference() || singleMasterReference();
+    }
+
+    private boolean catalogReference() {
+        return isCatalogEntity() && isProperty() && getDeclaringEntity() instanceof Entity de && de.isCatalogEntity();
+    }
+
+    private boolean singleMasterReference() {
+        if ((hasMasterDetailView(this)) && isExistentiallyDependent()) {
+            for (Property property : getDeclaringEntity().getPropertiesList()) {
+                if (property == this) {
+                    continue;
+                }
+                if (property instanceof EntityReference er) {
+                    if (hasMasterDetailView(er)) {
+                        return false; // hay al menos otra referencia con páginas maestro/detalle
+                    }
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private boolean hasMasterDetailView(EntityReference er) {
+        return er.getMasterDetailView() != MasterDetailView.NONE;
+    }
+
+    private boolean isExistentiallyDependent() {
+        return isProperty() && getDeclaringEntity() instanceof Entity de && !de.isExistentiallyIndependent();
+    }
+
+    @Override
     public final void prepare() {
         /*
         XS1.checkAccess();
@@ -9324,7 +9530,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
 
     private void setResponsivePriorities() {
         if (isTableViewEnabled() && TableResponsiveMode.AUTO.equals(getTableResponsiveMode())) {
-            boolean b = false; // la tabla tiene al menos una columna con prioridad 0
+            boolean b = containsColumnsWithZeroPriority(); // la tabla tiene al menos una columna con prioridad 0
             Property p = getBusinessKeyProperty();
             if (prioritizable(p)) {
                 p.setResponsivePriority(0);
@@ -9343,23 +9549,23 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
                         break;
                     }
                 }
-                if (!b) {
-                    for (Key k : getKeysList()) {
-                        if (k.isUnique()) {
-                            int n = 0;
-                            List<KeyField> keyFields = k.getKeyFieldsList();
+            }
+            if (!b) {
+                for (Key k : getKeysList()) {
+                    if (k.isUnique()) {
+                        int n = 0;
+                        List<KeyField> keyFields = k.getKeyFieldsList();
+                        for (KeyField kf : keyFields) {
+                            if (prioritizable(kf.getProperty())) {
+                                n++;
+                            }
+                        }
+                        b = n > 0 && n == keyFields.size();
+                        if (b) {
                             for (KeyField kf : keyFields) {
-                                if (prioritizable(kf.getProperty())) {
-                                    n++;
-                                }
+                                kf.getProperty().setResponsivePriority(0);
                             }
-                            b = n > 0 && n == keyFields.size();
-                            if (b) {
-                                for (KeyField kf : keyFields) {
-                                    kf.getProperty().setResponsivePriority(0);
-                                }
-                                break;
-                            }
+                            break;
                         }
                     }
                 }
@@ -9398,6 +9604,15 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
                 }
             }
         }
+    }
+
+    private boolean containsColumnsWithZeroPriority() {
+        for (Property p : getPropertiesList()) {
+            if (p.getResponsivePriority() == 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean prioritizable(Property p) {
@@ -11718,15 +11933,23 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         if (annotatedClass != null) {
             EntityCodeGen annotation = annotatedClass.getAnnotation(EntityCodeGen.class);
             if (annotation != null) {
+                _bplImplGenEnabled = annotation.bpi().toBoolean(_bplImplGenEnabled);
                 _bplCodeGenEnabled = annotation.bpl().toBoolean(_bplCodeGenEnabled);
                 _bwsCodeGenEnabled = annotation.bws().toBoolean(_bwsCodeGenEnabled);
+                boolean csvEnabled = annotation.csv().toBoolean(_csvCodeGenEnabled);
                 _daoCodeGenEnabled = annotation.dao().toBoolean(_daoCodeGenEnabled);
                 _dafCodeGenEnabled = annotation.daf().toBoolean(_dafCodeGenEnabled);
                 _fwsCodeGenEnabled = annotation.fws().toBoolean(_fwsCodeGenEnabled);
                 _guiCodeGenEnabled = annotation.gui().toBoolean(_guiCodeGenEnabled);
                 _sqlCodeGenEnabled = annotation.sql().toBoolean(_sqlCodeGenEnabled);
                 _smcCodeGenEnabled = annotation.state().toBoolean(_smcCodeGenEnabled);
+                _importerOperationName = StringUtils.trimToNull(annotation.importer());
+                DisplayClass[] classes = annotation.assistants();
                 _annotatedWithEntityCodeGen = true;
+                /**/
+                setCsvCodeGenEnabled(csvEnabled);
+                setDisplayAssistants(classes);
+                /**/
             }
         }
     }
@@ -11826,7 +12049,8 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
                 _searchType = specified(annotation.searchType(), _searchType);
                 _listStyle = specified(annotation.listStyle(), _listStyle);
                 _radioColumns = Math.min(12, Math.max(0, annotation.radioColumns()));
-                _descendingOrder = annotation.descending();
+                _listOptionsSortField = specified(annotation.sortField(), _listOptionsSortField);
+                _descendingOrder = specified(annotation.descending(), _descendingOrder);
                 _searchDisplayFormat = specified(annotation.displayFormat(), _searchDisplayFormat);
                 _searchDisplayMode = specified(annotation.displayMode(), _searchDisplayMode);
                 _annotatedWithEntityReferenceSearch = true;
@@ -11841,7 +12065,8 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             _searchType = specified(annotation.searchType(), _searchType);
             _listStyle = specified(annotation.listStyle(), _listStyle);
             _radioColumns = Math.min(12, Math.max(0, annotation.radioColumns()));
-            _descendingOrder = annotation.descending();
+            _listOptionsSortField = specified(annotation.sortField(), _listOptionsSortField);
+            _descendingOrder = specified(annotation.descending(), _descendingOrder);
             _searchDisplayFormat = specified(annotation.displayFormat(), _searchDisplayFormat);
             _searchDisplayMode = specified(annotation.displayMode(), _searchDisplayMode);
         }
@@ -12048,11 +12273,6 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
                 return null;
             }
         }
-        /*
-        for (String key : sorted.keySet()) {
-            System.out.println(key);
-        }
-        /**/
         Map<String, Entity> entities = new LinkedHashMap<>();
         for (Entity entity : sorted.values()) {
             entities.put(entity.getDataType().getName(), entity);
@@ -12882,14 +13102,30 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="Special Converters and Validators">
-    protected static final String GOOGLE_MAPS_EMBED_CONVERTER = GoogleMapsConstants.GOOGLE_MAPS_EMBED_CONVERTER;
-
     protected static final String PHONE_NUMBER_VALIDATOR = PhoneConstants.PHONE_NUMBER_VALIDATOR;
 
     protected static final String LOCAL_PHONE_NUMBER_VALIDATOR = PhoneConstants.LOCAL_PHONE_NUMBER_VALIDATOR;
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="Special Converters and Validators">
+    protected static final String GOOGLE_CALENDAR_EMBED_CONVERTER = GoogleCalendarConstants.GOOGLE_CALENDAR_EMBED_CONVERTER;
+
+    protected static final String GOOGLE_CALENDAR_EMBED_ENGLISH_SHORT_DESCRIPTION = GoogleCalendarConstants.GOOGLE_CALENDAR_EMBED_ENGLISH_SHORT_DESCRIPTION;
+
+    protected static final String GOOGLE_CALENDAR_EMBED_SPANISH_SHORT_DESCRIPTION = GoogleCalendarConstants.GOOGLE_CALENDAR_EMBED_SPANISH_SHORT_DESCRIPTION;
+
+    protected static final String GOOGLE_CALENDAR_EMBED_ENGLISH_TOOLTIP = GoogleCalendarConstants.GOOGLE_CALENDAR_EMBED_ENGLISH_TOOLTIP;
+
+    protected static final String GOOGLE_CALENDAR_EMBED_SPANISH_TOOLTIP = GoogleCalendarConstants.GOOGLE_CALENDAR_EMBED_SPANISH_TOOLTIP;
+
+    protected static final String GOOGLE_CALENDAR_EMBED_ENGLISH_DESCRIPTION = GoogleCalendarConstants.GOOGLE_CALENDAR_EMBED_ENGLISH_DESCRIPTION;
+
+    protected static final String GOOGLE_CALENDAR_EMBED_SPANISH_DESCRIPTION = GoogleCalendarConstants.GOOGLE_CALENDAR_EMBED_SPANISH_DESCRIPTION;
+    // </editor-fold>
+
+    // <editor-fold defaultstate="collapsed" desc="Special Converters and Validators">
+    protected static final String GOOGLE_MAPS_EMBED_CONVERTER = GoogleMapsConstants.GOOGLE_MAPS_EMBED_CONVERTER;
+
     protected static final String GOOGLE_MAPS_EMBED_ENGLISH_SHORT_DESCRIPTION = GoogleMapsConstants.GOOGLE_MAPS_EMBED_ENGLISH_SHORT_DESCRIPTION;
 
     protected static final String GOOGLE_MAPS_EMBED_SPANISH_SHORT_DESCRIPTION = GoogleMapsConstants.GOOGLE_MAPS_EMBED_SPANISH_SHORT_DESCRIPTION;
@@ -12901,6 +13137,22 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     protected static final String GOOGLE_MAPS_EMBED_ENGLISH_DESCRIPTION = GoogleMapsConstants.GOOGLE_MAPS_EMBED_ENGLISH_DESCRIPTION;
 
     protected static final String GOOGLE_MAPS_EMBED_SPANISH_DESCRIPTION = GoogleMapsConstants.GOOGLE_MAPS_EMBED_SPANISH_DESCRIPTION;
+    // </editor-fold>
+
+    // <editor-fold defaultstate="collapsed" desc="Special Converters and Validators">
+    protected static final String YOUTUBE_EMBED_CONVERTER = YouTubeConstants.YOUTUBE_EMBED_CONVERTER;
+
+    protected static final String YOUTUBE_EMBED_ENGLISH_SHORT_DESCRIPTION = YouTubeConstants.YOUTUBE_EMBED_ENGLISH_SHORT_DESCRIPTION;
+
+    protected static final String YOUTUBE_EMBED_SPANISH_SHORT_DESCRIPTION = YouTubeConstants.YOUTUBE_EMBED_SPANISH_SHORT_DESCRIPTION;
+
+    protected static final String YOUTUBE_EMBED_ENGLISH_TOOLTIP = YouTubeConstants.YOUTUBE_EMBED_ENGLISH_TOOLTIP;
+
+    protected static final String YOUTUBE_EMBED_SPANISH_TOOLTIP = YouTubeConstants.YOUTUBE_EMBED_SPANISH_TOOLTIP;
+
+    protected static final String YOUTUBE_EMBED_ENGLISH_DESCRIPTION = YouTubeConstants.YOUTUBE_EMBED_ENGLISH_DESCRIPTION;
+
+    protected static final String YOUTUBE_EMBED_SPANISH_DESCRIPTION = YouTubeConstants.YOUTUBE_EMBED_SPANISH_DESCRIPTION;
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="Special Fields">

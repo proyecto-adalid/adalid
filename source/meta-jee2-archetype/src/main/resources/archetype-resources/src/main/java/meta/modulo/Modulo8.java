@@ -10,7 +10,7 @@
 package ${package}.meta.modulo;
 
 /**
- * @author ADALID meta-jee2-archetype, version 6.2.0
+ * @author ADALID meta-jee2-archetype, version 6.3.0
  */
 public class Modulo8 extends adalid.core.Project {
 

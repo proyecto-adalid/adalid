@@ -101,7 +101,7 @@ public class RastroFuncion extends AbstractPersistentEntity {
     public StringProperty nombreFuncion;
 
     @ColumnField(calculable = Kleenean.TRUE)
-    @PropertyField(table = Kleenean.FALSE)
+    @PropertyField(hiddenWhenNull = Kleenean.TRUE, table = Kleenean.FALSE)
     @StringField(maxLength = 0)
     public StringProperty descripcionFuncion;
 
@@ -139,11 +139,11 @@ public class RastroFuncion extends AbstractPersistentEntity {
     public LongProperty versionRecurso;
 
     @ColumnField(indexed = Kleenean.FALSE)
-    @PropertyField(responsivePriority = 5, table = Kleenean.TRUE, report = Kleenean.TRUE, search = Kleenean.TRUE, overlay = Kleenean.TRUE)
+    @PropertyField(responsivePriority = 5, hiddenWhenNull = Kleenean.TRUE, table = Kleenean.TRUE, report = Kleenean.TRUE, search = Kleenean.TRUE, overlay = Kleenean.TRUE)
     public StringProperty codigoRecurso;
 
     @ColumnField(indexed = Kleenean.FALSE)
-    @PropertyField(table = Kleenean.FALSE, report = Kleenean.TRUE, search = Kleenean.TRUE, overlay = Kleenean.TRUE, anchor = "codigoRecurso", anchorType = AnchorType.INLINE)
+    @PropertyField(table = Kleenean.FALSE, hiddenWhenNull = Kleenean.TRUE, report = Kleenean.TRUE, search = Kleenean.TRUE, overlay = Kleenean.TRUE, anchor = "codigoRecurso", anchorType = AnchorType.INLINE)
     public StringProperty nombreRecurso;
 
     @PropertyField(hidden = Kleenean.TRUE)
@@ -175,6 +175,9 @@ public class RastroFuncion extends AbstractPersistentEntity {
     protected void settleAttributes() {
         super.settleAttributes();
 //      setSchema(ProyectoBase.getEsquemaEntidadesComunes());
+        // since 11/11/2025
+        setSerializableField(false);
+        /**/
         // <editor-fold defaultstate="collapsed" desc="localization of RastroFuncion's attributes">
         setLocalizedLabel(ENGLISH, "function audit trail");
         setLocalizedLabel(SPANISH, "rastro de auditoría de función");
@@ -437,7 +440,7 @@ public class RastroFuncion extends AbstractPersistentEntity {
             tipoFuncion.ELIMINACION
         );
         /**/
-        mis = codigoUsuario.isEqualTo(CURRENT_USER_CODE);
+        mis = usuario.id.isEqualTo(CURRENT_USER_ID);
         misbiz = mis.and(biz);
         misdml = mis.and(dml);
         /**/
@@ -626,7 +629,9 @@ public class RastroFuncion extends AbstractPersistentEntity {
             /**/
             codigoRecurso.setLocalizedLabel(ENGLISH, "resource code");
             codigoRecurso.setLocalizedLabel(SPANISH, "código del recurso");
+            /**/
             // </editor-fold>
+            /**/
         }
 
     }
@@ -667,6 +672,11 @@ public class RastroFuncion extends AbstractPersistentEntity {
         @ParameterField(linkedField = "codigoRecurso")
         protected StringParameter codigoRecurso;
 
+        /**/
+        @ParameterField
+        protected DateParameter expiracion;
+
+        /**/
         @Override
         protected void settleParameters() {
             super.settleParameters();
@@ -676,6 +686,14 @@ public class RastroFuncion extends AbstractPersistentEntity {
             /**/
             hasta.setMinValue(desde);
             hasta.setMaxValue(SpecialTemporalValue.CURRENT_TIMESTAMP);
+            /**/
+            setUrlExpirationDateParameter(expiracion);
+            TemporalExpression min = CURRENT_DATE.addDays(1);
+            TemporalExpression max = CURRENT_DATE.addDays(30);
+            expiracion.setDefaultValue(max);
+            expiracion.setInitialValue(max);
+            expiracion.setMinValue(min);
+            expiracion.setMaxValue(max);
             /**/
             // <editor-fold defaultstate="collapsed" desc="localization of EmitirInformeRastros's parameters">
             desde.setLocalizedLabel(ENGLISH, "from");
@@ -692,7 +710,23 @@ public class RastroFuncion extends AbstractPersistentEntity {
             /**/
             codigoRecurso.setLocalizedLabel(ENGLISH, "resource code");
             codigoRecurso.setLocalizedLabel(SPANISH, "código del recurso");
+            /**/
+            expiracion.setLocalizedLabel(ENGLISH, "QR expiration");
+            expiracion.setLocalizedDescription(ENGLISH, ""
+                + "expiration date of the public access QR code; "
+                + "the report will include the QR code only if its expiration date is specified; "
+                + "the validity of the code ends at midnight of that day"
+                + "");
+            /**/
+            expiracion.setLocalizedLabel(SPANISH, "expiración del QR");
+            expiracion.setLocalizedDescription(SPANISH, ""
+                + "fecha de expiración del código QR de acceso público; "
+                + "el informe incluirá el código QR solo si se especifica su fecha de expiración; "
+                + "la validez del código finaliza a la medianoche de ese día"
+                + "");
+            /**/
             // </editor-fold>
+            /**/
         }
 
     }

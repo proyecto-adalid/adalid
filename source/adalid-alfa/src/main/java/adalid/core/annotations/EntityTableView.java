@@ -127,7 +127,7 @@ public @interface EntityTableView {
      * opciones es que, especificando AUTO, la prioridad de las columnas se determina de manera automática. Seleccione REFLOW para mostrar todas las
      * columnas, apiladas o no, según el tamaño de la pantalla. Seleccione NONE para que la tabla no sea "responsive". Omita el elemento o seleccione
      * UNSPECIFIED para que se utilice el valor establecido mediante el método setDefaultEntityTableViewResponsiveMode del meta-proyecto, cuyo valor
-     * inicial es NONE.
+     * inicial es AUTO.
      *
      * @return responsiveMode
      */

@@ -796,6 +796,114 @@
     <description>Code template for a process operation</description>
 </codetemplate>
 
+    <codetemplate abbreviation="$importcsv" xml:space="preserve">
+    <code><![CDATA[/**
+     * El nombre de la clase puede ser cualquiera; el del campo debe ser el valor del elemento importer de la anotación @EntityCodeGen.
+     *
+     * El valor predeterminado del elemento importer es importar.
+     */
+    protected ${vartype default="ImportarArchivoCSV"} ${varname default="importar"};
+
+    /* Ejemplo de cómo inhabilitar ${varname}.actualizar si la entidad no tiene business key y personalizar la descripción de la operación
+    @Override
+    protected void settleOperations() {
+        super.settleOperations();
+        ${varname}.actualizar.setInitialValue(false);
+        ${varname}.actualizar.setModifyingFilter(UNTRUTH);
+        ${varname}.setDefaultDescription(""
+            + "importar archivo CSV. "
+            + "Todos los campos pueden estar entre comillas; "
+            + "los campos que contienen espacios en blanco o caracteres especiales deben estar entre comillas. "
+            + "Los nombres de los campos en el archivo son irrelevantes; "
+            + "se debe omitir la primera línea si ésta contiene los nombres de los campos. "
+            + "");
+    }
+
+    /**/
+    @${anno1 editable=false type="adalid.core.annotations.ProcessOperationClass"}(serviceable = ${serviceable editable=false type="adalid.core.enums.Kleenean"}.FALSE)
+    @${anno2 editable=false type="adalid.core.annotations.OperationClass"}(access = ${access editable=false type="adalid.core.enums.OperationAccess"}.PROTECTED, confirmation = Kleenean.TRUE, asynchronous = Kleenean.TRUE)
+    public class ${vartype} extends ${type2 editable=false type="adalid.core.ProcessOperation"} {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            setDefaultLabel("importar archivo");
+            setDefaultDescription(""
+                + "importar archivo CSV. "
+                + "Todos los campos pueden estar entre comillas; "
+                + "los campos que contienen espacios en blanco o caracteres especiales deben estar entre comillas. "
+                + "Los nombres de los campos en el archivo son irrelevantes; "
+                + "se debe omitir la primera línea si ésta contiene los nombres de los campos. "
+                + "");
+            setDefaultShortDescription("importar archivo CSV");
+            setDefaultSuccessMessage("archivo importado con éxito");
+        }
+
+        @${anno11 editable=false type="adalid.core.annotations.FileReference"}(max = ${max editable=false type="adalid.core.Constants"}.FIT_UPLOAD_SIZE_LIMIT, regex = "^.*\\.csv$", storage = ${storage editable=false type="adalid.core.enums.UploadStorageOption"}.FILE)
+        @${anno12 editable=false type="adalid.core.annotations.ParameterField"}(required = Kleenean.TRUE)
+        protected ${type11 editable=false type="adalid.core.parameters.StringParameter"} archivo;
+
+        @ParameterField(required = Kleenean.TRUE)
+        protected ${type12 editable=false type="meta.entidad.comun.operacion.importacion.CodigoCaracteres"} codigoCaracteres;
+
+        @ParameterField(required = Kleenean.TRUE)
+        protected ${type13 editable=false type="adalid.core.parameters.CharacterParameter"} separador;
+
+        @ParameterField(required = Kleenean.TRUE)
+        protected CharacterParameter comillas;
+
+        @ParameterField(required = Kleenean.TRUE)
+        protected ${type14 editable=false type="adalid.core.parameters.BooleanParameter"} omitirPrimeraLinea;
+
+        @ParameterField(required = Kleenean.TRUE)
+        public BooleanParameter actualizar;
+
+        @ParameterField(required = Kleenean.TRUE)
+        public BooleanParameter agregar;
+
+        @ParameterField(required = Kleenean.TRUE)
+        public ${type15 editable=false type="adalid.core.parameters.IntegerParameter"} lineas;
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            /**/
+            codigoCaracteres.setDefaultValue(codigoCaracteres.ISO_8859_1);
+            codigoCaracteres.setInitialValue(codigoCaracteres.ISO_8859_1);
+            /**/
+            separador.setDefaultValue(";");
+            separador.setInitialValue(";");
+            /**/
+            comillas.setDefaultValue("\"");
+            comillas.setInitialValue("\"");
+            /**/
+            omitirPrimeraLinea.setDefaultValue(true);
+            omitirPrimeraLinea.setInitialValue(true);
+            omitirPrimeraLinea.setDefaultLabel("omitir primera línea");
+            omitirPrimeraLinea.setDefaultDescription("omitir la primera línea porque contiene los nombres de los campos del resto de las líneas");
+            /**/
+            actualizar.setDefaultValue(true);
+            actualizar.setInitialValue(true);
+            actualizar.setDefaultLabel("actualizar");
+            actualizar.setDefaultDescription("actualizar los registros que ya existen");
+            /**/
+            agregar.setDefaultValue(true);
+            agregar.setInitialValue(true);
+            agregar.setDefaultLabel("agregar");
+            agregar.setDefaultDescription("agregar los registros que no existen");
+            /**/
+            lineas.setDefaultValue(0);
+            lineas.setInitialValue(0);
+            lineas.setDefaultLabel("líneas");
+            lineas.setDefaultDescription("cantidad de líneas en el archivo, sin contar la línea que contiene los nombres de los campos"
+                + "; 0 para no validar la cantidad de líneas en el archivo");
+            /**/
+        }
+
+    }]]></code>
+    <description>Code template for a CSV import operation</description>
+</codetemplate>
+
     <!-- projects -->
 
     <codetemplate abbreviation="$promod" xml:space="preserve">

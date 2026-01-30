@@ -37,12 +37,14 @@ public class Personalizacion extends AbstractHelpWriter {
                 b("Cambiar contraseña") + ": Cambiar su contraseña para acceder a la aplicación.",
                 b("Cambiar correo") + ": Cambiar la cuenta de correo electrónico que tiene registrada en la aplicación.",
                 b("Cambiar teléfonos") + ": Cambiar los números telefónicos que tiene registrados en la aplicación.",
+                b("Cambiar calendario") + ": cambiar el calendario que tiene registrado en la aplicación.",
                 b("Cargar retrato") + ": Cargar un archivo de imagen (usualmente su retrato) "
                 + "para mostrar como imagen del botón en el " + i("Encabezado de Página") + ".",
                 b("Recortar retrato") + ": Recortar la imagen previamente cargada.",
-                b("Tomar retrato") + ": Tomar una fotografía (usualmente su retrato) utilizando la cámara de su computador, "
+                b("Tomar retrato") + ": Tomar una fotografía (usualmente su retrato) utilizando la cámara de su dispositivo, "
                 + "para mostrar como imagen del botón en el " + i("Encabezado de Página") + "."
             )
+            + a("bookmark-cambiarConfiguracion")
             + h3("Cambiar configuración")
             + "Mediante la función " + b("Cambiar configuración") + " el usuario puede modificar su configuración personal. "
             + "Los parámetros de esta función son:"
@@ -73,6 +75,7 @@ public class Personalizacion extends AbstractHelpWriter {
                 b("confirmar al finalizar la sesión") + ": especifica si se debe confirmar, o no, la finalización de la sesión de trabajo, "
                 + "al hacer clic en el botón " + ic("fa fa-sign-out") + " de la " + i("Barra de Botones de Acción") + "."
             )
+            + a("bookmark-cambiarPassword")
             + h3("Cambiar contraseña")
             + "La función " + b("Cambiar contraseña") + " solo está disponible cuando la aplicación usa el mecanismo de autenticación JDBC, "
             + "el cual utiliza las credenciales almacenadas en la base de datos de la aplicación. "
@@ -82,17 +85,47 @@ public class Personalizacion extends AbstractHelpWriter {
             + "Para cambiar su contraseña, "
             + "escriba su contraseña actual en el campo " + b("contraseña") + ", "
             + "y luego escriba su nueva contraseña dos veces, en los campos " + b("nueva contraseña") + " y " + b("confirmación de la contraseña") + ". "
-            + "Finalmente haga clic en el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            + a("bookmark-cambiarCorreo")
             + h3("Cambiar correo")
             + "Para cambiar la cuenta de correo electrónico que tiene registrada en la aplicación, "
             + "escriba su contraseña actual en el campo " + b("contraseña") + ", "
             + "y luego escriba su nuevo correo dos veces, en los campos " + b("nuevo correo") + " y " + b("confirmación del correo") + ". "
-            + "Finalmente haga clic en el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            + a("bookmark-cambiarTelefonos")
             + h3("Cambiar teléfonos")
             + "Para cambiar los números telefónicos que tiene registrados en la aplicación, "
             + "escriba su contraseña actual en el campo " + b("contraseña") + ", "
             + "y luego sus números telefónicos, en los campos " + b("número WhatsApp") + " y " + b("número SMS") + ". "
-            + "Finalmente haga clic en el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            + a("bookmark-cambiarCalendario")
+            + h3("Cambiar calendario")
+            + "Para cambiar el calendario que tiene registrado en la aplicación, clique el botón " + b("Buscar")
+            + " del campo " + b("calendario") + " para abrir Google Calendar. "
+            + "En el lado izquierdo, ubique el calendario que desea registrar. "
+            + "Coloque el puntero sobre el nombre del calendario y clique el menú de tres puntos. "
+            + "En el menú, seleccione \"Configuración y uso compartido\". "
+            + "En la página de configuración, desplácese hasta la sección \"Integrar calendario\" y clique el botón \"Personalizar\". "
+            + "Seleccione los elementos a mostrar, la vista predeterminada, el primer día de la semana, el idioma y la zona horaria. "
+            + "Copie el código que aparece en el cuadro \"Incorporar código\". "
+            + "Regrese a esta página y pegue el código copiado en el campo " + b("calendario") + ". "
+            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            + a("bookmark-cargarRetrato")
+            + h3("Cargar retrato")
+            + "Para cambiar el retrato que tiene registrado en la aplicación, "
+            + "primero toque o clique el botón " + b("Seleccionar") + "; "
+            + "escoja un archivo gráfico con un tamaño máximo de 128 KB; luego toque o clique el botón " + b("Cargar") + ". "
+            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            + a("bookmark-recortarRetrato")
+            + h3("Recortar retrato")
+            + "Para recortar el retrato que tiene registrado en la aplicación, "
+            + "en la imagen izquierda seleccione el área que desea recortar; luego toque o clique el botón " + b("Recortar") + ". "
+            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            + a("bookmark-tomarRetrato")
+            + h3("Tomar retrato")
+            + "Para cambiar el retrato que tiene registrado en la aplicación, "
+            + "espere hasta que la cámara logre enfocar y la imagen se vea nítida; luego toque o clique el botón " + b("Fotografiar") + ". "
+            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
             + "";
         /**/
         return str;

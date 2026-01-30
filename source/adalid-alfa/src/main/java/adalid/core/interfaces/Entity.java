@@ -1144,6 +1144,16 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
     void setBplCodeGenEnabled(boolean enabled);
 
     /**
+     * @return the business process logic impl generation enabled indicator
+     */
+    boolean isBplImplGenEnabled();
+
+    /**
+     * @param enabled the business process logic impl generation enabled indicator to set
+     */
+    void setBplImplGenEnabled(boolean enabled);
+
+    /**
      * @return the business web service code generation enabled indicator
      */
     boolean isBwsCodeGenEnabled();
@@ -1152,6 +1162,16 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
      * @param enabled the business web service code generation enabled indicator to set
      */
     void setBwsCodeGenEnabled(boolean enabled);
+
+    /**
+     * @return the import CSV files code generation enabled indicator
+     */
+    boolean isCsvCodeGenEnabled();
+
+    /**
+     * @param enabled the import CSV files code generation enabled indicator to set
+     */
+    void setCsvCodeGenEnabled(boolean enabled);
 
     /**
      * @return the data access object code generation enabled indicator
@@ -1202,6 +1222,11 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
      * @param enabled the SQL code generation enabled indicator to set
      */
     void setSqlCodeGenEnabled(boolean enabled);
+
+    /**
+     * @return the display assistants
+     */
+    DisplayClass[] getDisplayAssistants();
 
     /**
      * @return the entity state machine code generation enabled indicator
@@ -1391,6 +1416,15 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
      * @param initialValue valor inicial de la propiedad o el parámetro
      */
     void setInitialValue(SpecialEntityValue initialValue);
+
+    /**
+     * El método setInitialValue se utiliza para establecer el valor inicial de propiedades y parámetros. El valor inicial de las propiedades se
+     * utiliza para inicializar el valor de la propiedad en la operación insert de las vistas (páginas) de registro. El valor inicial de los
+     * parámetros se utiliza para inicializar el valor del parámetro al ejecutar la operación.
+     *
+     * @param initialValue valor inicial de la propiedad o el parámetro
+     */
+    void setInitialValue(ListOptionsReference initialValue);
 
     /**
      * @return the default value

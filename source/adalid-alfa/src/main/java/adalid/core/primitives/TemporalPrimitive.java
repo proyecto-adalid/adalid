@@ -34,12 +34,6 @@ public abstract class TemporalPrimitive extends Primitive implements Intervalize
         return TimeUtils.epochMillis();
     }
 
-    /*
-    private static final java.util.Date minimal = new java.util.Date(-62135755200000L); // January 1, 0001, 04:00:00 GMT.
-
-    private static final java.util.Date maximal = new java.util.Date(253402300799999L); // December 31, 9999, 23:59:59.999999 GMT.
-
-    /**/
     private static final java.util.Date primalValue = new java.util.Date(0); // "the epoch", namely January 1, 1970, 00:00:00 GMT.
 
     private java.util.Date _primalInitialValue = primalValue;
@@ -71,6 +65,34 @@ public abstract class TemporalPrimitive extends Primitive implements Intervalize
     private String _specialConverterName;
 
     private String _specialValidatorName;
+
+    @Override
+    public boolean finalise() {
+        boolean ok = super.finalise();
+        if (ok) {
+            setRangeCheck();
+        }
+        return ok;
+    }
+
+    @Override
+    protected Check buildRangeCheck() {
+        Object min = isDefinedMinValue() ? getMinValue() : null;
+        Check gteq = min == null ? null
+            : min instanceof java.util.Date y ? isGreaterOrEqualTo(y)
+                : min instanceof SpecialTemporalValue y ? isGreaterOrEqualTo(y)
+                    : min instanceof TemporalExpression y ? isGreaterOrEqualTo(y)
+                        : null;
+        /**/
+        Object max = isDefinedMaxValue() ? getMaxValue() : null;
+        Check lteq = max == null ? null
+            : max instanceof java.util.Date y ? isLessOrEqualTo(y)
+                : max instanceof SpecialTemporalValue y ? isLessOrEqualTo(y)
+                    : max instanceof TemporalExpression y ? isLessOrEqualTo(y)
+                        : null;
+        /**/
+        return gteq == null && lteq == null ? null : gteq == null ? isNull().or(lteq) : lteq == null ? isNull().or(gteq) : isNull().or(gteq.and(lteq));
+    }
 
     @SuppressWarnings("unchecked")
     private Class<? extends java.util.Date> dataType() {
@@ -645,6 +667,90 @@ public abstract class TemporalPrimitive extends Primitive implements Intervalize
     }
 
     /**
+     * @return the special converter name
+     */
+    public String getSpecialConverterName() {
+        return _specialConverterName;
+    }
+
+    public void setSpecialConverterName(String converter) {
+        checkScope();
+        _specialConverterName = converter;
+    }
+
+    /**
+     * @return the special validator name
+     */
+    public String getSpecialValidatorName() {
+        return _specialValidatorName;
+    }
+
+    public void setSpecialValidatorName(String validator) {
+        checkScope();
+        _specialValidatorName = validator;
+    }
+
+    // <editor-fold defaultstate="collapsed" desc="Select Segments">
+    public NativeQuerySegment isIn(NativeQuery y) {
+        return NativeQuerySegment.of(XB.Temporal.Comparison.isIn(this, y));
+    }
+
+    public NativeQuerySegment isNotIn(NativeQuery y) {
+        return NativeQuerySegment.of(XB.Temporal.Comparison.isNotIn(this, y));
+    }
+    // </editor-fold>
+
+    // <editor-fold defaultstate="collapsed" desc="IntervalizedArtifact">
+    private CheckEvent _rangeCheckEvent = CheckEvent.INSERT_AND_UPDATE;
+
+    /**
+     * @return the event of the range check expression
+     */
+    @Override
+    public CheckEvent getRangeCheckEvent() {
+        return _rangeCheckEvent;
+    }
+
+    /**
+     * El método setRangeCheckEvent se utiliza para establecer en que evento o eventos se debe evaluar la expresión de chequeo del rango de valores
+     * definido mediante los métodos setMinValue y setMaxValue de propiedades y parámetros numéricos y temporales.
+     *
+     * @param checkEvent evento o eventos donde se debe evaluar la expresión. Su valor es uno de los elementos de la enumeración CheckEvent.
+     * Seleccione INSERT o UPDATE si la expresión se debe evaluar solamente al agregar o al actualizar, respectivamente. Seleccione INSERT_AND_UPDATE
+     * para evaluar la expresión en ambos eventos; esta es la opción predeterminada.
+     */
+    @Override
+    public void setRangeCheckEvent(CheckEvent checkEvent) {
+        checkScope();
+        _rangeCheckEvent = checkEvent == null ? CheckEvent.INSERT_AND_UPDATE : checkEvent;
+    }
+
+    private Checkpoint _rangeCheckpoint = Checkpoint.DATABASE_TRIGGER;
+
+    /**
+     * @return the checkpoint of the range check expression
+     */
+    @Override
+    public Checkpoint getRangeCheckpoint() {
+        return _rangeCheckpoint;
+    }
+
+    /**
+     * El método setRangeCheckpoint se utiliza para establecer en que componente o componentes se debe evaluar la expresión de chequeo del rango de
+     * valores definido mediante los métodos setMinValue y setMaxValue de propiedades y parámetros numéricos y temporales.
+     *
+     * @param checkpoint componente o componentes donde se debe evaluar la expresión. Su valor es uno de los elementos de la enumeración Checkpoint.
+     * Seleccione DATABASE_TRIGGER o USER_INTERFACE si la expresión se debe evaluar solamente en un disparador (trigger) de la base de datos o en la
+     * interfaz de usuario, respectivamente. Seleccione WHEREVER_POSSIBLE para evaluar la expresión en ambos componentes, siempre que sea posible;
+     * Seleccione UNSPECIFIED para no evaluar la expresión. La opción predeterminada es DATABASE_TRIGGER.
+     */
+    @Override
+    public void setRangeCheckpoint(Checkpoint checkpoint) {
+        checkScope();
+        _rangeCheckpoint = checkpoint == null ? Checkpoint.UNSPECIFIED : checkpoint;
+    }
+
+    /**
      * @return the default range error message
      */
     @Override
@@ -700,36 +806,11 @@ public abstract class TemporalPrimitive extends Primitive implements Intervalize
     }
 
     /**
-     * @return the special converter name
+     * @return the localized range error message map
      */
-    public String getSpecialConverterName() {
-        return _specialConverterName;
-    }
-
-    public void setSpecialConverterName(String converter) {
-        checkScope();
-        _specialConverterName = converter;
-    }
-
-    /**
-     * @return the special validator name
-     */
-    public String getSpecialValidatorName() {
-        return _specialValidatorName;
-    }
-
-    public void setSpecialValidatorName(String validator) {
-        checkScope();
-        _specialValidatorName = validator;
-    }
-
-    // <editor-fold defaultstate="collapsed" desc="Select Segments">
-    public NativeQuerySegment isIn(NativeQuery y) {
-        return NativeQuerySegment.of(XB.Temporal.Comparison.isIn(this, y));
-    }
-
-    public NativeQuerySegment isNotIn(NativeQuery y) {
-        return NativeQuerySegment.of(XB.Temporal.Comparison.isNotIn(this, y));
+    @Override
+    public Map<Locale, String> getLocalizedRangeErrorMessageMap() {
+        return _localizedRangeErrorMessage;
     }
     // </editor-fold>
 

@@ -55,7 +55,7 @@ class WHR {
 
     final int displayHeight;
 
-    final boolean resizable;
+    final boolean resizable, undefined;
 
     WHR(String fieldName, boolean log, int size, int displayWidth, int displayHeight, int minimumWidth, int minimumHeight, int defaultWidth, int defaultHeight) {
         if (log) {
@@ -80,12 +80,14 @@ class WHR {
             }
         }
         boolean resized = false;
+        boolean unsized = false;
         if (displayWidth == 0 && displayHeight == 0) {
             displayWidth = defaultWidth;
             displayHeight = defaultHeight;
             resized = true;
+            unsized = true;
         } else if (displayWidth == 0) {
-            displayWidth = displayHeight;
+            displayWidth = displayHeight > Constants.MAX_DISPLAY_WIDTH ? Constants.MAX_DISPLAY_WIDTH : displayHeight;
             resized = true;
         } else if (displayHeight == 0) {
             displayHeight = displayWidth > Constants.MAX_DISPLAY_HEIGHT ? Constants.MAX_DISPLAY_HEIGHT : displayWidth;
@@ -94,8 +96,9 @@ class WHR {
         this.displayWidth = displayWidth;
         this.displayHeight = displayHeight;
         this.resizable = resized;
+        this.undefined = unsized;
         if (log) {
-            logger.trace(fieldName + "\tS2=" + size + "\tW2=" + this.displayWidth + "\tH2=" + this.displayHeight + "\tR2=" + this.resizable);
+            logger.trace(fieldName + "-" + size + "\tW=" + this.displayWidth + "\tH=" + this.displayHeight + "\tR=" + resizable + "\tU=" + undefined);
         }
     }
 

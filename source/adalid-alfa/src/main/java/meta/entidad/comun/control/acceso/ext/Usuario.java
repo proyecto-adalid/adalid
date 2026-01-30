@@ -492,7 +492,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
     protected void settleSteps() {
         super.settleSteps();
         /**/
-        step10.newStepField(codigoUsuario, nombreUsuario, archivo, metodo2fa, correoElectronico, numeroTelefonoInteligente, numeroTelefonoMovil, grupo);
+        step10.newStepField(codigoUsuario, nombreUsuario, archivo, metodo2fa, correoElectronico, correoCuentaGoogle, numeroTelefonoInteligente, numeroTelefonoMovil, grupo);
         /**/
         step20.newStepField(paginaInicio, paginaMenu, otraPagina, temaInterfaz, preferenciasInterfaz, filasPorPagina, plantillaMinimalista, ayudaPorCampos, confirmarAlDescartar, confirmarAlFinalizar);
         /**/
@@ -546,9 +546,9 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         super.settleTabs();
         /**/
         tab10.copy(step10, false); // false para una copia superficial, excluyendo los campos del paso.
-        tab10.newTabField(octetos, archivo, metodo2fa, vinculado2fa, correoElectronico, correoElectronicoVerificado, numeroTelefonoInteligente, numeroTelefonoMovil);
+        tab10.newTabField(octetos, archivo, metodo2fa, vinculado2fa, correoElectronico, correoCuentaGoogle, correoElectronicoVerificado, numeroTelefonoInteligente, numeroTelefonoMovil);
         tab10.newTabField(esSuperUsuario, esSuperAuditor, esUsuarioEspecial, esUsuarioInactivo, esUsuarioAutomatico);
-        tab10.newTabField(tipoUsuario, codigoExterno, grupo, usuarioSupervisor, fechaHoraRegistro, fechaHoraSincronizacion);
+        tab10.newTabField(tipoUsuario, fechaHoraRegistro, fechaHoraSincronizacion, codigoExterno, grupo, usuarioSupervisor);
         /**/
         tab20.copy(step20);
         /**/
@@ -919,6 +919,15 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         /**/
         // <editor-fold defaultstate="collapsed" desc="localization of Usuario's expressions">
         /**/
+        correoElectronico.setLocalizedRequiringFilterTag(ENGLISH, "if " + b("2FA method") + " is \"email\"");
+        correoElectronico.setLocalizedRequiringFilterTag(SPANISH, "sí " + b("método 2FA") + " es \"Correo Electrónico\"");
+        /**/
+        numeroTelefonoInteligente.setLocalizedRequiringFilterTag(ENGLISH, "if " + b("2FA method") + " is \"Google Authenticator\"");
+        numeroTelefonoInteligente.setLocalizedRequiringFilterTag(SPANISH, "sí " + b("método 2FA") + " es \"Autenticador de Google\"");
+        /**/
+        numeroTelefonoMovil.setLocalizedRequiringFilterTag(ENGLISH, "if " + b("2FA method") + " is \"SMS\"");
+        numeroTelefonoMovil.setLocalizedRequiringFilterTag(SPANISH, "sí " + b("método 2FA") + " es \"Mensaje de Texto\"");
+        /**/
         paginaMenu.setLocalizedRequiringFilterTag(ENGLISH, "if " + b("start page") + " is \"Menu page\"");
         paginaMenu.setLocalizedRequiringFilterTag(SPANISH, "sí " + b("página de inicio") + " es \"Página del menú\"");
         /**/
@@ -990,6 +999,8 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
     protected CambiarConfiguracion cambiarConfiguracion;
 
     protected CambiarPreferencias cambiarPreferencias;
+
+    protected CambiarCalendario cambiarCalendario;
 
     protected CambiarCorreo cambiarCorreo;
 
@@ -1479,12 +1490,14 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         @InstanceReference
         protected meta.entidad.comun.control.acceso.Usuario usuario;
 
-        @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
-        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.NEW_PASSWORD, validator = STRONG_PASSWORD_VALIDATOR)
+        @PasswordField(autoComplete = AutoComplete.NEW_PASSWORD, feedback = Kleenean.FALSE, ignoreLastPass = Kleenean.FALSE, redisplay = Kleenean.TRUE, toggleMask = Kleenean.TRUE)
+        @ParameterField(auditable = Kleenean.FALSE, required = Kleenean.TRUE)
+        @StringField(maxLength = 128, displayLength = 36, validator = STRONG_PASSWORD_VALIDATOR)
         protected StringParameter nuevoPassword;
 
-        @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
-        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.OFF)
+        @PasswordField(autoComplete = AutoComplete.OFF, feedback = Kleenean.FALSE, ignoreLastPass = Kleenean.TRUE, redisplay = Kleenean.FALSE, toggleMask = Kleenean.TRUE)
+        @ParameterField(auditable = Kleenean.FALSE, required = Kleenean.TRUE)
+        @StringField(maxLength = 128, displayLength = 36)
         protected StringParameter confirmacionPassword;
 
         @Override
@@ -1988,6 +2001,51 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
 
     @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 720, dialogHeight = 720)
     @ProcessOperationClass(builtIn = true)
+    public class CambiarCalendario extends ProcessOperation {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            final String NBSP = "\u00A0";
+            // <editor-fold defaultstate="collapsed" desc="localization of CambiarCalendario's attributes">
+            setLocalizedLabel(ENGLISH, "change" + NBSP + "calendar");
+            setLocalizedLabel(SPANISH, "cambiar" + NBSP + "calendario");
+            setLocalizedDescription(ENGLISH, "change user calendar");
+            setLocalizedDescription(SPANISH, "cambiar el calendario del usuario");
+            setLocalizedSuccessMessage(ENGLISH, "calendar successfully updated");
+            setLocalizedSuccessMessage(SPANISH, "calendario actualizado con éxito");
+            // </editor-fold>
+        }
+
+        @InstanceReference
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
+
+        @EmbeddedDocument
+        @ParameterField(required = Kleenean.TRUE, linkedField = "calendario")
+        protected GoogleCalendarParameter calendario;
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            // <editor-fold defaultstate="collapsed" desc="localization of CambiarCalendario's parameters">
+            /**/
+            usuario.setLocalizedLabel(ENGLISH, "user");
+            usuario.setLocalizedLabel(SPANISH, "usuario");
+            usuario.setLocalizedDescription(ENGLISH, "Code of the user you want to assign a new calendar; "
+                + "it is a required field and has no default value");
+            usuario.setLocalizedDescription(SPANISH, "Código del usuario al que desea asignar un nuevo calendario; "
+                + "es un dato obligatorio y no tiene valor por omisión");
+            /**/
+            calendario.setLocalizedLabel(ENGLISH, "calendar");
+            calendario.setLocalizedLabel(ENGLISH, "calendario");
+            /**/
+            // </editor-fold>
+        }
+
+    }
+
+    @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 720, dialogHeight = 720)
+    @ProcessOperationClass(builtIn = true)
     public class CambiarCorreo extends ProcessOperation {
 
         @Override
@@ -2006,8 +2064,9 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         @InstanceReference
         protected meta.entidad.comun.control.acceso.Usuario usuario;
 
-        @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
-        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.OFF)
+        @PasswordField(autoComplete = AutoComplete.OFF, feedback = Kleenean.FALSE, ignoreLastPass = Kleenean.TRUE, redisplay = Kleenean.FALSE, toggleMask = Kleenean.TRUE)
+        @ParameterField(auditable = Kleenean.FALSE, required = Kleenean.TRUE)
+        @StringField(maxLength = 128, displayLength = 36)
         protected StringParameter password;
 
         @ParameterField(required = Kleenean.TRUE)
@@ -2093,8 +2152,9 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         @InstanceReference
         protected meta.entidad.comun.control.acceso.Usuario usuario;
 
-        @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
-        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.OFF)
+        @PasswordField(autoComplete = AutoComplete.OFF, feedback = Kleenean.FALSE, ignoreLastPass = Kleenean.TRUE, redisplay = Kleenean.FALSE, toggleMask = Kleenean.TRUE)
+        @ParameterField(auditable = Kleenean.FALSE, required = Kleenean.TRUE)
+        @StringField(maxLength = 128, displayLength = 36)
         protected StringParameter password;
 
         @ParameterField(required = Kleenean.FALSE)
@@ -2173,16 +2233,19 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         @InstanceReference
         protected meta.entidad.comun.control.acceso.Usuario usuario;
 
-        @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
-        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.OFF)
+        @PasswordField(autoComplete = AutoComplete.OFF, feedback = Kleenean.FALSE, ignoreLastPass = Kleenean.TRUE, redisplay = Kleenean.FALSE, toggleMask = Kleenean.TRUE)
+        @ParameterField(auditable = Kleenean.FALSE, required = Kleenean.TRUE)
+        @StringField(maxLength = 128, displayLength = 36)
         protected StringParameter password;
 
-        @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
-        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.NEW_PASSWORD, validator = STRONG_PASSWORD_VALIDATOR)
+        @PasswordField(autoComplete = AutoComplete.NEW_PASSWORD, feedback = Kleenean.FALSE, ignoreLastPass = Kleenean.FALSE, redisplay = Kleenean.TRUE, toggleMask = Kleenean.TRUE)
+        @ParameterField(auditable = Kleenean.FALSE, required = Kleenean.TRUE)
+        @StringField(maxLength = 128, displayLength = 36, validator = STRONG_PASSWORD_VALIDATOR)
         protected StringParameter nuevoPassword;
 
-        @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
-        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.OFF)
+        @PasswordField(autoComplete = AutoComplete.OFF, feedback = Kleenean.FALSE, ignoreLastPass = Kleenean.TRUE, redisplay = Kleenean.FALSE, toggleMask = Kleenean.TRUE)
+        @ParameterField(auditable = Kleenean.FALSE, required = Kleenean.TRUE)
+        @StringField(maxLength = 128, displayLength = 36)
         protected StringParameter confirmacionPassword;
 
         @Override
@@ -2250,9 +2313,9 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         private final String english_key_url = "https://en.wikipedia.org/wiki/Enter_key";
 
         private final String english_tooltip = ""
-            + "Click the " + b("Send e-mail") + " button; "
+            + "Tap or click the " + b("Send e-mail") + " button; "
             + "if that button is disabled, type your user code in the " + b("user") + " field and press the "
-            + a(english_key_url, "Enter key") + " to enable it so you can click it; "
+            + a(english_key_url, "Enter key") + " to enable it so you can tap or click it; "
             /*
             + "an e-mail with a hyperlink to set your new password will be sent to your e-mail account."
             + BR + BR
@@ -2266,7 +2329,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
             /*
             + BR + BR
             + "Type your new password in the " + b("new password") + " and " + b("password confirmation") + " fields "
-            + "and then click the " + b("Change password") + " button. "
+            + "and then tap or click the " + b("Change password") + " button. "
             + BR + BR
             /**/
             + b("The validity of the hyperlink expires ${timeout} minutes after sending the e-mail") + "; "
@@ -2276,9 +2339,9 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         private final String spanish_key_url = "https://es.wikipedia.org/wiki/Entrar_(tecla)";
 
         private final String spanish_tooltip = ""
-            + "Haga clic en el botón " + b("Enviar correo") + "; "
+            + "Toque o clique el botón " + b("Enviar correo") + "; "
             + "si ese botón está inhabilitado, escriba su código de usuario en el campo " + b("usuario") + " y presione la "
-            + a(spanish_key_url, "tecla Entrar") + " para habilitarlo y poder hacer clic en él; "
+            + a(spanish_key_url, "tecla Entrar") + " para habilitarlo y poder hacer tocarlo o clicarlo; "
             /*
             + "se enviará un correo electrónico con un hipervínculo para establecer su nueva contraseña a su cuenta de correo electrónico."
             + BR + BR
@@ -2292,7 +2355,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
             /*
             + BR + BR
             + "Escriba su nueva contraseña en los campos " + b("nueva contraseña") + " y " + b("confirmación de la contraseña") + " "
-            + "y luego haga clic en el botón " + b("Cambiar contraseña") + ". "
+            + "y luego toque o clique el botón " + b("Cambiar contraseña") + ". "
             + BR + BR
             /**/
             + b("La validez del hipervínculo caduca ${timeout} minutos después de enviar el correo") + "; "
@@ -2317,12 +2380,14 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         @InstanceReference
         protected meta.entidad.comun.control.acceso.Usuario usuario;
 
-        @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
-        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.NEW_PASSWORD, validator = STRONG_PASSWORD_VALIDATOR)
+        @PasswordField(autoComplete = AutoComplete.NEW_PASSWORD, feedback = Kleenean.FALSE, ignoreLastPass = Kleenean.FALSE, redisplay = Kleenean.TRUE, toggleMask = Kleenean.TRUE)
+        @ParameterField(auditable = Kleenean.FALSE, required = Kleenean.TRUE)
+        @StringField(maxLength = 128, displayLength = 36, validator = STRONG_PASSWORD_VALIDATOR)
         protected StringParameter nuevoPassword;
 
-        @ParameterField(auditable = Kleenean.FALSE, password = Kleenean.TRUE, required = Kleenean.TRUE)
-        @StringField(maxLength = 128, displayLength = 36, autoComplete = AutoComplete.OFF)
+        @PasswordField(autoComplete = AutoComplete.OFF, feedback = Kleenean.FALSE, ignoreLastPass = Kleenean.TRUE, redisplay = Kleenean.FALSE, toggleMask = Kleenean.TRUE)
+        @ParameterField(auditable = Kleenean.FALSE, required = Kleenean.TRUE)
+        @StringField(maxLength = 128, displayLength = 36)
         protected StringParameter confirmacionPassword;
 
         @Override
@@ -2428,7 +2493,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         @InstanceReference
         protected meta.entidad.comun.control.acceso.Usuario usuario;
 
-        @FileReference(types = MimeType.IMAGE, storage = UploadStorageOption.ROW, blobField = "octetos")
+        @FileReference(types = MimeType.IMAGE, regex = "^(.*)(\\.)(gif|jpe?g|png)$", storage = UploadStorageOption.ROW, blobField = "octetos")
         @ParameterField(required = Kleenean.TRUE)
         protected StringParameter retrato;
 

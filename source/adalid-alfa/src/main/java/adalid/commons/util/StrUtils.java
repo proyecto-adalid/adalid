@@ -269,9 +269,9 @@ public class StrUtils {
         return t == null || t.isEmpty() ? null : t;
     }
 
-    private final static String LTR_FLAG = "(LTR)";
+    private static final String LTR_FLAG = "(LTR)";
 
-    private final static String RTL_FLAG = "(RTL)";
+    private static final String RTL_FLAG = "(RTL)";
 
     public static String format(String string, String template) {
         if (string == null || template == null) {
@@ -2188,6 +2188,36 @@ public class StrUtils {
             text = StringUtils.replaceOnce(text, searchString, replacement);
         }
         return text;
+    }
+
+    private static final long KiB = 1_024L, MiB = 1_024L * KiB, GiB = 1_024L * MiB, TiB = 1_024L * GiB;
+
+    /**
+     * Converts bytes to a human-readable string using binary prefixes (KiB, MiB, GiB, TiB).
+     *
+     * @param bytes to convert
+     * @return human-readable string
+     */
+    public static String getBibytes(long bytes) {
+        double d;
+        String s;
+        if (bytes >= TiB) {
+            d = TiB;
+            s = "TiB";
+        } else if (bytes >= GiB) {
+            d = GiB;
+            s = "GiB";
+        } else if (bytes >= MiB) {
+            d = MiB;
+            s = "MiB";
+        } else if (bytes >= KiB) {
+            d = KiB;
+            s = "KiB";
+        } else {
+            d = 1;
+            s = "B";
+        }
+        return String.format("%1$,.1f", bytes / d) + " " + s;
     }
 
 }

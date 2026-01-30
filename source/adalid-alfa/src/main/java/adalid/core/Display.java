@@ -784,6 +784,10 @@ public abstract class Display extends AbstractArtifact implements Comparable<Dis
     }
     // </editor-fold>
 
+    public DisplayClass getDisplayClass() {
+        return DisplayClass.valueOf(_entity, _master, _displayMode, _displayFormat);
+    }
+
     private boolean unequals(Object a, Object b) {
         return !equals(a, b);
     }

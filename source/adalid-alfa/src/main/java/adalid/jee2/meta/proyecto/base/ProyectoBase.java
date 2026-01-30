@@ -359,6 +359,16 @@ public abstract class ProyectoBase extends Project implements DatabaseProject, S
     }
 
     @Override
+    public Class<? extends Entity> getImportedFileTypeEntityClass() {
+        return specialEntityPack.getImportedFileTypeEntityClass();
+    }
+
+    @Override
+    public void setImportedFileTypeEntityClass(Class<? extends Entity> clazz) {
+        specialEntityPack.setImportedFileTypeEntityClass(clazz);
+    }
+
+    @Override
     public Class<? extends Entity> getUserEntityClass() {
         return specialEntityPack.getUserEntityClass();
     }

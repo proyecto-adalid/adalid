@@ -40,7 +40,7 @@ public class ZipUtils {
 
     private static final Charset CHARSET = StandardCharsets.UTF_8;
 
-    private static final int BUFFER_SIZE = 1024;
+    private static final int BUFFER_SIZE = 1024 * 64;
 
     public static byte[] deflate(String string) throws IOException {
         return StringUtils.isBlank(string) ? null : deflate(string.getBytes(CHARSET));
@@ -61,7 +61,6 @@ public class ZipUtils {
             while (!deflater.finished()) {
                 int n = deflater.deflate(outputBuffer);
                 outputLength += n;
-//              System.out.println("deflated + " + n + " = " + outputLength);
                 outputStream.write(outputBuffer, 0, n);
             }
             outputBytes = outputStream.toByteArray();
@@ -90,7 +89,6 @@ public class ZipUtils {
             while (!inflater.finished()) {
                 int n = inflater.inflate(outputBuffer);
                 outputLength += n;
-//              System.out.println("inflated + " + n + " = " + outputLength);
                 outputStream.write(outputBuffer, 0, n);
             }
             outputBytes = outputStream.toByteArray();

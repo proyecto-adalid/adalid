@@ -75,8 +75,8 @@ public @interface FileReference {
 
     /**
      * max específica el tamaño máximo (en bytes) de los archivos que se pueden cargar. Su valor debe ser un número entero, mayor o igual a 0.
-     * Especifique 0 para permitir la carga de archivos hasta el tamaño máximo permitido por la configuración del servidor de aplicaciones.
-     * Alternativamente, omita el elemento para utilizar el valor predeterminado del atributo. El valor predeterminado es 100.000 (100 KB).
+     * Especifique 0 para permitir la carga de archivos hasta el tamaño máximo permitido por la plataforma (1 GiB). Alternativamente, omita el
+     * elemento para utilizar el valor predeterminado del atributo. El valor predeterminado es 131.072 (128 KiB).
      *
      * @return max
      */
