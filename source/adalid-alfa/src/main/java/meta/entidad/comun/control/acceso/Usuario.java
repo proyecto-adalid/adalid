@@ -62,6 +62,18 @@ public class Usuario extends AbstractPersistentEntity {
     @StringField(maxLength = 128, displayLength = 36)
     public StringProperty passwordUsuario;
 
+    @PropertyField(auditable = Kleenean.FALSE, hidden = Kleenean.TRUE)
+    @StringField(maxLength = 128, displayLength = 36)
+    public StringProperty passwordOriginal;
+
+    @PropertyField(auditable = Kleenean.FALSE, hidden = Kleenean.TRUE)
+    @StringField(maxLength = 128, displayLength = 36)
+    public StringProperty verificador;
+
+    @ColumnField(nullable = Kleenean.FALSE)
+    @PropertyField(auditable = Kleenean.FALSE, hidden = Kleenean.TRUE)
+    public LongProperty milisPasswordOriginal;
+
     @ImageProperty(displayWidth = {144, 96, 72}, displayHeight = {192, 128, 96}, avatarShape = AvatarShape.CIRCLE, avatarDefault = AvatarDefault.USER)
     @PropertyField(responsivePriority = 6, table = Kleenean.TRUE, overlay = Kleenean.TRUE)
     public BinaryProperty octetos;
@@ -76,12 +88,12 @@ public class Usuario extends AbstractPersistentEntity {
     @PropertyField(create = Kleenean.TRUE, update = Kleenean.TRUE)
     public Metodo2fa metodo2fa;
 
+    @PropertyField(auditable = Kleenean.FALSE, hidden = Kleenean.TRUE)
     @StringField(maxLength = 64)
-    @PropertyField(hidden = Kleenean.TRUE)
     public StringProperty codigo2fa;
 
+    @PropertyField(auditable = Kleenean.FALSE, hidden = Kleenean.TRUE)
     @StringField(maxLength = 32)
-    @PropertyField(hidden = Kleenean.TRUE)
     public StringProperty vector2fa;
 
     @ColumnField(calculable = Kleenean.TRUE)
@@ -192,6 +204,8 @@ public class Usuario extends AbstractPersistentEntity {
     protected void settleProperties() {
         super.settleProperties();
         /**/
+        milisPasswordOriginal.setDefaultValue(0);
+        /**/
         numeroTelefonoInteligente.setMobileNumber(true);
         numeroTelefonoInteligente.setSmsNumber(false);
         /**/
@@ -246,6 +260,15 @@ public class Usuario extends AbstractPersistentEntity {
         passwordUsuario.setLocalizedLabel(SPANISH, "contraseña usuario");
         passwordUsuario.setLocalizedShortLabel(ENGLISH, "password");
         passwordUsuario.setLocalizedShortLabel(SPANISH, "contraseña");
+        /**/
+        passwordOriginal.setLocalizedLabel(ENGLISH, "original password");
+        passwordOriginal.setLocalizedLabel(SPANISH, "contraseña original");
+        /**/
+        verificador.setLocalizedLabel(ENGLISH, "CVC");
+        verificador.setLocalizedLabel(SPANISH, "CVC");
+        /**/
+        milisPasswordOriginal.setLocalizedLabel(ENGLISH, "original password timestamp");
+        milisPasswordOriginal.setLocalizedLabel(SPANISH, "timestamp contraseña original");
         /**/
         octetos.setLocalizedLabel(ENGLISH, "portrait");
         octetos.setLocalizedLabel(SPANISH, "retrato");

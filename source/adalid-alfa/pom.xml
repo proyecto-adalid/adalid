@@ -6,7 +6,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.proyecto-adalid</groupId>
     <artifactId>adalid-alfa</artifactId>
-    <version>6.3.0</version><!--adalid-->
+    <version>6.4.0</version><!--adalid-->
     <packaging>jar</packaging>
     <name>adalid-alfa</name>
     <description>Adalid Alfa Library</description>
@@ -46,7 +46,7 @@
             <dependency>
                 <groupId>com.google.cloud</groupId>
                 <artifactId>libraries-bom</artifactId>
-                <version>26.73.0</version><!--com.google.cloud:libraries-bom-->
+                <version>26.79.0</version><!--com.google.cloud:libraries-bom-->
                 <scope>import</scope>
                 <type>pom</type>
             </dependency>
@@ -57,6 +57,10 @@
         <dependency>
             <groupId>com.google.cloud</groupId>
             <artifactId>google-cloud-translate</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
         </dependency>
         <dependency>
             <groupId>commons-collections</groupId>
@@ -91,12 +95,12 @@
         <dependency>
             <groupId>org.apache.maven</groupId>
             <artifactId>maven-artifact</artifactId>
-            <version>3.9.12</version><!--maven-artifact-->
+            <version>3.9.14</version><!--maven-artifact-->
         </dependency>
         <dependency>
             <groupId>org.apache.tika</groupId>
             <artifactId>tika-core</artifactId>
-            <version>3.2.3</version><!--tika-core-->
+            <version>3.3.0</version><!--tika-core-->
         </dependency>
         <dependency>
             <groupId>org.apache.velocity</groupId>
@@ -104,9 +108,20 @@
             <version>1.7</version><!--velocity-->
         </dependency>
         <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>1.83</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
+            <version>1.83</version>
+        </dependency>
+        <dependency>
             <groupId>net.sourceforge.plantuml</groupId>
             <artifactId>plantuml</artifactId>
-            <version>1.2025.10</version><!--plantuml-->
+            <version>1.2026.2</version>
+            <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>org.reflections</groupId>
@@ -117,7 +132,7 @@
         <dependency>
             <groupId>jakarta.xml.bind</groupId>
             <artifactId>jakarta.xml.bind-api</artifactId>
-            <version>4.0.4</version><!--jakarta.xml.bind-api-->
+            <version>4.0.5</version><!--jakarta.xml.bind-api-->
         </dependency>
     </dependencies>
 
@@ -126,7 +141,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.14.1</version><!--maven-compiler-plugin-->
+                <version>3.15.0</version><!--maven-compiler-plugin-->
                 <configuration>
                     <release>${maven.compiler.release}</release>
                     <showDeprecation>true</showDeprecation>
@@ -180,7 +195,7 @@
                     <plugin>
                         <groupId>org.sonatype.central</groupId>
                         <artifactId>central-publishing-maven-plugin</artifactId>
-                        <version>0.9.0</version>
+                        <version>0.10.0</version>
                         <extensions>true</extensions>
                         <configuration>
                             <publishingServerId>central</publishingServerId>
@@ -206,6 +221,13 @@
                                 <goals>
                                     <goal>sign</goal>
                                 </goals>
+                                <configuration>
+                                    <executable>gpg</executable>
+                                    <gpgArguments>
+                                        <arg>--homedir</arg>
+                                        <arg>/home/jrcam/.gnupg</arg>
+                                    </gpgArguments>
+                                </configuration>
                             </execution>
                         </executions>
                     </plugin>

@@ -125,8 +125,9 @@ public class SysCmdRunner extends Utility {
             List<FileNameExtensionFilter> filters = new ArrayList<>();
             if (WINDOWS) {
                 filters.add(new FileNameExtensionFilter("*.bat", "bat"));
+            } else {
+                filters.add(new FileNameExtensionFilter("*.sh", "sh"));
             }
-            filters.add(new FileNameExtensionFilter("*.sh", "sh"));
             command = chooseFile(dir.getAbsolutePath(), filters);
             if (StringUtils.isBlank(command)) {
                 logger.warn("no file selected; execution cancelled");

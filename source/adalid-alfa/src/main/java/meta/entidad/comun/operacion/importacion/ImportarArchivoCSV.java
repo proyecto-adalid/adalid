@@ -9,6 +9,7 @@ package meta.entidad.comun.operacion.importacion;
 import adalid.core.*;
 import adalid.core.annotations.*;
 import adalid.core.enums.*;
+import adalid.core.interfaces.CsvImportOperation;
 import adalid.core.parameters.*;
 
 /**
@@ -16,7 +17,7 @@ import adalid.core.parameters.*;
  */
 @ProcessOperationClass(serviceable = Kleenean.FALSE)
 @OperationClass(access = OperationAccess.PROTECTED, confirmation = Kleenean.TRUE, asynchronous = Kleenean.TRUE)
-public class ImportarArchivoCSV extends ProcessOperation {
+public class ImportarArchivoCSV extends ProcessOperation implements CsvImportOperation {
 
     @Override
     protected void settleAttributes() {
@@ -150,6 +151,13 @@ public class ImportarArchivoCSV extends ProcessOperation {
             + "; 0 para confirmar solo al terminar de procesar todas las líneas del archivo"
         );
         /**/
+    }
+
+    public final CsvImportSettings settings = CsvImportSettings.of();
+
+    @Override
+    public CsvImportSettings getSettings() {
+        return settings;
     }
 
 }

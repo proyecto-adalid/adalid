@@ -30,6 +30,7 @@ import meta.entidad.comun.control.acceso.PaginaEspecial;
 import meta.entidad.comun.control.acceso.RolUsuario;
 import meta.entidad.comun.control.acceso.TipoRestriccionFormatos;
 import meta.entidad.comun.control.acceso.UsuarioModulo;
+import meta.entidad.comun.control.acceso.UsuarioPasskey;
 import meta.entidad.comun.control.acceso.UsuarioPassword;
 
 /**
@@ -46,10 +47,13 @@ import meta.entidad.comun.control.acceso.UsuarioPassword;
 @EntityDetailView(enabled = Kleenean.TRUE)
 @EntityTreeView(enabled = Kleenean.TRUE)
 @EntityConsoleView(enabled = Kleenean.TRUE)
-@EntityTriggers(afterValue = Kleenean.TRUE)
+@EntityHooks(beforePersist = Kleenean.TRUE, beforeMerge = Kleenean.TRUE, beforeRemove = Kleenean.FALSE, builtIn = true)
+@EntityTriggers(afterValue = Kleenean.TRUE, beforeValue = Kleenean.TRUE)
 public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
 
     public static final String STRONG_PASSWORD_VALIDATOR = "strongPasswordValidator";
+
+    private static final String NBSP = "\u00A0"; // para ordenar de operaciones "cambiar"
 
     // <editor-fold defaultstate="collapsed" desc="class constructors">
     public Usuario(Artifact declaringArtifact, Field declaringField) {
@@ -183,6 +187,10 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
     @ColumnField(nullable = Kleenean.FALSE)
     @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE)
     public BooleanProperty confirmarAlFinalizar;
+
+    @EntityCollectionField(access = PropertyAccess.RESTRICTED_READING, create = Kleenean.FALSE, update = Kleenean.FALSE, detail = Kleenean.FALSE)
+    @OneToMany(targetEntity = UsuarioPasskey.class, mappedBy = "usuario", cascade = CascadeType.REFRESH)
+    public EntityCollection passkeys;
 
     @EntityCollectionField(access = PropertyAccess.RESTRICTED_READING, create = Kleenean.FALSE, update = Kleenean.FALSE, detail = Kleenean.FALSE)
     @OneToMany(targetEntity = UsuarioPassword.class, mappedBy = "usuario", cascade = CascadeType.REFRESH)
@@ -475,6 +483,13 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         roles.setLocalizedShortLabel(SPANISH, "roles");
         roles.setLocalizedDescription(ENGLISH, "user role collection");
         roles.setLocalizedDescription(SPANISH, "colección de roles del usuario");
+        /**/
+        passkeys.setLocalizedLabel(ENGLISH, "user passkeys");
+        passkeys.setLocalizedLabel(SPANISH, "passkeys del usuario");
+        passkeys.setLocalizedShortLabel(ENGLISH, "passkeys");
+        passkeys.setLocalizedShortLabel(SPANISH, "passkeys");
+        passkeys.setLocalizedDescription(ENGLISH, "user passkey collection");
+        passkeys.setLocalizedDescription(SPANISH, "colección de passkeys del usuario");
         /**/
         passwords.setLocalizedLabel(ENGLISH, "user passwords");
         passwords.setLocalizedLabel(SPANISH, "passwords del usuario");
@@ -1000,18 +1015,22 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
 
     protected CambiarPreferencias cambiarPreferencias;
 
+    protected CambiarPassword cambiarPassword;
+
+    protected AlterarPassword alterarPassword;
+
+    protected CambiarPasskey cambiarPasskey;
+
     protected CambiarCalendario cambiarCalendario;
 
     protected CambiarCorreo cambiarCorreo;
 
     protected CambiarTelefonos cambiarTelefonos;
 
-    protected CambiarPassword cambiarPassword;
-
-    protected AlterarPassword alterarPassword;
-
+    /* until 23/05/2026
     protected CargarArchivo cargarArchivo;
 
+    /**/
     protected CargarRetrato cargarRetrato;
 
     protected RecortarRetrato recortarRetrato;
@@ -1243,7 +1262,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         }
 
         @InstanceReference
-        protected Usuario usuario;
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
 
         @Override
         protected void settleParameters() {
@@ -1277,7 +1296,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         }
 
         @InstanceReference
-        protected Usuario usuario;
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
 
         @Override
         protected void settleParameters() {
@@ -1311,7 +1330,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         }
 
         @InstanceReference
-        protected Usuario usuario;
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
 
         @Override
         protected void settleParameters() {
@@ -1345,7 +1364,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         }
 
         @InstanceReference
-        protected Usuario usuario;
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
 
         @Override
         protected void settleParameters() {
@@ -1379,7 +1398,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         }
 
         @InstanceReference
-        protected Usuario usuario;
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
 
         @Override
         protected void settleParameters() {
@@ -1413,7 +1432,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         }
 
         @InstanceReference
-        protected Usuario usuario;
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
 
         @Override
         protected void settleParameters() {
@@ -1568,7 +1587,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         }
 
         @InstanceReference
-        protected Usuario usuario;
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
 
         @ParameterField(required = Kleenean.TRUE)
         protected meta.entidad.comun.control.acceso.Usuario supervisor;
@@ -1612,7 +1631,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         }
 
         @InstanceReference
-        protected Usuario usuario;
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
 
         @Override
         protected void settleParameters() {
@@ -1718,7 +1737,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         }
 
         @InstanceReference
-        protected Usuario usuario;
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
 
         @Override
         protected void settleParameters() {
@@ -1967,7 +1986,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
         }
 
         @InstanceReference
-        protected Usuario usuario;
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
 
         @ParameterField
         protected StringParameter tema;
@@ -1993,220 +2012,6 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
             /**/
             preferencias.setLocalizedLabel(ENGLISH, "preferences");
             preferencias.setLocalizedLabel(SPANISH, "preferencias");
-            /**/
-            // </editor-fold>
-        }
-
-    }
-
-    @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 720, dialogHeight = 720)
-    @ProcessOperationClass(builtIn = true)
-    public class CambiarCalendario extends ProcessOperation {
-
-        @Override
-        protected void settleAttributes() {
-            super.settleAttributes();
-            final String NBSP = "\u00A0";
-            // <editor-fold defaultstate="collapsed" desc="localization of CambiarCalendario's attributes">
-            setLocalizedLabel(ENGLISH, "change" + NBSP + "calendar");
-            setLocalizedLabel(SPANISH, "cambiar" + NBSP + "calendario");
-            setLocalizedDescription(ENGLISH, "change user calendar");
-            setLocalizedDescription(SPANISH, "cambiar el calendario del usuario");
-            setLocalizedSuccessMessage(ENGLISH, "calendar successfully updated");
-            setLocalizedSuccessMessage(SPANISH, "calendario actualizado con éxito");
-            // </editor-fold>
-        }
-
-        @InstanceReference
-        protected meta.entidad.comun.control.acceso.Usuario usuario;
-
-        @EmbeddedDocument
-        @ParameterField(required = Kleenean.TRUE, linkedField = "calendario")
-        protected GoogleCalendarParameter calendario;
-
-        @Override
-        protected void settleParameters() {
-            super.settleParameters();
-            // <editor-fold defaultstate="collapsed" desc="localization of CambiarCalendario's parameters">
-            /**/
-            usuario.setLocalizedLabel(ENGLISH, "user");
-            usuario.setLocalizedLabel(SPANISH, "usuario");
-            usuario.setLocalizedDescription(ENGLISH, "Code of the user you want to assign a new calendar; "
-                + "it is a required field and has no default value");
-            usuario.setLocalizedDescription(SPANISH, "Código del usuario al que desea asignar un nuevo calendario; "
-                + "es un dato obligatorio y no tiene valor por omisión");
-            /**/
-            calendario.setLocalizedLabel(ENGLISH, "calendar");
-            calendario.setLocalizedLabel(ENGLISH, "calendario");
-            /**/
-            // </editor-fold>
-        }
-
-    }
-
-    @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 720, dialogHeight = 720)
-    @ProcessOperationClass(builtIn = true)
-    public class CambiarCorreo extends ProcessOperation {
-
-        @Override
-        protected void settleAttributes() {
-            super.settleAttributes();
-            // <editor-fold defaultstate="collapsed" desc="localization of CambiarCorreo's attributes">
-            setLocalizedLabel(ENGLISH, "change e-mail");
-            setLocalizedLabel(SPANISH, "cambiar correo");
-            setLocalizedDescription(ENGLISH, "change user e-mail");
-            setLocalizedDescription(SPANISH, "cambiar el correo electrónico del usuario");
-            setLocalizedSuccessMessage(ENGLISH, "e-mail successfully updated");
-            setLocalizedSuccessMessage(SPANISH, "correo actualizado con éxito");
-            // </editor-fold>
-        }
-
-        @InstanceReference
-        protected meta.entidad.comun.control.acceso.Usuario usuario;
-
-        @PasswordField(autoComplete = AutoComplete.OFF, feedback = Kleenean.FALSE, ignoreLastPass = Kleenean.TRUE, redisplay = Kleenean.FALSE, toggleMask = Kleenean.TRUE)
-        @ParameterField(auditable = Kleenean.FALSE, required = Kleenean.TRUE)
-        @StringField(maxLength = 128, displayLength = 36)
-        protected StringParameter password;
-
-        @ParameterField(required = Kleenean.TRUE)
-        protected EmailAddressParameter nuevoCorreo;
-
-        @ParameterField(required = Kleenean.TRUE)
-        protected EmailAddressParameter confirmacionCorreo;
-
-        @Override
-        protected void settleParameters() {
-            super.settleParameters();
-            // <editor-fold defaultstate="collapsed" desc="localization of CambiarCorreo's parameters">
-            /**/
-            usuario.setLocalizedLabel(ENGLISH, "user");
-            usuario.setLocalizedLabel(SPANISH, "usuario");
-            usuario.setLocalizedDescription(ENGLISH, "Code of the user you want to assign a new e-mail; "
-                + "it is a required field and has no default value");
-            usuario.setLocalizedDescription(SPANISH, "Código del usuario al que desea asignar un nuevo correo electrónico; "
-                + "es un dato obligatorio y no tiene valor por omisión");
-            /**/
-            password.setLocalizedLabel(ENGLISH, "password");
-            password.setLocalizedLabel(SPANISH, "contraseña");
-            password.setLocalizedDescription(ENGLISH, "The user's current password; "
-                + "it is a required field and has no default value");
-            password.setLocalizedDescription(SPANISH, "La contraseña actual del usuario; "
-                + "es un dato obligatorio y no tiene valor por omisión");
-            /**/
-            nuevoCorreo.setLocalizedLabel(ENGLISH, "new e-mail");
-            nuevoCorreo.setLocalizedLabel(SPANISH, "nuevo correo");
-            nuevoCorreo.setLocalizedDescription(ENGLISH, "The new e-mail must be a string of up to 254 characters; "
-                + "it is a required field and has no default value");
-            nuevoCorreo.setLocalizedDescription(SPANISH, "El nuevo correo debe ser una secuencia de hasta 254 caracteres; "
-                + "es un dato obligatorio y no tiene valor por omisión");
-            /**/
-            confirmacionCorreo.setLocalizedLabel(ENGLISH, "e-mail confirmation");
-            confirmacionCorreo.setLocalizedLabel(SPANISH, "confirmación del correo");
-            confirmacionCorreo.setLocalizedDescription(ENGLISH, "The e-mail confirmation must match the new e-mail; "
-                + "it is a required field and has no default value");
-            confirmacionCorreo.setLocalizedDescription(SPANISH, "La confirmación del correo debe coincidir con el nuevo correo; "
-                + "es un dato obligatorio y no tiene valor por omisión");
-            /**/
-            confirmacionCorreo.setLocalizedModifyingFilterTag(ENGLISH, "new e-mail is not null");
-            confirmacionCorreo.setLocalizedModifyingFilterTag(SPANISH, "el nuevo correo tiene valor");
-            confirmacionCorreo.setLocalizedRequiringFilterTag(ENGLISH, "new e-mail is not null");
-            confirmacionCorreo.setLocalizedRequiringFilterTag(SPANISH, "el nuevo correo tiene valor");
-            confirmacionCorreo.setLocalizedNullifyingFilterTag(ENGLISH, "new e-mail is null");
-            confirmacionCorreo.setLocalizedNullifyingFilterTag(SPANISH, "el nuevo correo no tiene valor");
-            /**/
-            // </editor-fold>
-        }
-
-        Check check101;
-
-        @Override
-        protected void settleExpressions() {
-            super.settleExpressions();
-            check101 = usuario.tipoUsuario.isEqualTo(usuario.tipoUsuario.Local);
-            check101.setLocalizedDescription(ENGLISH, "the user is a local user");
-            check101.setLocalizedDescription(SPANISH, "el usuario es un usuario local");
-            check101.setLocalizedErrorMessage(ENGLISH, "the user is not a local user");
-            check101.setLocalizedErrorMessage(SPANISH, "el usuario no es un usuario local");
-        }
-
-    }
-
-    @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 720, dialogHeight = 720)
-    @ProcessOperationClass(builtIn = true)
-    public class CambiarTelefonos extends ProcessOperation {
-
-        @Override
-        protected void settleAttributes() {
-            super.settleAttributes();
-            // <editor-fold defaultstate="collapsed" desc="localization of CambiarTelefonos's attributes">
-            setLocalizedLabel(ENGLISH, "change phone numbers");
-            setLocalizedLabel(SPANISH, "cambiar teléfonos");
-            setLocalizedDescription(ENGLISH, "change user phone numbers");
-            setLocalizedDescription(SPANISH, "cambiar los números telefónicos del usuario");
-            setLocalizedSuccessMessage(ENGLISH, "phone numbers successfully updated");
-            setLocalizedSuccessMessage(SPANISH, "números telefónicos actualizados con éxito");
-            // </editor-fold>
-        }
-
-        @InstanceReference
-        protected meta.entidad.comun.control.acceso.Usuario usuario;
-
-        @PasswordField(autoComplete = AutoComplete.OFF, feedback = Kleenean.FALSE, ignoreLastPass = Kleenean.TRUE, redisplay = Kleenean.FALSE, toggleMask = Kleenean.TRUE)
-        @ParameterField(auditable = Kleenean.FALSE, required = Kleenean.TRUE)
-        @StringField(maxLength = 128, displayLength = 36)
-        protected StringParameter password;
-
-        @ParameterField(required = Kleenean.FALSE)
-        protected InternationalSmartphoneNumberParameter numeroTelefonoInteligente;
-
-        @ParameterField(required = Kleenean.FALSE)
-        protected InternationalPhoneNumberParameter numeroTelefonoMovil;
-
-        @Override
-        protected void settleParameters() {
-            super.settleParameters();
-            // <editor-fold defaultstate="collapsed" desc="localization of CambiarTelefonos's parameters">
-            /**/
-            usuario.setLocalizedLabel(ENGLISH, "user");
-            usuario.setLocalizedLabel(SPANISH, "usuario");
-            usuario.setLocalizedDescription(ENGLISH, "Code of the user you want to assign new phone numbers; "
-                + "it is a required field and has no default value");
-            usuario.setLocalizedDescription(SPANISH, "Código del usuario al que desea asignar nuevos números telefónicos; "
-                + "es un dato obligatorio y no tiene valor por omisión");
-            /**/
-            password.setLocalizedLabel(ENGLISH, "password");
-            password.setLocalizedLabel(SPANISH, "contraseña");
-            password.setLocalizedDescription(ENGLISH, "The user's current password; "
-                + "it is a required field and has no default value");
-            password.setLocalizedDescription(SPANISH, "La contraseña actual del usuario; "
-                + "es un dato obligatorio y no tiene valor por omisión");
-            /**/
-            numeroTelefonoInteligente.setMobileNumber(true);
-            numeroTelefonoInteligente.setSmsNumber(false);
-            numeroTelefonoInteligente.setInitialValue(usuario.numeroTelefonoInteligente);
-            /**/
-            numeroTelefonoInteligente.setLocalizedLabel(ENGLISH, "WhatsApp phone number");
-            numeroTelefonoInteligente.setLocalizedLabel(SPANISH, "número de teléfono WhatsApp");
-            numeroTelefonoInteligente.setLocalizedShortLabel(ENGLISH, "WhatsApp number");
-            numeroTelefonoInteligente.setLocalizedShortLabel(SPANISH, "número WhatsApp");
-            numeroTelefonoInteligente.setLocalizedDescription(ENGLISH, "mobile phone number capable of running WhatsApp; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
-            numeroTelefonoInteligente.setLocalizedDescription(SPANISH, "número de teléfono móvil capaz de ejecutar WhatsApp; " + PHONE_REGEX_SPANISH_DESCRIPTION);
-            numeroTelefonoInteligente.setLocalizedShortDescription(ENGLISH, "mobile phone number capable of running WhatsApp; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
-            numeroTelefonoInteligente.setLocalizedShortDescription(SPANISH, "número de teléfono móvil capaz de ejecutar WhatsApp; " + PHONE_REGEX_SPANISH_DESCRIPTION);
-            /**/
-            numeroTelefonoMovil.setMobileNumber(true);
-            numeroTelefonoMovil.setInitialValue(usuario.numeroTelefonoMovil);
-            numeroTelefonoMovil.setDefaultValue(numeroTelefonoInteligente);
-            /**/
-            numeroTelefonoMovil.setLocalizedLabel(ENGLISH, "SMS phone number");
-            numeroTelefonoMovil.setLocalizedLabel(SPANISH, "número de teléfono SMS");
-            numeroTelefonoMovil.setLocalizedShortLabel(ENGLISH, "SMS number");
-            numeroTelefonoMovil.setLocalizedShortLabel(SPANISH, "número SMS");
-            numeroTelefonoMovil.setLocalizedDescription(ENGLISH, "mobile phone number capable of receiving SMS messages; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
-            numeroTelefonoMovil.setLocalizedDescription(SPANISH, "número de teléfono móvil capaz de recibir mensajes SMS; " + PHONE_REGEX_SPANISH_DESCRIPTION);
-            numeroTelefonoMovil.setLocalizedShortDescription(ENGLISH, "mobile phone number capable of receiving SMS messages; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
-            numeroTelefonoMovil.setLocalizedShortDescription(SPANISH, "número de teléfono móvil capaz de recibir mensajes SMS; " + PHONE_REGEX_SPANISH_DESCRIPTION);
             /**/
             // </editor-fold>
         }
@@ -2435,6 +2240,276 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
 
     }
 
+    @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 720, dialogHeight = 720)
+    @ProcessOperationClass(builtIn = true)
+    public class CambiarPasskey extends ProcessOperation {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            setLocalizedLabel(ENGLISH, "change/add passkey");
+            setLocalizedLabel(SPANISH, "cambiar/agregar passkey");
+            setLocalizedSuccessMessage(ENGLISH, "the passkey registration was successfully requested");
+            setLocalizedSuccessMessage(SPANISH, "el registro de la passkey fue solicitada con éxito");
+            setLocalizedDescription(ENGLISH, "Initiates the registration process to change or add a passkey "
+                + "for the current user, enabling passwordless authentication.");
+            setLocalizedDescription(SPANISH, "Inicia el proceso de registro para cambiar o crear una passkey "
+                + "para el usuario actual, permitiendo la autenticación sin contraseña.");
+        }
+
+        @InstanceReference
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
+
+        @PasswordField(autoComplete = AutoComplete.OFF, feedback = Kleenean.FALSE, ignoreLastPass = Kleenean.TRUE, redisplay = Kleenean.FALSE, toggleMask = Kleenean.TRUE)
+        @ParameterField(auditable = Kleenean.FALSE, required = Kleenean.TRUE)
+        @StringField(maxLength = 128, displayLength = 36)
+        protected StringParameter password;
+
+        @ParameterField(required = Kleenean.TRUE)
+        @StringField(maxLength = 100)
+        protected StringParameter nombreDispositivo;
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            /**/
+            usuario.setLocalizedLabel(ENGLISH, "user");
+            usuario.setLocalizedLabel(SPANISH, "usuario");
+            usuario.setLocalizedDescription(ENGLISH, "Code of the user you want to change or add a passkey; "
+                + "it is a required field and has no default value");
+            usuario.setLocalizedDescription(SPANISH, "Código del usuario al que desea cambiar o agregar una passkey; "
+                + "es un dato obligatorio y no tiene valor por omisión");
+            /**/
+            password.setLocalizedLabel(ENGLISH, "password");
+            password.setLocalizedLabel(SPANISH, "contraseña");
+            password.setLocalizedDescription(ENGLISH, "The user's current password; "
+                + "it is a required field and has no default value");
+            password.setLocalizedDescription(SPANISH, "La contraseña actual del usuario; "
+                + "es un dato obligatorio y no tiene valor por omisión");
+            /**/
+            nombreDispositivo.setLocalizedLabel(ENGLISH, "device name");
+            nombreDispositivo.setLocalizedLabel(SPANISH, "nombre del dispositivo");
+            nombreDispositivo.setLocalizedDescription(ENGLISH, "Friendly name assigned to identify this device");
+            nombreDispositivo.setLocalizedDescription(SPANISH, "Nombre descriptivo asignado para identificar este dispositivo");
+            /**/
+        }
+
+    }
+
+    @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 720, dialogHeight = 720)
+    @ProcessOperationClass(builtIn = true)
+    public class CambiarCalendario extends ProcessOperation {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            // <editor-fold defaultstate="collapsed" desc="localization of CambiarCalendario's attributes">
+            setLocalizedLabel(ENGLISH, "change" + NBSP + "calendar");
+            setLocalizedLabel(SPANISH, "cambiar" + NBSP + "calendario");
+            setLocalizedDescription(ENGLISH, "change user calendar");
+            setLocalizedDescription(SPANISH, "cambiar el calendario del usuario");
+            setLocalizedSuccessMessage(ENGLISH, "calendar successfully updated");
+            setLocalizedSuccessMessage(SPANISH, "calendario actualizado con éxito");
+            // </editor-fold>
+        }
+
+        @InstanceReference
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
+
+        @EmbeddedDocument
+        @ParameterField(required = Kleenean.TRUE, linkedField = "calendario")
+        protected GoogleCalendarParameter calendario;
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            // <editor-fold defaultstate="collapsed" desc="localization of CambiarCalendario's parameters">
+            /**/
+            usuario.setLocalizedLabel(ENGLISH, "user");
+            usuario.setLocalizedLabel(SPANISH, "usuario");
+            usuario.setLocalizedDescription(ENGLISH, "Code of the user you want to assign a new calendar; "
+                + "it is a required field and has no default value");
+            usuario.setLocalizedDescription(SPANISH, "Código del usuario al que desea asignar un nuevo calendario; "
+                + "es un dato obligatorio y no tiene valor por omisión");
+            /**/
+            calendario.setLocalizedLabel(ENGLISH, "calendar");
+            calendario.setLocalizedLabel(ENGLISH, "calendario");
+            /**/
+            // </editor-fold>
+        }
+
+    }
+
+    @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 720, dialogHeight = 720)
+    @ProcessOperationClass(builtIn = true)
+    public class CambiarCorreo extends ProcessOperation {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            // <editor-fold defaultstate="collapsed" desc="localization of CambiarCorreo's attributes">
+            setLocalizedLabel(ENGLISH, "change" + NBSP + "e-mail");
+            setLocalizedLabel(SPANISH, "cambiar" + NBSP + "correo");
+            setLocalizedDescription(ENGLISH, "change user e-mail");
+            setLocalizedDescription(SPANISH, "cambiar el correo electrónico del usuario");
+            setLocalizedSuccessMessage(ENGLISH, "e-mail successfully updated");
+            setLocalizedSuccessMessage(SPANISH, "correo actualizado con éxito");
+            // </editor-fold>
+        }
+
+        @InstanceReference
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
+
+        @PasswordField(autoComplete = AutoComplete.OFF, feedback = Kleenean.FALSE, ignoreLastPass = Kleenean.TRUE, redisplay = Kleenean.FALSE, toggleMask = Kleenean.TRUE)
+        @ParameterField(auditable = Kleenean.FALSE, required = Kleenean.TRUE)
+        @StringField(maxLength = 128, displayLength = 36)
+        protected StringParameter password;
+
+        @ParameterField(required = Kleenean.TRUE)
+        protected EmailAddressParameter nuevoCorreo;
+
+        @ParameterField(required = Kleenean.TRUE)
+        protected EmailAddressParameter confirmacionCorreo;
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            // <editor-fold defaultstate="collapsed" desc="localization of CambiarCorreo's parameters">
+            /**/
+            usuario.setLocalizedLabel(ENGLISH, "user");
+            usuario.setLocalizedLabel(SPANISH, "usuario");
+            usuario.setLocalizedDescription(ENGLISH, "Code of the user you want to assign a new e-mail; "
+                + "it is a required field and has no default value");
+            usuario.setLocalizedDescription(SPANISH, "Código del usuario al que desea asignar un nuevo correo electrónico; "
+                + "es un dato obligatorio y no tiene valor por omisión");
+            /**/
+            password.setLocalizedLabel(ENGLISH, "password");
+            password.setLocalizedLabel(SPANISH, "contraseña");
+            password.setLocalizedDescription(ENGLISH, "The user's current password; "
+                + "it is a required field and has no default value");
+            password.setLocalizedDescription(SPANISH, "La contraseña actual del usuario; "
+                + "es un dato obligatorio y no tiene valor por omisión");
+            /**/
+            nuevoCorreo.setLocalizedLabel(ENGLISH, "new e-mail");
+            nuevoCorreo.setLocalizedLabel(SPANISH, "nuevo correo");
+            nuevoCorreo.setLocalizedDescription(ENGLISH, "The new e-mail must be a string of up to 254 characters; "
+                + "it is a required field and has no default value");
+            nuevoCorreo.setLocalizedDescription(SPANISH, "El nuevo correo debe ser una secuencia de hasta 254 caracteres; "
+                + "es un dato obligatorio y no tiene valor por omisión");
+            /**/
+            confirmacionCorreo.setLocalizedLabel(ENGLISH, "e-mail confirmation");
+            confirmacionCorreo.setLocalizedLabel(SPANISH, "confirmación del correo");
+            confirmacionCorreo.setLocalizedDescription(ENGLISH, "The e-mail confirmation must match the new e-mail; "
+                + "it is a required field and has no default value");
+            confirmacionCorreo.setLocalizedDescription(SPANISH, "La confirmación del correo debe coincidir con el nuevo correo; "
+                + "es un dato obligatorio y no tiene valor por omisión");
+            /**/
+            confirmacionCorreo.setLocalizedModifyingFilterTag(ENGLISH, "new e-mail is not null");
+            confirmacionCorreo.setLocalizedModifyingFilterTag(SPANISH, "el nuevo correo tiene valor");
+            confirmacionCorreo.setLocalizedRequiringFilterTag(ENGLISH, "new e-mail is not null");
+            confirmacionCorreo.setLocalizedRequiringFilterTag(SPANISH, "el nuevo correo tiene valor");
+            confirmacionCorreo.setLocalizedNullifyingFilterTag(ENGLISH, "new e-mail is null");
+            confirmacionCorreo.setLocalizedNullifyingFilterTag(SPANISH, "el nuevo correo no tiene valor");
+            /**/
+            // </editor-fold>
+        }
+
+        Check check101;
+
+        @Override
+        protected void settleExpressions() {
+            super.settleExpressions();
+            check101 = usuario.tipoUsuario.isEqualTo(usuario.tipoUsuario.Local);
+            check101.setLocalizedDescription(ENGLISH, "the user is a local user");
+            check101.setLocalizedDescription(SPANISH, "el usuario es un usuario local");
+            check101.setLocalizedErrorMessage(ENGLISH, "the user is not a local user");
+            check101.setLocalizedErrorMessage(SPANISH, "el usuario no es un usuario local");
+        }
+
+    }
+
+    @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 720, dialogHeight = 720)
+    @ProcessOperationClass(builtIn = true)
+    public class CambiarTelefonos extends ProcessOperation {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            // <editor-fold defaultstate="collapsed" desc="localization of CambiarTelefonos's attributes">
+            setLocalizedLabel(ENGLISH, "change" + NBSP + "phone numbers");
+            setLocalizedLabel(SPANISH, "cambiar" + NBSP + "teléfonos");
+            setLocalizedDescription(ENGLISH, "change user phone numbers");
+            setLocalizedDescription(SPANISH, "cambiar los números telefónicos del usuario");
+            setLocalizedSuccessMessage(ENGLISH, "phone numbers successfully updated");
+            setLocalizedSuccessMessage(SPANISH, "números telefónicos actualizados con éxito");
+            // </editor-fold>
+        }
+
+        @InstanceReference
+        protected meta.entidad.comun.control.acceso.Usuario usuario;
+
+        @PasswordField(autoComplete = AutoComplete.OFF, feedback = Kleenean.FALSE, ignoreLastPass = Kleenean.TRUE, redisplay = Kleenean.FALSE, toggleMask = Kleenean.TRUE)
+        @ParameterField(auditable = Kleenean.FALSE, required = Kleenean.TRUE)
+        @StringField(maxLength = 128, displayLength = 36)
+        protected StringParameter password;
+
+        @ParameterField(required = Kleenean.FALSE)
+        protected InternationalSmartphoneNumberParameter numeroTelefonoInteligente;
+
+        @ParameterField(required = Kleenean.FALSE)
+        protected InternationalPhoneNumberParameter numeroTelefonoMovil;
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            // <editor-fold defaultstate="collapsed" desc="localization of CambiarTelefonos's parameters">
+            /**/
+            usuario.setLocalizedLabel(ENGLISH, "user");
+            usuario.setLocalizedLabel(SPANISH, "usuario");
+            usuario.setLocalizedDescription(ENGLISH, "Code of the user you want to assign new phone numbers; "
+                + "it is a required field and has no default value");
+            usuario.setLocalizedDescription(SPANISH, "Código del usuario al que desea asignar nuevos números telefónicos; "
+                + "es un dato obligatorio y no tiene valor por omisión");
+            /**/
+            password.setLocalizedLabel(ENGLISH, "password");
+            password.setLocalizedLabel(SPANISH, "contraseña");
+            password.setLocalizedDescription(ENGLISH, "The user's current password; "
+                + "it is a required field and has no default value");
+            password.setLocalizedDescription(SPANISH, "La contraseña actual del usuario; "
+                + "es un dato obligatorio y no tiene valor por omisión");
+            /**/
+            numeroTelefonoInteligente.setMobileNumber(true);
+            numeroTelefonoInteligente.setSmsNumber(false);
+            numeroTelefonoInteligente.setInitialValue(usuario.numeroTelefonoInteligente);
+            /**/
+            numeroTelefonoInteligente.setLocalizedLabel(ENGLISH, "WhatsApp phone number");
+            numeroTelefonoInteligente.setLocalizedLabel(SPANISH, "número de teléfono WhatsApp");
+            numeroTelefonoInteligente.setLocalizedShortLabel(ENGLISH, "WhatsApp number");
+            numeroTelefonoInteligente.setLocalizedShortLabel(SPANISH, "número WhatsApp");
+            numeroTelefonoInteligente.setLocalizedDescription(ENGLISH, "mobile phone number capable of running WhatsApp; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
+            numeroTelefonoInteligente.setLocalizedDescription(SPANISH, "número de teléfono móvil capaz de ejecutar WhatsApp; " + PHONE_REGEX_SPANISH_DESCRIPTION);
+            numeroTelefonoInteligente.setLocalizedShortDescription(ENGLISH, "mobile phone number capable of running WhatsApp; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
+            numeroTelefonoInteligente.setLocalizedShortDescription(SPANISH, "número de teléfono móvil capaz de ejecutar WhatsApp; " + PHONE_REGEX_SPANISH_DESCRIPTION);
+            /**/
+            numeroTelefonoMovil.setMobileNumber(true);
+            numeroTelefonoMovil.setInitialValue(usuario.numeroTelefonoMovil);
+            numeroTelefonoMovil.setDefaultValue(numeroTelefonoInteligente);
+            /**/
+            numeroTelefonoMovil.setLocalizedLabel(ENGLISH, "SMS phone number");
+            numeroTelefonoMovil.setLocalizedLabel(SPANISH, "número de teléfono SMS");
+            numeroTelefonoMovil.setLocalizedShortLabel(ENGLISH, "SMS number");
+            numeroTelefonoMovil.setLocalizedShortLabel(SPANISH, "número SMS");
+            numeroTelefonoMovil.setLocalizedDescription(ENGLISH, "mobile phone number capable of receiving SMS messages; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
+            numeroTelefonoMovil.setLocalizedDescription(SPANISH, "número de teléfono móvil capaz de recibir mensajes SMS; " + PHONE_REGEX_SPANISH_DESCRIPTION);
+            numeroTelefonoMovil.setLocalizedShortDescription(ENGLISH, "mobile phone number capable of receiving SMS messages; " + PHONE_REGEX_ENGLISH_DESCRIPTION);
+            numeroTelefonoMovil.setLocalizedShortDescription(SPANISH, "número de teléfono móvil capaz de recibir mensajes SMS; " + PHONE_REGEX_SPANISH_DESCRIPTION);
+            /**/
+            // </editor-fold>
+        }
+
+    }
+
+    /* until 23/05/2026
     @OperationClass(access = OperationAccess.PRIVATE)
     @ProcessOperationClass(builtIn = true)
     public class CargarArchivo extends ProcessOperation {
@@ -2467,7 +2542,6 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
                 + "it is a required field and has no default value");
             usuario.setLocalizedDescription(SPANISH, "Código del usuario cuyo archivo desea cargar; "
                 + "es un dato obligatorio y no tiene valor por omisión");
-            /**/
             archivo.setLocalizedLabel(ENGLISH, "file");
             archivo.setLocalizedLabel(SPANISH, "archivo");
             // </editor-fold>
@@ -2475,6 +2549,7 @@ public class Usuario extends meta.entidad.comun.control.acceso.Usuario {
 
     }
 
+    /**/
     @OperationClass(access = OperationAccess.PRIVATE, dialogWidth = 800, dialogHeight = 720)
     @ProcessOperationClass(builtIn = true)
     public class CargarRetrato extends ProcessOperation {

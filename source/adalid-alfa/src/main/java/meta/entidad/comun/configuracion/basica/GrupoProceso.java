@@ -87,8 +87,6 @@ public class GrupoProceso extends AbstractPersistentEntity {
     @StringField(maxLength = 200)
     public StringProperty nombreFuncion;
 
-    protected Cancelar cancelar;
-
     @Override
     protected void settleAttributes() {
         super.settleAttributes();
@@ -197,7 +195,8 @@ public class GrupoProceso extends AbstractPersistentEntity {
         /**/
     }
 
-    // <editor-fold defaultstate="collapsed" desc="Operations">
+    protected Cancelar cancelar;
+
     @OperationClass(confirmation = Kleenean.TRUE)
     @ProcessOperationClass
     public class Cancelar extends ProcessOperation {
@@ -236,6 +235,5 @@ public class GrupoProceso extends AbstractPersistentEntity {
         }
 
     }
-    // </editor-fold>
 
 }

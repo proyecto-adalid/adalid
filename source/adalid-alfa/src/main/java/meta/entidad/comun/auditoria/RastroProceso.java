@@ -96,6 +96,15 @@ public class RastroProceso extends AbstractPersistentEntity {
     @StringField(maxLength = 40) // IPv4: Máximo de 15 caracteres (con puntos incluidos); IPv6: Máximo de 39 caracteres (con dos puntos incluidos)
     public StringProperty direccionIp;
 
+    @ColumnField(nullable = Kleenean.TRUE)
+    @PropertyField(table = Kleenean.FALSE, hiddenWhenNull = Kleenean.TRUE)
+    @StringField(maxLength = Constants.DEFAULT_URL_PROPERTY_MAX_LENGTH)
+    public StringProperty localizador;
+
+    @PropertyField(auditable = Kleenean.FALSE, hidden = Kleenean.TRUE)
+    @StringField(maxLength = 128, displayLength = 36)
+    public StringProperty verificador;
+
 //  20171213: remove foreign-key referring to Funcion
 //  @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
     @ManyToOne(navigability = Navigability.UNIDIRECTIONAL, view = MasterDetailView.NONE)
@@ -484,6 +493,14 @@ public class RastroProceso extends AbstractPersistentEntity {
         direccionIp.setLocalizedLabel(ENGLISH, "IP");
         direccionIp.setLocalizedLabel(SPANISH, "IP");
         /**/
+        localizador.setLocalizedDescription(ENGLISH, "request URI/URL");
+        localizador.setLocalizedDescription(SPANISH, "URI/URL de la solicitud");
+        localizador.setLocalizedLabel(ENGLISH, "URI/URL");
+        localizador.setLocalizedLabel(SPANISH, "URI/URL");
+        /**/
+        verificador.setLocalizedLabel(ENGLISH, "CVC");
+        verificador.setLocalizedLabel(SPANISH, "CVC");
+        /**/
         funcion.setLocalizedLabel(ENGLISH, "function");
         funcion.setLocalizedLabel(SPANISH, "función");
         /**/
@@ -738,7 +755,7 @@ public class RastroProceso extends AbstractPersistentEntity {
             usuario, funcion, // 4
             codigoClaseRecursoValor, nombreClaseRecursoValor, codigoRecurso, nombreRecurso, // 4
             condicionEjeFun, codigoError, descripcionError, severidadMensaje, // 4
-            archivosCargados, nombreArchivo, direccionIp // 2
+            archivosCargados, nombreArchivo, direccionIp, localizador // 4
         );
         /**/
         tab120.newTabField(codigoUsuario, nombreUsuario, codigoFuncion, nombreFuncion, descripcionFuncion, paginaFuncion, tipoFuncion, tipoRastroFun, // 7

@@ -13,6 +13,7 @@
 package adalid.jee2.meta.proyecto.base;
 
 import adalid.commons.util.*;
+import adalid.commons.velocity.*;
 import adalid.core.*;
 import adalid.core.enums.*;
 import adalid.core.interfaces.*;
@@ -227,7 +228,11 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     private final List<String> _predefinedHeaderBannerNames = new ArrayList<>();
 
+    protected final AutoPreserve autoPreserve = new AutoPreserve();
+
     protected final StrongPasswordValidatorRules strongPasswordValidatorRules = new StrongPasswordValidatorRules();
+
+    protected final JobSchedule nativeProcessMonitorSchedule = new JobSchedule("nativeProcessMonitorSchedule");
 
     protected final JobSchedule taskNotifierSchedule = new JobSchedule("taskNotifierSchedule");
 
@@ -390,10 +395,14 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
     }
 
     private void initializeJobSchedules() {
+        addJobSchedule(nativeProcessMonitorSchedule);
         addJobSchedule(taskNotifierSchedule);
         addJobSchedule(dailyProcessSchedule);
         addJobSchedule(weeklyProcessSchedule);
         addJobSchedule(monthlyProcessSchedule);
+//      @Schedule(hour = "*", minute = "*/10", persistent = false) // cada 10 minutos
+        nativeProcessMonitorSchedule.hour = "*";
+        nativeProcessMonitorSchedule.minute = "*/10";
 //      @Schedule(hour = "*", minute = "*/15", persistent = false) // cada cuarto de hora
         taskNotifierSchedule.hour = "*";
         taskNotifierSchedule.minute = "*/15";
@@ -496,6 +505,10 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     private int _twoFactorVerificationTimeout = 2;
 
+    private boolean _showDeprecation, _showWarnings;
+
+    private boolean _lintDeprecation, _lintUnchecked;
+
     private boolean _multiApplication;
 
     private boolean _flushAfterEachInsert = true;
@@ -548,6 +561,12 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     private boolean _projectChangeOwnPhoneEnabled = true;
 
+    private boolean _projectChangeOwnCalendarEnabled = true;
+
+    private boolean _projectChangeOwnPasskeyEnabled = true;
+
+    private boolean _projectPasskeyLoginEnabled = true;
+
     private boolean _exporterShellEnabled;
 
     private boolean _reporterShellEnabled;
@@ -569,6 +588,12 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
     private boolean _requireClientCertificateEnabled;
 
     private boolean _validClientCertificateSubFor2FAEnabled;
+
+    private boolean _clientCertificateLoggingEnabled;
+
+    private GoogleSignInAccess _webGoogleSignIn = GoogleSignInAccess.GOOGLE_AND_LOCAL_USERS;
+
+    private GoogleSignInAccess _webApiGoogleSignIn = GoogleSignInAccess.GOOGLE_AND_LOCAL_USERS;
 
     private WebLoginAuthMethod _webAuthMethod;
 
@@ -902,6 +927,38 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
         _projectFilterSnippetPath = StringUtils.trimToNull(path);
     }
 
+    public boolean isShowDeprecation() {
+        return _showDeprecation;
+    }
+
+    public void setShowDeprecation(boolean show) {
+        _showDeprecation = show;
+    }
+
+    public boolean isShowWarnings() {
+        return _showWarnings;
+    }
+
+    public void setShowWarnings(boolean show) {
+        _showWarnings = show;
+    }
+
+    public boolean isLintDeprecation() {
+        return _lintDeprecation;
+    }
+
+    public void setLintDeprecation(boolean lint) {
+        _lintDeprecation = lint;
+    }
+
+    public boolean isLintUnchecked() {
+        return _lintUnchecked;
+    }
+
+    public void setLintUnchecked(boolean lint) {
+        _lintUnchecked = lint;
+    }
+
     /**
      * @return the single-application project indicator
      */
@@ -1172,13 +1229,43 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     /**
      * El método setGoogleSignInEnabled se utiliza para especificar si el proyecto generado permite, o no, el acceso con Google. El valor
-     * predeterminado de esta propiedad es false (no se permite el acceso con Google). Este atributo solo se utiliza si el tipo de dominio de
+     * predeterminado de esta propiedad es false (no se permite el acceso con Google). Este atributo es utilizado solo si el tipo de dominio de
      * seguridad del proyecto es JDBC.
      *
      * @param enabled true, si el proyecto generado permite el acceso con Google; de lo contrario false.
      */
     public void setGoogleSignInEnabled(boolean enabled) {
         _googleSignInEnabled = enabled;
+    }
+
+    /**
+     * @return true if Google Sign-In should be enabled for the web module; false otherwise
+     */
+    public boolean isWebGoogleSignInEnabled() {
+        GoogleSignInAccess policy = getWebGoogleSignIn();
+        return policy != null && policy != GoogleSignInAccess.NOBODY;
+    }
+
+    /**
+     * @return true if Google Sign-In should be disabled for the web module; false otherwise
+     */
+    public boolean isWebGoogleSignInDisabled() {
+        return !isWebGoogleSignInEnabled();
+    }
+
+    /**
+     * @return true if Google Sign-In should be enabled for the web api module; false otherwise
+     */
+    public boolean isWebApiGoogleSignInEnabled() {
+        GoogleSignInAccess policy = getWebApiGoogleSignIn();
+        return policy != null && policy != GoogleSignInAccess.NOBODY;
+    }
+
+    /**
+     * @return true if Google Sign-In should be disabled for the web api module; false otherwise
+     */
+    public boolean isWebApiGoogleSignInDisabled() {
+        return !isWebApiGoogleSignInEnabled();
     }
 
     /**
@@ -1389,7 +1476,7 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
     /**
      * El método setProjectAssignNewPasswordEnabled se utiliza para especificar si el proyecto generado debe tener habilitada, o no, la función de
      * asignación de contraseñas de usuario. Esa función permite, a los usuarios debidamente autorizados, asignar una nueva contraseña a otro usuario,
-     * sin tener que conocer la contraseña actual. Este atributo es relevante solo si el tipo de dominio de seguridad del proyecto es JDBC, en cuyo
+     * sin tener que conocer la contraseña actual. Este atributo es utilizado solo si el tipo de dominio de seguridad del proyecto es JDBC, en cuyo
      * caso su valor predeterminado es true (función habilitada).
      *
      * @param enabled true, si el proyecto generado debe tener habilitada la función de asignación de contraseñas de usuario; de lo contrario false.
@@ -1408,7 +1495,7 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
     /**
      * El método setProjectChangeOwnPasswordEnabled se utiliza para especificar si el proyecto generado debe tener habilitada, o no, la función de
      * cambio de contraseña del propio usuario. Esa función permite a cada usuario cambiar su propia contraseña, pero solo si recuerda su contraseña
-     * actual. Este atributo es relevante solo si el tipo de dominio de seguridad del proyecto es JDBC, en cuyo caso su valor predeterminado es true
+     * actual. Este atributo es utilizado solo si el tipo de dominio de seguridad del proyecto es JDBC, en cuyo caso su valor predeterminado es true
      * (función habilitada).
      *
      * @param enabled true, si el proyecto generado debe tener habilitada la función de cambio de las propias contraseñas de usuario; de lo contrario
@@ -1429,7 +1516,7 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * El método setProjectChangeForgottenPasswordEnabled se utiliza para especificar si el proyecto generado debe tener habilitada, o no, la función
      * de cambio de contraseñas olvidadas. Esa función permite, a cada usuario que tenga registrada una cuenta de correo electrónico, cambiar su
      * propia contraseña, sin tener que recordar su contraseña actual; para ello requiere acceso a algún servidor de correo electrónico a través de
-     * Internet. Este atributo es relevante solo si el tipo de dominio de seguridad del proyecto es JDBC, en cuyo caso su valor predeterminado es true
+     * Internet. Este atributo es utilizado solo si el tipo de dominio de seguridad del proyecto es JDBC, en cuyo caso su valor predeterminado es true
      * (función habilitada).
      *
      * @param enabled true, si el proyecto generado debe tener habilitada la función de cambio de contraseñas olvidadas; de lo contrario false.
@@ -1478,13 +1565,13 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * @return true if project change own email feature should be enabled; false otherwise
      */
     public boolean isProjectChangeOwnEmailEnabled() {
-        return _projectChangeOwnEmailEnabled; // && SecurityRealmType.JDBC.equals(getSecurityRealmType());
+        return _projectChangeOwnEmailEnabled;
     }
 
     /**
      * El método setProjectChangeOwnEmailEnabled se utiliza para especificar si el proyecto generado debe tener habilitada, o no, la función de cambio
-     * de correos electrónicos del propio usuario. Esa función permite a cada usuario cambiar su propio correo electrónico, pero solo si recuerda su
-     * contraseña actual. Su valor predeterminado es true (función habilitada).
+     * de correos electrónicos del propio usuario. Esa función permite a cada usuario cambiar su propio correo electrónico. Su valor predeterminado es
+     * true (función habilitada).
      *
      * @param enabled true, si el proyecto generado debe tener habilitada la función de cambio de correos electrónicos del propio usuario; de lo
      * contrario false.
@@ -1497,19 +1584,75 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * @return true if project change own phone feature should be enabled; false otherwise
      */
     public boolean isProjectChangeOwnPhoneEnabled() {
-        return _projectChangeOwnPhoneEnabled; // && SecurityRealmType.JDBC.equals(getSecurityRealmType());
+        return _projectChangeOwnPhoneEnabled;
     }
 
     /**
      * El método setProjectChangeOwnPhoneEnabled se utiliza para especificar si el proyecto generado debe tener habilitada, o no, la función de cambio
-     * de números telefónicos del propio usuario. Esa función permite a cada usuario cambiar sus propios números telefónicos, pero solo si recuerda su
-     * contraseña actual. Su valor predeterminado es true (función habilitada).
+     * de números telefónicos del propio usuario. Esa función permite a cada usuario cambiar sus propios números telefónicos. Su valor predeterminado
+     * es true (función habilitada).
      *
      * @param enabled true, si el proyecto generado debe tener habilitada la función de cambio de números telefónicos del propio usuario; de lo
      * contrario false.
      */
     public void setProjectChangeOwnPhoneEnabled(boolean enabled) {
         _projectChangeOwnPhoneEnabled = enabled;
+    }
+
+    /**
+     * @return true if project change own calendar feature should be enabled; false otherwise
+     */
+    public boolean isProjectChangeOwnCalendarEnabled() {
+        return _projectChangeOwnCalendarEnabled;
+    }
+
+    /**
+     * El método setProjectChangeOwnCalendarEnabled se utiliza para especificar si el proyecto generado debe tener habilitada, o no, la función de
+     * cambio de calendario del propio usuario. Esa función permite a cada usuario cambiar su calendario. Su valor predeterminado es true (función
+     * habilitada).
+     *
+     * @param enabled true, si el proyecto generado debe tener habilitada la función de cambio de calendario del propio usuario; de lo contrario
+     * false.
+     */
+    public void setProjectChangeOwnCalendarEnabled(boolean enabled) {
+        _projectChangeOwnCalendarEnabled = enabled;
+    }
+
+    /**
+     * @return true if project change own passkey feature should be enabled; false otherwise
+     */
+    public boolean isProjectChangeOwnPasskeyEnabled() {
+        return _projectChangeOwnPasskeyEnabled && isProjectPasskeyLoginEnabled();
+    }
+
+    /**
+     * El método setProjectChangeOwnPasskeyEnabled se utiliza para especificar si el proyecto generado debe tener habilitada, o no, la función de
+     * registro de passkeys del propio usuario. Esa función permite a cada usuario crear una passkey que le permita autenticación sin contraseña. Su
+     * valor predeterminado es true (función habilitada).
+     *
+     * @param enabled true, si el proyecto generado debe tener habilitada la función de registro de passkeys del propio usuario; de lo contrario
+     * false.
+     */
+    public void setProjectChangeOwnPasskeyEnabled(boolean enabled) {
+        _projectChangeOwnPasskeyEnabled = enabled;
+    }
+
+    /**
+     * @return true if project login with passkey feature should be enabled; false otherwise
+     */
+    public boolean isProjectPasskeyLoginEnabled() {
+        return _projectPasskeyLoginEnabled && SecurityRealmType.JDBC.equals(getSecurityRealmType());
+    }
+
+    /**
+     * El método setProjectPasskeyLoginEnabled se utiliza para especificar si el proyecto generado debe tener habilitada, o no, la función de
+     * autenticación con passkeys. Esa función permite a cada usuario utilizar una passkey para autenticación sin contraseña. Su valor predeterminado
+     * es true (función habilitada).
+     *
+     * @param enabled true, si el proyecto generado debe tener habilitada la función de autenticación con passkeys; de lo contrario false.
+     */
+    public void setProjectPasskeyLoginEnabled(boolean enabled) {
+        _projectPasskeyLoginEnabled = enabled;
     }
 
     /**
@@ -1731,6 +1874,66 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
     }
 
     /**
+     * @return true if the application can write traces of client certificates in the application server log.
+     */
+    public boolean isClientCertificateLoggingEnabled() {
+        return _clientCertificateLoggingEnabled;
+    }
+
+    /**
+     * El método setClientCertificateLoggingEnabled se utiliza para especificar si la aplicación puede escribir trazas de certificados de cliente en
+     * el log del servidor de aplicaciones.
+     *
+     * @param enabled true, si la aplicación puede escribir trazas de certificados de cliente en el log del servidor de aplicaciones; de lo contrario
+     * false
+     */
+    public void setClientCertificateLoggingEnabled(boolean enabled) {
+        _clientCertificateLoggingEnabled = enabled;
+    }
+
+    /**
+     * @return the Web module Google Sign-In access policy
+     */
+    public GoogleSignInAccess getWebGoogleSignIn() {
+        return isGoogleSignInEnabled() ? _webGoogleSignIn : GoogleSignInAccess.NOBODY;
+    }
+
+    /**
+     * El método setWebGoogleSignIn se utiliza para especificar la política de acceso con Google del módulo Web del proyecto generado. Esta política
+     * define si el acceso está deshabilitado o permitido para usuarios locales y/o de tipo Google. Este atributo solo se utiliza si el proyecto
+     * generado permite el acceso con Google.
+     *
+     * @param policy elemento de la enumeración GoogleSignInAccess. Especifique NOBODY para que el módulo no permita acceso con Google. Especifique
+     * GOOGLE_USERS_ONLY para que solo lo permita a usuarios de tipo Google. Especifique LOCAL_USERS_ONLY para que solo lo permita a usuarios locales
+     * que tengan una cuenta Google asociada. Especifique GOOGLE_AND_LOCAL_USERS para que lo permita a usuarios de tipo Google y a usuarios locales
+     * que tengan una cuenta Google asociada. El valor predeterminado es GOOGLE_AND_LOCAL_USERS.
+     */
+    public void setWebGoogleSignIn(GoogleSignInAccess policy) {
+        _webGoogleSignIn = policy;
+    }
+
+    /**
+     * @return the Web API module Google Sign-In access policy
+     */
+    public GoogleSignInAccess getWebApiGoogleSignIn() {
+        return isGoogleSignInEnabled() ? _webApiGoogleSignIn : GoogleSignInAccess.NOBODY;
+    }
+
+    /**
+     * El método setWebApiGoogleSignIn se utiliza para especificar la política de acceso con Google del módulo Web API del proyecto generado. Esta
+     * política define si el acceso está deshabilitado o permitido para usuarios locales y/o de tipo Google. Este atributo solo se utiliza si el
+     * proyecto generado permite el acceso con Google.
+     *
+     * @param policy elemento de la enumeración GoogleSignInAccess. Especifique NOBODY para que el módulo no permita acceso con Google. Especifique
+     * GOOGLE_USERS_ONLY para que solo lo permita a usuarios de tipo Google. Especifique LOCAL_USERS_ONLY para que solo lo permita a usuarios locales
+     * que tengan una cuenta Google asociada. Especifique GOOGLE_AND_LOCAL_USERS para que lo permita a usuarios de tipo Google y a usuarios locales
+     * que tengan una cuenta Google asociada. El valor predeterminado es GOOGLE_AND_LOCAL_USERS.
+     */
+    public void setWebApiGoogleSignIn(GoogleSignInAccess policy) {
+        _webApiGoogleSignIn = policy;
+    }
+
+    /**
      * @param server application server name (GlassFish, JBoss or WildFly)
      * @return the Web module authentication mechanism
      */
@@ -1800,7 +2003,8 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * @return the Web module get token authentication mechanism
      */
     public WebTokenAuthMethod getWebTokenAuthMethod() {
-        return _webTokenAuthMethod == null ? getDefaultWebTokenAuthMethod() : _webTokenAuthMethod;
+        return _webTokenAuthMethod == null ? getDefaultWebTokenAuthMethod()
+            : (_webTokenAuthMethod == WebTokenAuthMethod.GOOGLE && isWebGoogleSignInDisabled()) ? WebTokenAuthMethod.BASIC : _webTokenAuthMethod;
     }
 
     /**
@@ -1818,7 +2022,8 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * @return the Web API module get token authentication mechanism
      */
     public WebTokenAuthMethod getWebApiTokenAuthMethod() {
-        return _webApiTokenAuthMethod == null ? getDefaultWebApiTokenAuthMethod() : _webApiTokenAuthMethod;
+        return _webApiTokenAuthMethod == null ? getDefaultWebApiTokenAuthMethod()
+            : (_webApiTokenAuthMethod == WebTokenAuthMethod.GOOGLE && isWebApiGoogleSignInDisabled()) ? WebTokenAuthMethod.BASIC : _webApiTokenAuthMethod;
     }
 
     /**
@@ -1984,7 +2189,7 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     /**
      * El método setAuthenticatedUserAutomaticSynchronizationEnabled se utiliza para especificar si el proyecto generado debe sincronizar
-     * automáticamente, o no, los roles de los usuarios cuando se conectan. Este atributo es relevante solo si el tipo de dominio de seguridad del
+     * automáticamente, o no, los roles de los usuarios cuando se conectan. Este atributo es utilizado solo si el tipo de dominio de seguridad del
      * proyecto no es JDBC.
      *
      * @param enabled true, si el proyecto generado debe sincronizar automáticamente, o no, los roles de los usuarios cuando se conectan; de lo
@@ -1992,6 +2197,11 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      */
     public void setAuthenticatedUserAutomaticSynchronizationEnabled(boolean enabled) {
         _authenticatedUserAutomaticSynchronizationEnabled = enabled;
+    }
+
+    @Override
+    public AutoPreserve getAutoPreserve() {
+        return autoPreserve;
     }
 
     protected String getDefaultAddOnsProjectName() {
@@ -2068,11 +2278,11 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
     }
 
     protected WebTokenAuthMethod getDefaultWebTokenAuthMethod() {
-        return _internetAccessAllowed && _googleSignInEnabled ? WebTokenAuthMethod.GOOGLE : WebTokenAuthMethod.BASIC;
+        return isWebGoogleSignInEnabled() ? WebTokenAuthMethod.GOOGLE : WebTokenAuthMethod.BASIC;
     }
 
     protected WebTokenAuthMethod getDefaultWebApiTokenAuthMethod() {
-        return _internetAccessAllowed && _googleSignInEnabled ? WebTokenAuthMethod.GOOGLE : WebTokenAuthMethod.BASIC;
+        return isWebApiGoogleSignInEnabled() ? WebTokenAuthMethod.GOOGLE : WebTokenAuthMethod.BASIC;
     }
 
     protected SecurityRealmType getDefaultSecurityRealmType() {

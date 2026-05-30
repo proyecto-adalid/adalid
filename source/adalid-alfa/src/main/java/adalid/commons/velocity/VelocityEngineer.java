@@ -18,7 +18,6 @@ import adalid.commons.util.*;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileFilter;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.StringWriter;
@@ -211,81 +210,57 @@ public class VelocityEngineer {
         return sw;
     }
 
-    public static void write(VelocityContext context, String tempname, String filename) throws Exception {
-        write(context, tempname, filename, getTemplateEncoding(tempname), null);
+    public static boolean write(VelocityContext context, String tempname, String filename) throws Exception {
+        return write(context, tempname, filename, getTemplateEncoding(tempname), null);
     }
 
-    public static void write(VelocityContext context, String tempname, String filename, String charset1, String charset2) throws Exception {
-        write(context, tempname, filename, charset1, charset2, false);
+    public static boolean write(VelocityContext context, String tempname, String filename, String charset1, String charset2) throws Exception {
+        return write(context, tempname, filename, charset1, charset2, false);
     }
 
-    public static void write(VelocityContext context, String tempname, String filename, String charset1, String charset2, boolean pretty) throws Exception {
+    public static boolean write(VelocityContext context, String tempname, String filename, String charset1, String charset2, boolean pretty) throws Exception {
+        return write(context, tempname, filename, charset1, charset2, pretty, null);
+    }
+
+    public static boolean write(VelocityContext context, String tempname, String filename, String charset1, String charset2, boolean pretty, AutoPreserve autoPreserve) throws Exception {
         charset1 = StringUtils.defaultIfBlank(charset1, getTemplateEncoding(tempname));
         charset2 = StringUtils.defaultIfBlank(charset2, getDocumentEncoding(filename));
-//      if (!charset1.equals(VELOCITY_TEMPLATE_DEFAULT_ENCODING)) {
-//          log(Level.INFO, "write", "template=" + tempname, "template-encoding=" + charset1, "document-encoding=" + charset2);
-//      }
-//      if (!charset1.equals(charset2)) {
-//          log(Level.WARN, "write", "template=" + tempname, "template-encoding=" + charset1, "document-encoding=" + charset2);
-//      }
         StringWriter sw = merge(context, tempname, charset1);
-        write(sw, filename, charset2, pretty);
+        return write(sw, filename, charset2, pretty, autoPreserve);
     }
 
-    private static final boolean handwriting = false;
+    public static boolean write(StringWriter sw, String filename, String charset2, boolean pretty) throws Exception {
+        return write(sw, filename, charset2, pretty, null);
+    }
 
-    public static void write(StringWriter sw, String filename, String charset2, boolean pretty) throws Exception {
+    public static boolean write(StringWriter sw, String filename, String charset2, boolean pretty, AutoPreserve autoPreserve) throws Exception {
         if (sw == null) {
-            return;
+            logger.warn(filename + " content was null");
+            FileUtils.deleteQuietly(new File(filename));
+            return false;
         }
         charset2 = StringUtils.defaultIfBlank(charset2, getDocumentEncoding(filename));
-        if (handwriting) {
-            FileOutputStream fileOutputStream;
-            OutputStreamWriter fileWriter = null;
-            BufferedWriter bufferedWriter = null;
-            try {
-                FileUtils.deleteQuietly(new File(filename));
-                fileOutputStream = new FileOutputStream(filename);
-                fileWriter = new OutputStreamWriter(fileOutputStream, charset2);
-                bufferedWriter = new BufferedWriter(fileWriter);
-                bufferedWriter.write(stringOf(sw, filename, pretty));
-            } catch (IOException ex) {
-                throw ex;
-            } finally {
-                if (bufferedWriter != null) {
-                    try {
-                        bufferedWriter.close();
-                    } catch (IOException ex) {
-                        logger.fatal(ThrowableUtils.getString(ex), ex);
-                    }
-                }
-                if (fileWriter != null) {
-                    try {
-                        fileWriter.close();
-                    } catch (IOException ex) {
-                        logger.fatal(ThrowableUtils.getString(ex), ex);
-                    }
+        try {
+            Path path = Paths.get(filename);
+            Charset charset = Charset.forName(charset2);
+            String string = stringOf(sw, filename, pretty);
+            if (autoPreserve != null && autoPreserve.enabled && TextFileComparator.equivalent(filename, string, charset, autoPreserve)) {
+                return false;
+            }
+            StandardOpenOption[] options = {StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE};
+            try (OutputStreamWriter fileWriter = new OutputStreamWriter(Files.newOutputStream(path, options), charset);) {
+                try (BufferedWriter bufferedWriter = new BufferedWriter(fileWriter);) {
+                    bufferedWriter.write(string);
+                    bufferedWriter.flush();
                 }
             }
-        } else {
-            // do not delete the file to keep its permissions
-            try {
-                Path path = Paths.get(filename);
-                Charset charset = Charset.forName(charset2);
-                StandardOpenOption[] options = {StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE};
-                try (OutputStreamWriter fileWriter = new OutputStreamWriter(Files.newOutputStream(path, options), charset);) {
-                    try (BufferedWriter bufferedWriter = new BufferedWriter(fileWriter);) {
-                        bufferedWriter.write(stringOf(sw, filename, pretty));
-                        bufferedWriter.flush();
-                    }
-                }
-            } catch (IllegalCharsetNameException | UnsupportedCharsetException | UnmappableCharacterException ex) {
-                FileUtils.deleteQuietly(new File(filename));
-                throw new Exception("charset " + charset2 + " -> " + ex.getClass().getSimpleName() + ": " + ThrowableUtils.getString(ex));
-            } catch (IllegalArgumentException | IOException ex) {
-                FileUtils.deleteQuietly(new File(filename));
-                throw new Exception(ex.getClass().getSimpleName() + ": " + ThrowableUtils.getString(ex));
-            }
+            return true;
+        } catch (IllegalCharsetNameException | UnsupportedCharsetException | UnmappableCharacterException ex) {
+            FileUtils.deleteQuietly(new File(filename));
+            throw new Exception("charset " + charset2 + " -> " + ex.getClass().getSimpleName() + ": " + ThrowableUtils.getString(ex));
+        } catch (IllegalArgumentException | IOException ex) {
+            FileUtils.deleteQuietly(new File(filename));
+            throw new Exception(ex.getClass().getSimpleName() + ": " + ThrowableUtils.getString(ex));
         }
     }
 

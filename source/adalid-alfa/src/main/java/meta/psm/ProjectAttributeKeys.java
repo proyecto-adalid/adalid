@@ -52,6 +52,12 @@ public class ProjectAttributeKeys {
     public static final String CUSTOM_LAYOUT = "custom_layout";
 
     /**
+     * true si la interfaz gráfica puede utilizar íconos para mostrar u ocultar el valor de los campos de contraseña en texto plano (toggle mask). El
+     * valor predeterminado es true.
+     */
+    public static final String TOGGLE_PASSWORD_ALLOWED = "toggle_password_allowed";
+
+    /**
      * true si la interfaz gráfica de la aplicación generada puede utilizar interruptores de palanca en lugar de listas desplegables para propiedades
      * y parámetros de tipo Boolean que no permiten valores nulos; de lo contrario false. El valor predeterminado es true.
      */

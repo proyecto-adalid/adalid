@@ -40,6 +40,7 @@ import meta.entidad.comun.control.acceso.Usuario;
 import meta.entidad.comun.control.acceso.UsuarioFuncion;
 import meta.entidad.comun.control.acceso.UsuarioFuncionPar;
 import meta.entidad.comun.control.acceso.UsuarioModulo;
+import meta.entidad.comun.control.acceso.UsuarioPasskey;
 import meta.entidad.comun.control.acceso.UsuarioPassword;
 import meta.entidad.comun.control.acceso.UsuarioSegmento;
 import meta.entidad.comun.control.acceso.UsuarioTipoAccesoAnomalo;
@@ -73,14 +74,13 @@ public class AccessControl extends Project {
     protected ClaseFabricador ClaseFabricador;
 
 //  protected ClienteServicioWeb ClienteServicioWeb;
-
     protected ColumnasOcultas ColumnasOcultas;
 
     protected ConjuntoSegmento ConjuntoSegmento;
 
     protected ElementoSegmento ElementoSegmento;
 
-    protected GrupoUsuario UsuarioX1;
+    protected GrupoUsuario UsuarioX110;
 
     protected PaginaEspecial PaginaEspecial;
 
@@ -121,6 +121,8 @@ public class AccessControl extends Project {
     protected UsuarioFuncionPar UsuarioFuncionPar;
 
     protected UsuarioModulo UsuarioModulo;
+
+    protected UsuarioPasskey UsuarioX120;
 
     protected UsuarioPassword UsuarioPassword;
 

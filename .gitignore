@@ -10,6 +10,7 @@
 *.war
 *.zip
 
+/source/adalid-alfa/.antigravitycli/
 /source/adalid-alfa/.classpath
 /source/adalid-alfa/.project
 /source/adalid-alfa/.settings/

@@ -12,10 +12,14 @@
  */
 package adalid.commons.interfaces;
 
+import adalid.commons.velocity.AutoPreserve;
+
 /**
  * @author Jorge Campins
  */
 public interface ProjectWriter {
+
+    AutoPreserve getAutoPreserve();
 
     boolean beforeWriting();
 

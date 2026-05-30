@@ -18,7 +18,7 @@ import adalid.util.*;
  * utilizar otro emulador, cambiando el valor de la propiedad process.builder.start.command.for.linux del archivo bootstrapping.properties que se
  * encuentra en el subdirectorio src/main/resources.
  *
- * @author ADALID meta-jee2-archetype, version 6.3.0
+ * @author ADALID meta-jee2-archetype, version 6.4.0
  */
 @RunnableClass(false)
 public class RunSetupScript extends adalid.util.io.SysCmdRunner {
@@ -29,7 +29,7 @@ public class RunSetupScript extends adalid.util.io.SysCmdRunner {
      * El campo PROJECT_BASE contiene inicialmente el nombre predeterminado del directorio base del proyecto Maestro101; posteriormente el nombre del
      * directorio base del último proyecto maestro ejecutado. El directorio base se crea en el directorio raíz del workspace.
      */
-    private static final String DIR = ${package}.meta.util.Aid.PROJECT_BASE + "/source/management/resources/scripts/windows/release";
+    private static final String DIR = ${package}.meta.util.Aid.PROJECT_BASE + "/source/management/resources/scripts/linux/release";
 
     public static void main(String[] args) {
         executeSystemCommand(DIR);

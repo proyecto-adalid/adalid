@@ -35,9 +35,10 @@ public class Personalizacion extends AbstractHelpWriter {
             + ul(
                 b("Cambiar configuración") + ": Cambiar su configuración personal, es decir, su página de inicio, tema de la interfaz gráfica, etc.",
                 b("Cambiar contraseña") + ": Cambiar su contraseña para acceder a la aplicación.",
+                b("Cambiar/Agregar passkey") + ": Cambiar o agregar una passkey que permita autenticación sin contraseña.",
+                b("Cambiar calendario") + ": cambiar el calendario que tiene registrado en la aplicación.",
                 b("Cambiar correo") + ": Cambiar la cuenta de correo electrónico que tiene registrada en la aplicación.",
                 b("Cambiar teléfonos") + ": Cambiar los números telefónicos que tiene registrados en la aplicación.",
-                b("Cambiar calendario") + ": cambiar el calendario que tiene registrado en la aplicación.",
                 b("Cargar retrato") + ": Cargar un archivo de imagen (usualmente su retrato) "
                 + "para mostrar como imagen del botón en el " + i("Encabezado de Página") + ".",
                 b("Recortar retrato") + ": Recortar la imagen previamente cargada.",
@@ -86,17 +87,11 @@ public class Personalizacion extends AbstractHelpWriter {
             + "escriba su contraseña actual en el campo " + b("contraseña") + ", "
             + "y luego escriba su nueva contraseña dos veces, en los campos " + b("nueva contraseña") + " y " + b("confirmación de la contraseña") + ". "
             + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
-            + a("bookmark-cambiarCorreo")
-            + h3("Cambiar correo")
-            + "Para cambiar la cuenta de correo electrónico que tiene registrada en la aplicación, "
+            + a("bookmark-cambiarPasskey")
+            + h3("Cambiar/Agregar passkey")
+            + "Para cambiar o agregar una passkey que permita autenticación sin contraseña, "
             + "escriba su contraseña actual en el campo " + b("contraseña") + ", "
-            + "y luego escriba su nuevo correo dos veces, en los campos " + b("nuevo correo") + " y " + b("confirmación del correo") + ". "
-            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
-            + a("bookmark-cambiarTelefonos")
-            + h3("Cambiar teléfonos")
-            + "Para cambiar los números telefónicos que tiene registrados en la aplicación, "
-            + "escriba su contraseña actual en el campo " + b("contraseña") + ", "
-            + "y luego sus números telefónicos, en los campos " + b("número WhatsApp") + " y " + b("número SMS") + ". "
+            + "y luego escriba un nombre descriptivo para identificar este dispositivo, en el campo " + b("nombre del dispositivo") + ". "
             + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
             + a("bookmark-cambiarCalendario")
             + h3("Cambiar calendario")
@@ -109,6 +104,18 @@ public class Personalizacion extends AbstractHelpWriter {
             + "Seleccione los elementos a mostrar, la vista predeterminada, el primer día de la semana, el idioma y la zona horaria. "
             + "Copie el código que aparece en el cuadro \"Incorporar código\". "
             + "Regrese a esta página y pegue el código copiado en el campo " + b("calendario") + ". "
+            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            + a("bookmark-cambiarCorreo")
+            + h3("Cambiar correo")
+            + "Para cambiar la cuenta de correo electrónico que tiene registrada en la aplicación, "
+            + "escriba su contraseña actual en el campo " + b("contraseña") + ", "
+            + "y luego escriba su nuevo correo dos veces, en los campos " + b("nuevo correo") + " y " + b("confirmación del correo") + ". "
+            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            + a("bookmark-cambiarTelefonos")
+            + h3("Cambiar teléfonos")
+            + "Para cambiar los números telefónicos que tiene registrados en la aplicación, "
+            + "escriba su contraseña actual en el campo " + b("contraseña") + ", "
+            + "y luego sus números telefónicos, en los campos " + b("número WhatsApp") + " y " + b("número SMS") + ". "
             + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
             + a("bookmark-cargarRetrato")
             + h3("Cargar retrato")

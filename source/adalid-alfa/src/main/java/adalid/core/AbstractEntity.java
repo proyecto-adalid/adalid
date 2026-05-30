@@ -8004,6 +8004,36 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     }
 
     /**
+     * add order by clause to views
+     */
+    private Boolean _addOrderByToEntityViews;
+
+    /**
+     * @return the add order by clause to views indicator
+     */
+    public boolean isAddOrderByToEntityViews() {
+        if (_addOrderByToEntityViews == null) {
+            Project project = TLC.getProject();
+            return project.isAddOrderByToEntityViews();
+        }
+        return _addOrderByToEntityViews;
+    }
+
+    /**
+     * El método setAddOrderByToViews se utiliza para establecer si el criterio de ordenamiento de las operaciones select, export y report de las
+     * vistas (páginas) de consulta y/o registro de la entidad debe ser, o no, agregado a la definición (DDL) de las vistas (SQL) utilizadas por las
+     * páginas de la entidad.
+     *
+     * El valor predeterminado de este atributo es false, y puede ser establecido con el método setAddOrderByToEntityViews del proyecto maestro.
+     *
+     * @param add true para agregar el criterio de ordenamiento a la definición (DDL) de las vistas SQL utilizadas por las páginas de la entidad.
+     */
+    public void setAddOrderByToEntityViews(boolean add) {
+        checkScope();
+        _addOrderByToEntityViews = add;
+    }
+
+    /**
      * @return the default tab
      */
     public Tab getDefaultTab() {

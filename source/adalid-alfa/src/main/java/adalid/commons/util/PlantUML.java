@@ -17,7 +17,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
 import net.sourceforge.plantuml.FileFormat;
@@ -47,7 +46,7 @@ public class PlantUML {
         try {
             String output = StringUtils.substringBeforeLast(file.getName(), ".") + ".svg";
             File outputFile = new File(file.getAbsoluteFile().getParent(), output);
-            String string = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+            String string = Files.readString(file.toPath(), FilUtils.getCharset(file));
             SourceStringReader reader = new SourceStringReader(string);
             /*
             try (OutputStream outputStream = new FileOutputStream(outputFile.getAbsolutePath())) {
@@ -72,7 +71,7 @@ public class PlantUML {
 
     private static File png(File file) {
         try {
-            SourceFileReader reader = new SourceFileReader(file, file.getAbsoluteFile().getParentFile(), StandardCharsets.UTF_8.name());
+            SourceFileReader reader = new SourceFileReader(true, file, file.getAbsoluteFile().getParentFile(), FilUtils.getCharset(file).name());
             List<GeneratedImage> list = reader.getGeneratedImages();
             return list == null || list.isEmpty() ? null : list.get(0).getPngFile();
         } catch (IOException ex) {

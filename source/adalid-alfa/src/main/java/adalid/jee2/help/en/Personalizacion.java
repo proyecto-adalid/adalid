@@ -35,9 +35,10 @@ public class Personalizacion extends AbstractHelpWriter {
             + ul(
                 b("Change settings") + ": Change your personal settings, that is, your start page, GUI theme, etc.",
                 b("Change password") + ": Change your password to access the application.",
+                b("Change/Add passkey") + ": Change or add a passkey that allows passwordless authentication.",
+                b("Change calendar") + ": Change the calendar you have registered in the application.",
                 b("Change e-mail") + ": Change the e-mail account you have registered in the application.",
                 b("Change phone numbers") + ": Change the phone numbers you have registered in the application.",
-                b("Change calendar") + ": Change the calendar you have registered in the application.",
                 b("Upload portrait") + ": Upload an image file (usually your portrait) "
                 + "to display as button image in the " + i("Page Header") + ".",
                 b("Crop portrait") + ": Crop the previously loaded image.",
@@ -86,17 +87,11 @@ public class Personalizacion extends AbstractHelpWriter {
             + "type your current password in the " + b("password") + " field, "
             + "and then type your new password twice, in the " + b("new password") + " and " + b("password confirmation") + " fields. "
             + "Finally tap or click the " + b("Process") + " button on the toolbar."
-            + a("bookmark-cambiarCorreo")
-            + h3("Change e-mail")
-            + "To change the e-mail account you have registered in the application, "
+            + a("bookmark-cambiarPasskey")
+            + h3("Change/Add passkey")
+            + "To change or add a passkey that allows passwordless authentication, "
             + "type your current password in the " + b("password") + " field, "
-            + "and then enter your new e-mail address twice, in the " + b("new e-mail") + " and " + b("e-mail confirmation") + " fields. "
-            + "Finally tap or click the " + b("Process") + " button on the toolbar."
-            + a("bookmark-cambiarTelefonos")
-            + h3("Change phone numbers")
-            + "To change the phone numbers you have registered in the application, "
-            + "type your current password in the " + b("password") + " field, "
-            + "and then your phone numbers in the " + b("WhatsApp number") + " and " + b("SMS number") + " fields. "
+            + "and then  a friendly name to identify this device in the " + b("device name") + " field. "
             + "Finally tap or click the " + b("Process") + " button on the toolbar."
             + a("bookmark-cambiarCalendario")
             + h3("Change calendar")
@@ -109,6 +104,18 @@ public class Personalizacion extends AbstractHelpWriter {
             + "Select items to display, default view, first day of the week, language, and time zone. "
             + "Copy the code that appears in the \"Embed Code\" box. "
             + "Return to this page and paste the copied code into the " + b("calendar") + " field. "
+            + "Finally tap or click the " + b("Process") + " button on the toolbar."
+            + a("bookmark-cambiarCorreo")
+            + h3("Change e-mail")
+            + "To change the e-mail account you have registered in the application, "
+            + "type your current password in the " + b("password") + " field, "
+            + "and then enter your new e-mail address twice, in the " + b("new e-mail") + " and " + b("e-mail confirmation") + " fields. "
+            + "Finally tap or click the " + b("Process") + " button on the toolbar."
+            + a("bookmark-cambiarTelefonos")
+            + h3("Change phone numbers")
+            + "To change the phone numbers you have registered in the application, "
+            + "type your current password in the " + b("password") + " field, "
+            + "and then your phone numbers in the " + b("WhatsApp number") + " and " + b("SMS number") + " fields. "
             + "Finally tap or click the " + b("Process") + " button on the toolbar."
             + a("bookmark-cargarRetrato")
             + h3("Upload portrait")

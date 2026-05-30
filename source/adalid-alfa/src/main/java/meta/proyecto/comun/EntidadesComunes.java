@@ -23,6 +23,8 @@ import meta.entidad.comun.auditoria.RastroFuncion;
 import meta.entidad.comun.auditoria.RastroFuncionPar;
 import meta.entidad.comun.auditoria.RastroInforme;
 import meta.entidad.comun.auditoria.RastroProceso;
+import meta.entidad.comun.auditoria.RastroProcesoNativo;
+import meta.entidad.comun.auditoria.TipoRastroAuditoria;
 import meta.entidad.comun.configuracion.basica.AccionArchivoCargado;
 import meta.entidad.comun.configuracion.basica.Aplicacion;
 import meta.entidad.comun.configuracion.basica.AtributoAplicacion;
@@ -85,6 +87,7 @@ import meta.entidad.comun.control.acceso.Usuario;
 import meta.entidad.comun.control.acceso.UsuarioFuncion;
 import meta.entidad.comun.control.acceso.UsuarioFuncionPar;
 import meta.entidad.comun.control.acceso.UsuarioModulo;
+import meta.entidad.comun.control.acceso.UsuarioPasskey;
 import meta.entidad.comun.control.acceso.UsuarioPassword;
 import meta.entidad.comun.control.acceso.UsuarioSegmento;
 import meta.entidad.comun.control.acceso.UsuarioTipoAccesoAnomalo;
@@ -356,6 +359,8 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
 
     protected RastroProceso RastroProceso;
 
+    protected RastroProcesoNativo RastroProcesoNativo;
+
     protected RecursoValor RecursoValor;
 
     protected Rol Rol;
@@ -422,6 +427,8 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
 
     protected TipoRastroFun TipoRastroFun;
 
+    protected TipoRastroAuditoria TipoRastroAuditoria;
+
     protected TipoRecurso TipoRecurso;
 
     protected TipoRestriccionFormatos TipoRestriccionFormatos;
@@ -445,6 +452,8 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
     protected UsuarioFuncionPar UsuarioFuncionPar;
 
     protected UsuarioModulo UsuarioModulo;
+
+    protected UsuarioPasskey UsuarioPasskey;
 
     protected UsuarioPassword UsuarioPassword;
 

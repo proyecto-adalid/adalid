@@ -22,6 +22,7 @@ import adalid.core.interfaces.*;
 import adalid.core.primitives.*;
 import adalid.core.programmers.*;
 import java.text.MessageFormat;
+import java.util.regex.Pattern;
 import org.apache.commons.lang.StringUtils;
 
 /**
@@ -176,8 +177,7 @@ public class ArtifactWrapper implements Wrapper {
 
     protected String someSymbol() {
         Artifact defaultArtifact = defaultArtifact();
-        if (defaultArtifact instanceof NumericPrimitive) {
-            NumericPrimitive numericPrimitive = (NumericPrimitive) defaultArtifact;
+        if (defaultArtifact instanceof NumericPrimitive numericPrimitive) {
             return StringUtils.trimToEmpty(numericPrimitive.getSymbol());
         }
         return "";
@@ -1039,12 +1039,18 @@ public class ArtifactWrapper implements Wrapper {
         return getSqlString(getValidDefaultSymbol());
     }
 
+    private static final Pattern control_pattern = Pattern.compile("\\p{Cntrl}");
+
+    private static final Pattern non_latin1_pattern = Pattern.compile("[^\\x00-\\xFF]");
+
     protected String getSqlString(String string) {
         if (string == null) {
             return null;
         }
+        string = control_pattern.matcher(string).replaceAll(" ");
+        string = non_latin1_pattern.matcher(string).replaceAll("?");
         SqlProgrammer sqlProgrammer = ChiefProgrammer.getSqlProgrammer();
-        return sqlProgrammer.getString(string.replaceAll("\\p{Cntrl}", " "));
+        return sqlProgrammer.getString(string);
     }
 
     /**

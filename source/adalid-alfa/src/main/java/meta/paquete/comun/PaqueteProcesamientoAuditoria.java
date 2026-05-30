@@ -17,6 +17,8 @@ import meta.entidad.comun.auditoria.RastroFuncion;
 import meta.entidad.comun.auditoria.RastroFuncionPar;
 import meta.entidad.comun.auditoria.RastroInforme;
 import meta.entidad.comun.auditoria.RastroProceso;
+import meta.entidad.comun.auditoria.RastroProcesoNativo;
+import meta.entidad.comun.auditoria.TipoRastroAuditoria;
 import meta.paquete.base.PaqueteProcesamientoBase;
 
 /**
@@ -48,5 +50,9 @@ public class PaqueteProcesamientoAuditoria extends PaqueteProcesamientoBase {
     protected RastroInforme RastroInforme;
 
     protected RastroProceso RastroProceso;
+
+    protected RastroProcesoNativo RastroProcesoNativo;
+
+    protected TipoRastroAuditoria TipoRastroAuditoria;
 
 }

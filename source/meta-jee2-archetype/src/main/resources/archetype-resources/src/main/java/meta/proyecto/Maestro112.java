@@ -15,7 +15,7 @@ import adalid.jee2.constants.*;
 import meta.psm.ProjectAttributeKeys;
 
 /**
- * @author ADALID meta-jee2-archetype, version 6.3.0
+ * @author ADALID meta-jee2-archetype, version 6.4.0
  */
 @MasterProject(acronym = Maestro.ACRONYM, alias = Maestro112.ALIAS, helpFile = Maestro112.ALIAS)
 public class Maestro112 extends Maestro {
@@ -154,7 +154,7 @@ public class Maestro112 extends Maestro {
 //      addAttribute(ProjectAttributeKeys.HCB_RENDERING, true);
 //      addAttribute(ProjectAttributeKeys.HLB_RENDERING, true);
 //      addAttribute(ProjectAttributeKeys.HRB_RENDERING, true);
-//      addAttribute(ProjectAttributeKeys.HTML_SANITIZER_VERSION, "20200713.1");
+//      addAttribute(ProjectAttributeKeys.HTML_SANITIZER_VERSION, "20260313.1");
 //      addAttribute(ProjectAttributeKeys.INITIAL_PAGE_LOCATION, IPL.DEFAULT);
 //      addAttribute(ProjectAttributeKeys.INITIAL_WINDOW_TARGET, IWT.DEFAULT);
 //      addAttribute(ProjectAttributeKeys.MEDIA_FILE_EXPOSURE_RISK_ACCEPTABLE, true);

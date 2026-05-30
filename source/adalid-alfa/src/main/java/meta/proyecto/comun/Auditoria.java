@@ -18,6 +18,8 @@ import meta.entidad.comun.auditoria.RastroFuncion;
 import meta.entidad.comun.auditoria.RastroFuncionPar;
 import meta.entidad.comun.auditoria.RastroInforme;
 import meta.entidad.comun.auditoria.RastroProceso;
+import meta.entidad.comun.auditoria.RastroProcesoNativo;
+import meta.entidad.comun.auditoria.TipoRastroAuditoria;
 import meta.entidad.comun.configuracion.basica.GrupoProceso;
 import meta.paquete.comun.PaqueteConsultaAuditoria;
 import meta.paquete.comun.PaqueteProcesamientoAuditoria;
@@ -50,6 +52,10 @@ public class Auditoria extends Project {
     protected RastroInforme RastroInforme;
 
     protected RastroProceso RastroProceso;
+
+    protected RastroProcesoNativo RastroProcesoNativo;
+
+    protected TipoRastroAuditoria TipoRastroAuditoria;
 
     protected GrupoProceso GrupoProceso;
 

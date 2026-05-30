@@ -1287,6 +1287,8 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
 
     private String _acronym = "";
 
+    private String _suite = "";
+
     private String _helpDocument = "";
 
     private String _helpFileName = "";
@@ -1894,6 +1896,29 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
     /**
      *
      */
+    private boolean _addOrderByToEntityViews;
+
+    /**
+     * @return the default add order by clause to entity views indicator
+     */
+    public boolean isAddOrderByToEntityViews() {
+        return _addOrderByToEntityViews;
+    }
+
+    /**
+     * El método setAddOrderByToViews se utiliza para establecer el valor predeterminado del atributo addOrderByToEntityViews de las meta-entidades.
+     *
+     * El valor predeterminado de este atributo es false.
+     *
+     * @param add valor predeterminado del atributo addOrderByToEntityViews de las meta-entidades.
+     */
+    public void setAddOrderByToEntityViews(boolean add) {
+        _addOrderByToEntityViews = add;
+    }
+
+    /**
+     *
+     */
     private Kleenean _businessOperationConfirmationRequired;
 
     /**
@@ -2277,6 +2302,14 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
 
     private void setAcronym(String acronym) {
         _acronym = acronym;
+    }
+
+    public String getSuite() {
+        return _suite;
+    }
+
+    private void setSuite(String suite) {
+        _suite = suite;
     }
 
     /**
@@ -3586,6 +3619,7 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
             if (annotation != null) {
                 _annotatedWithMasterProject = true;
                 _acronym = annotation.acronym();
+                _suite = annotation.suite();
                 _helpFileAutoName = specified(annotation.helpFileAutoName(), _helpFileAutoName);
                 _helpFileAutoType = specified(annotation.helpFileAutoType(), _helpFileAutoType);
                 String alias = annotation.alias();
@@ -3963,6 +3997,11 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
     }
 
     @Override
+    public AutoPreserve getAutoPreserve() {
+        return null;
+    }
+
+    @Override
     public boolean beforeWriting() {
         return true;
     }
@@ -4015,8 +4054,10 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
         if (StringUtils.isBlank(alias)) {
             logger.error("unspecified project alias");
             return false;
-        } else if (!alias.matches("^[a-z][a-z0-9]*$")) {
-            logger.error(alias + " is an invalid project alias");
+        } else if (!alias.matches("^[a-z][a-z0-9]{1,15}$")) {
+            logger.error(alias + " is an invalid project alias"
+                + "; the alias must begin with a letter followed by 1 to 15 letters or digits"
+                + "; all letters must be lowercase.");
             return false;
         } else if (alias.equalsIgnoreCase("meta") || alias.equalsIgnoreCase("workspace")) {
             logger.error(alias + " is a restricted project alias");
@@ -4024,16 +4065,32 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
         }
         String ALIAS = alias.toUpperCase();
         String acronym = getAcronym();
-        String instead = "; the alias of the project in uppercase will be used instead";
+        String INSTEAD = "; the project alias in uppercase will be used instead";
         if (StringUtils.isBlank(acronym)) {
-            logger.info("unspecified project acronym" + instead);
+            logger.info("unspecified project acronym" + INSTEAD);
             setAcronym(ALIAS);
-        } else if (!acronym.matches("^[A-Za-z][A-Za-z0-9]*$")) {
-            logger.warn(acronym + " is an invalid project acronym" + instead);
+        } else if (!acronym.matches("^[A-Za-z][A-Za-z0-9]{1,15}$")) {
+            logger.warn(acronym + " is an invalid project acronym"
+                + "; the acronym must begin with a letter followed by 1 to 15 letters or digits"
+                + INSTEAD);
             setAcronym(ALIAS);
         } else if (acronym.equalsIgnoreCase("meta") || acronym.equalsIgnoreCase("workspace")) {
-            logger.warn(acronym + " is a restricted project acronym" + instead);
+            logger.warn(acronym + " is a restricted project acronym" + INSTEAD);
             setAcronym(ALIAS);
+        }
+        String suite = getSuite();
+        String instead = "; the project alias will be used instead";
+        if (StringUtils.isBlank(suite)) {
+            logger.info("unspecified project suite" + instead);
+            setSuite(alias);
+        } else if (!suite.matches("^[A-Za-z][A-Za-z0-9]{1,15}$")) {
+            logger.warn(suite + " is an invalid project suite"
+                + "; the suite must begin with a letter followed by 1 to 15 letters or digits"
+                + instead);
+            setSuite(alias);
+        } else if (suite.equalsIgnoreCase("meta") || suite.equalsIgnoreCase("workspace")) {
+            logger.warn(suite + " is a restricted project suite" + instead);
+            setSuite(alias);
         }
         return true;
     }

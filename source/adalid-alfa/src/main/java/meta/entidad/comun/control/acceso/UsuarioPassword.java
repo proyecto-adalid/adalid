@@ -104,7 +104,6 @@ public class UsuarioPassword extends AbstractPersistentEntity {
         /**/
         fechaPassword.setDefaultValue(CURRENT_DATE);
         fechaPassword.setInitialValue(CURRENT_DATE);
-
         /**/
     }
 

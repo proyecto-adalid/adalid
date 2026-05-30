@@ -95,6 +95,11 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
     /**
      *
      */
+    private boolean _beforePersistEnabled, _beforeMergeEnabled, _beforeRemoveEnabled, _builtInHooksClassAvailable;
+
+    /**
+     *
+     */
     private boolean _triggerBeforeValueEnabled;
 
     /**
@@ -131,6 +136,11 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
      * annotated with DiscriminatorValue
      */
     private boolean _annotatedWithDiscriminatorValue;
+
+    /**
+     * annotated with EntityHooks
+     */
+    private boolean _annotatedWithEntityHooks;
 
     /**
      * annotated with EntityTriggers
@@ -613,6 +623,42 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
     }
 
     /**
+     * @return the beforePersistEnabled
+     */
+    @Override
+    public boolean isBeforePersistEnabled() {
+        return _beforePersistEnabled;
+    }
+
+    /**
+     * @return the beforeMergeEnabled
+     */
+    @Override
+    public boolean isBeforeMergeEnabled() {
+        return _beforeMergeEnabled;
+    }
+
+    /**
+     * @return the beforeRemoveEnabled
+     */
+    @Override
+    public boolean isBeforeRemoveEnabled() {
+        return _beforeRemoveEnabled;
+    }
+
+    /**
+     * @return the hooksGenerationEnabled
+     */
+    @Override
+    public boolean isBuiltInHooksClassAvailable() {
+        return _builtInHooksClassAvailable;
+    }
+
+    public boolean isCustomHooksClass() {
+        return !isBuiltInHooksClassAvailable();
+    }
+
+    /**
      * @return the triggerBeforeValueEnabled
      */
     @Override
@@ -697,6 +743,13 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
     }
 
     /**
+     * @return the EntityHooks annotation indicator
+     */
+    public boolean isAnnotatedWithEntityHooks() {
+        return _annotatedWithEntityHooks;
+    }
+
+    /**
      * @return the EntityTriggers annotation indicator
      */
     public boolean isAnnotatedWithEntityTriggers() {
@@ -760,6 +813,7 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
         if (type != null) {
             annotateInheritanceMapping(type);
             annotateDiscriminatorValue(type);
+            annotateEntityHooks(type);
             annotateEntityTriggers(type);
         }
     }
@@ -779,6 +833,7 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
         List<Class<? extends Annotation>> valid = super.getValidTypeAnnotations();
         valid.add(InheritanceMapping.class);
         valid.add(DiscriminatorValue.class);
+        valid.add(EntityHooks.class);
         valid.add(EntityTriggers.class);
         return valid;
     }
@@ -841,6 +896,23 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
             if (annotation != null) {
                 _annotatedWithDiscriminatorValue = true;
                 _discriminatorValue = StringUtils.trimToNull(annotation.value());
+            }
+        }
+    }
+
+    private void annotateEntityHooks(Class<?> type) {
+        /*
+         * EntityHooks annotation may be "inherited"
+         */
+        Class<?> annotatedClass = XS1.getAnnotatedClass(type, EntityHooks.class);
+        if (annotatedClass != null) {
+            EntityHooks annotation = annotatedClass.getAnnotation(EntityHooks.class);
+            if (annotation != null) {
+                _annotatedWithEntityHooks = true;
+                _beforePersistEnabled = annotation.beforePersist().toBoolean(_beforePersistEnabled);
+                _beforeMergeEnabled = annotation.beforeMerge().toBoolean(_beforeMergeEnabled);
+                _beforeRemoveEnabled = annotation.beforeRemove().toBoolean(_beforeRemoveEnabled);
+                _builtInHooksClassAvailable = annotation.builtIn();
             }
         }
     }

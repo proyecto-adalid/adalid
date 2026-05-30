@@ -15,11 +15,19 @@ package adalid.commons.util;
 import java.io.File;
 import java.io.FileFilter;
 import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.Set;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
@@ -387,6 +395,10 @@ public class FilUtils {
         return file.isDirectory() || file.mkdirs();
     }
 
+    public static String createDirectories(String first, String... more) throws IOException {
+        return Files.createDirectories(Path.of(first, more)).normalize().toString();
+    }
+
     public static List<String> directoriesPathList(File file) {
         List<String> list = new ArrayList<>();
         if (isVisibleDirectory(file)) {
@@ -461,6 +473,85 @@ public class FilUtils {
 
     public static FileFilter nameStartsWithFilter(String prefix) {
         return (File file) -> isVisibleFile(file) && StringUtils.startsWithIgnoreCase(file.getName(), prefix);
+    }
+
+    /**
+     * https://www.i18nqa.com/debug/table-iso8859-1-vs-windows-1252.html
+     *
+     * ISO-8859-1 (also called Latin-1) is identical to Windows-1252 (also called CP1252) except for the code points 128-159 (0x80-0x9F). ISO-8859-1
+     * assigns several control codes in this range. Windows-1252 has several characters, punctuation, arithmetic and business symbols assigned to
+     * these code points.
+     *
+     * Mislabeling text encoded in Windows-1252 as ISO-8859-1 and then converting from ISO-8859-1 to Unicode or other encodings causes the characters
+     * in the range 128-159 to be lost. They are converted as if they were control codes and typically display as white space, a specialized question
+     * mark, or a square showing the 4 hex digits of the code point. Using an ISO-8859-1 font that does not have the correct glyphs for the
+     * Windows-1252 characters will cause the characters to be displayed incorrectly.
+     */
+    public static final Charset WINDOWS_CHARSET = Charset.forName("windows-1252");
+
+    public static final Charset DEFAULT_CHARSET = Charset.defaultCharset();
+
+    public static final Charset PRIMARY_CHARSET = WINDOWS ? WINDOWS_CHARSET : StandardCharsets.ISO_8859_1;
+
+    public static final Set<Charset> SECONDARY_CHARSETS = secondaryCharsets();
+
+    public static final Set<Charset> SUPPORTED_CHARSETS = supportedCharsets();
+
+    public static final Charset[] SECONDARY_CHARSETS_ARRAY = SECONDARY_CHARSETS.toArray(Charset[]::new);
+
+    public static final Charset[] SUPPORTED_CHARSETS_ARRAY = SUPPORTED_CHARSETS.toArray(Charset[]::new);
+
+    private static final boolean add_utf_16 = StringUtils.containsIgnoreCase(System.getProperty("secondary.charsets"), "UTF-16");
+
+    private static Set<Charset> secondaryCharsets() {
+        Set<Charset> charsets = new LinkedHashSet<>(); // mantener el orden es muy importante
+        charsets.add(StandardCharsets.UTF_8);
+        if (add_utf_16) {
+            charsets.add(StandardCharsets.UTF_16BE);
+            charsets.add(StandardCharsets.UTF_16LE);
+            charsets.add(StandardCharsets.UTF_16);
+        }
+        charsets.add(DEFAULT_CHARSET);
+        charsets.remove(PRIMARY_CHARSET);
+        return charsets;
+    }
+
+    private static Set<Charset> supportedCharsets() {
+        Set<Charset> charsets = new LinkedHashSet<>(SECONDARY_CHARSETS); // mantener el orden es muy importante
+        charsets.add(PRIMARY_CHARSET);
+        return charsets;
+    }
+
+    static {
+        logger.trace("default charset = " + DEFAULT_CHARSET);
+        logger.trace("primary charset = " + PRIMARY_CHARSET);
+        logger.trace("secondary charsets = " + SECONDARY_CHARSETS);
+        logger.trace("supported charsets = " + SUPPORTED_CHARSETS);
+    }
+
+    public static Charset getCharset(File file) {
+        return getCharset(file, SECONDARY_CHARSETS_ARRAY);
+    }
+
+    public static Charset getCharset(File file, Charset... candidates) {
+        return file == null || !file.isFile() ? PRIMARY_CHARSET : getCharset(Paths.get(file.getPath()), candidates);
+    }
+
+    public static Charset getCharset(Path path) {
+        return getCharset(path, SECONDARY_CHARSETS_ARRAY);
+    }
+
+    public static Charset getCharset(Path path, Charset... candidates) {
+        Charset[] charsets = candidates == null || candidates.length == 0 ? SECONDARY_CHARSETS_ARRAY : candidates;
+        for (Charset cs : charsets) {
+            try {
+                Files.readAllLines(path, cs);
+                return cs;
+            } catch (IOException ex) {
+            }
+        }
+        logger.info("the charset of " + path + " is not one of the secondary charsets; the primary charset will be used to decode it");
+        return PRIMARY_CHARSET;
     }
 
 }

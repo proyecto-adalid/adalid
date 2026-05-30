@@ -39,6 +39,7 @@ import meta.entidad.comun.control.acceso.Usuario;
 import meta.entidad.comun.control.acceso.UsuarioFuncion;
 import meta.entidad.comun.control.acceso.UsuarioFuncionPar;
 import meta.entidad.comun.control.acceso.UsuarioModulo;
+import meta.entidad.comun.control.acceso.UsuarioPasskey;
 import meta.entidad.comun.control.acceso.UsuarioPassword;
 import meta.entidad.comun.control.acceso.UsuarioSegmento;
 import meta.entidad.comun.control.acceso.UsuarioTipoAccesoAnomalo;
@@ -70,7 +71,6 @@ public class PaqueteRegistroControlAcceso extends PaqueteRegistroBase {
     protected ClaseFabricador ClaseFabricador;
 
 //  protected ClienteServicioWeb ClienteServicioWeb;
-
     protected ColumnasOcultas ColumnasOcultas;
 
     protected ConjuntoSegmento ConjuntoSegmento;
@@ -118,6 +118,8 @@ public class PaqueteRegistroControlAcceso extends PaqueteRegistroBase {
     protected UsuarioFuncionPar UsuarioFuncionPar;
 
     protected UsuarioModulo UsuarioModulo;
+
+    protected UsuarioPasskey UsuarioPasskey;
 
     protected UsuarioPassword UsuarioPassword;
 

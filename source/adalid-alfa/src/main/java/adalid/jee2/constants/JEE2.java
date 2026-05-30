@@ -21,22 +21,22 @@ public class JEE2 {
 
     public static final String BLOG = "https://proyecto-adalid.blogspot.com/";
 
-    public static final String DOCUMENTACION = "https://drive.google.com/drive/folders/1hXnnfxD85suh-ioaJk6SBh9YdSH_D5TH?usp=sharing";
+    public static final String DOCUMENTACION = "https://drive.google.com/drive/folders/1NPFlEQEmbJVuLEHHpmCp_kXOH06o6uDo?usp=sharing";
 
-    public static final String INSTALACION_LINUX_PDF = "https://drive.google.com/file/d/1lqorLizA9EHY2ILx9DcrVnAP8L-BfvbY/view?usp=sharing";
+    public static final String INSTALACION_LINUX_PDF = "https://drive.google.com/file/d/1bnc8YsfZcfQU5rwz58LxmxoKxOMqEJMm/view?usp=sharing";
 
-    public static final String INSTALACION_WINDOWS_PDF = "https://drive.google.com/file/d/12oQN9tgLI0opDsGdcAdb6G1xVfO7pH9w/view?usp=sharing";
+    public static final String INSTALACION_WINDOWS_PDF = "https://drive.google.com/file/d/1gPx_2WTUetUuJBAO-aUUfWoOR4-8HvET/view?usp=sharing";
 
-    public static final String META_PROGRAMACION_PDF = "https://drive.google.com/file/d/1ujlurknfbu9bzE5RCfIgP5RwFFCia7VL/view?usp=sharing";
+    public static final String META_PROGRAMACION_PDF = "https://drive.google.com/file/d/1ZDNtCaL15otqTfExNJKV8ERddH6aff_k/view?usp=sharing";
 
-    public static final String OPERACION_PDF = "https://drive.google.com/file/d/1TQs8_PPY2dPRovZI4PUsHfC8mqevpCUB/view?usp=sharing";
+    public static final String OPERACION_PDF = "https://drive.google.com/file/d/1gJy8CL1QTgxG2c4X5fK0zfTVLUYkMaXD/view?usp=sharing";
 
-    public static final String REFERENCIA_PDF = "https://drive.google.com/file/d/1daa25rRSkXwafwl4KWq0xHwZ5YJPpdgT/view?usp=sharing";
+    public static final String REFERENCIA_PDF = "https://drive.google.com/file/d/1kZzC_HWX79180u_BkLLMGM59_QYJV8xe/view?usp=sharing";
 
-    public static final String SERVICIOS_PDF = "https://drive.google.com/file/d/1ytHopSE8VUNEblXei5a_pH4sf6B6P4UC/view?usp=sharing";
+    public static final String SERVICIOS_PDF = "https://drive.google.com/file/d/1d4DqIKxf4BPeoItKogzFHlsIZLVefucs/view?usp=sharing";
 
-    public static final String COMPLEMENTOS_PDF = "https://drive.google.com/file/d/12TS_JdWjEhdqEG6djWblzxiBCJ5P2iGn/view?usp=sharing";
+    public static final String COMPLEMENTOS_PDF = "https://drive.google.com/file/d/1whjeL3Hxx90B7t-lskA-FxHlZeExxwOw/view?usp=sharing";
 
-    public static final String THIRD_PARTY_DIR_ZIP = "https://drive.google.com/file/d/1JNbg28G1nmjhgxi0aqSbF1lS6yHrQipd/view?usp=sharing";
+    public static final String THIRD_PARTY_DIR_ZIP = "https://drive.google.com/file/d/19ll8pdUlcDUA-tKjivGjH9rn5zGisN41/view?usp=sharing";
 
 }

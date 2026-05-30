@@ -82,6 +82,11 @@ public class RastroFuncion extends AbstractPersistentEntity {
     @StringField(maxLength = 40) // IPv4: Máximo de 15 caracteres (con puntos incluidos); IPv6: Máximo de 39 caracteres (con dos puntos incluidos)
     public StringProperty direccionIp;
 
+    @ColumnField(nullable = Kleenean.TRUE)
+    @PropertyField(table = Kleenean.FALSE, hiddenWhenNull = Kleenean.TRUE)
+    @StringField(maxLength = Constants.DEFAULT_URL_PROPERTY_MAX_LENGTH)
+    public StringProperty localizador;
+
 //  20171213: remove foreign-key referring to Funcion
 //  @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
     @ManyToOne(navigability = Navigability.UNIDIRECTIONAL, view = MasterDetailView.NONE)
@@ -168,6 +173,8 @@ public class RastroFuncion extends AbstractPersistentEntity {
     @StringField(maxLength = 0)
     public StringProperty descripcionError;
 
+//  do not add a foreign-key referring to RastroProceso
+//  @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
     @OneToOne(navigability = Navigability.UNIDIRECTIONAL, detailView = Kleenean.TRUE)
     public RastroProceso rastroProceso;
 
@@ -256,6 +263,11 @@ public class RastroFuncion extends AbstractPersistentEntity {
         direccionIp.setLocalizedDescription(SPANISH, "dirección IP");
         direccionIp.setLocalizedLabel(ENGLISH, "IP");
         direccionIp.setLocalizedLabel(SPANISH, "IP");
+        /**/
+        localizador.setLocalizedDescription(ENGLISH, "request URI/URL");
+        localizador.setLocalizedDescription(SPANISH, "URI/URL de la solicitud");
+        localizador.setLocalizedLabel(ENGLISH, "URI/URL");
+        localizador.setLocalizedLabel(SPANISH, "URI/URL");
         /**/
         funcion.setLocalizedDescription(ENGLISH, "executed function");
         funcion.setLocalizedDescription(SPANISH, "función ejecutada");
@@ -405,7 +417,7 @@ public class RastroFuncion extends AbstractPersistentEntity {
             usuario, funcion,
             codigoClaseRecursoValor, nombreClaseRecursoValor,
             codigoRecurso, nombreRecurso,
-            condicionEjeFun, descripcionError, direccionIp
+            condicionEjeFun, descripcionError, direccionIp, localizador
         );
         /**/
         tab120.newTabField(codigoUsuario, nombreUsuario, codigoFuncion, nombreFuncion, descripcionFuncion, paginaFuncion, tipoFuncion,
@@ -487,105 +499,252 @@ public class RastroFuncion extends AbstractPersistentEntity {
         /**/
     }
 
-    protected View rastros;
+    protected View rastrosPorFuncion;
+
+    protected View rastrosPorUsuario;
+
+    protected View rastrosPorFuncionConOrigen;
 
     @Override
     protected void settleViews() {
         super.settleViews();
         /**/
-        rastros.setPageFormatClass(DefaultPageFormat.class);
-        /**/
         ViewField vf;
         final int controlGroupReportElementsWidth = 720;
         /**/
-        vf = rastros.newControlField(codigoUsuario);
+        rastrosPorFuncion.setPageFormatClass(DefaultPageFormat.class);
+        /**/
+        vf = rastrosPorFuncion.newControlField(codigoFuncion);
         vf.setPixels(controlGroupReportElementsWidth);
         /**/
-        vf = rastros.newHeadingField(nombreUsuario, codigoUsuario);
+        vf = rastrosPorFuncion.newHeadingField(nombreFuncion, codigoFuncion);
         vf.setPixels(controlGroupReportElementsWidth);
         /**/
-        vf = rastros.newDetailField(fechaHoraEjecucion, SortOption.ASC);
+        vf = rastrosPorFuncion.newDetailField(fechaHoraEjecucion, SortOption.ASC);
         vf.setPixels(125);
         /**/
-        vf = rastros.newDetailField(codigoFuncion);
+        vf = rastrosPorFuncion.newDetailField(codigoRecurso);
         vf.setPixels(125);
         /**/
-        vf = rastros.newDetailField(nombreFuncion);
+        vf = rastrosPorFuncion.newDetailField(nombreRecurso);
         vf.setPixels(225);
         /**/
-        vf = rastros.newDetailField(codigoRecurso);
+        vf = rastrosPorFuncion.newDetailField(codigoUsuario);
         vf.setPixels(125);
         /**/
-        vf = rastros.newDetailField(nombreRecurso);
+        vf = rastrosPorFuncion.newDetailField(nombreUsuario);
         vf.setPixels(225);
         /**/
-        vf = rastros.newDetailField(condicionEjeFun.codigo);
+        vf = rastrosPorFuncion.newDetailField(condicionEjeFun.codigo);
         vf.setPixels(105);
         /**/
         // <editor-fold defaultstate="collapsed" desc="localization of RastroFuncion's views">
-        rastros.setLocalizedLabel(ENGLISH, "Function Trails");
-        rastros.setLocalizedLabel(SPANISH, "Rastros de Función");
-        ViewField vf001 = rastros.getField(codigoUsuario);
-        if (vf001 != null) {
-            vf001.setLocalizedLabel(ENGLISH, "user");
-            vf001.setLocalizedLabel(SPANISH, "usuario");
+        rastrosPorFuncion.setLocalizedLabel(ENGLISH, "Function Trails per Function");
+        rastrosPorFuncion.setLocalizedLabel(SPANISH, "Rastros de Función por Función");
+        ViewField rpf01 = rastrosPorFuncion.getField(codigoFuncion);
+        if (rpf01 != null) {
+            rpf01.setLocalizedLabel(ENGLISH, "function");
+            rpf01.setLocalizedLabel(SPANISH, "función");
         }
-        ViewField vf002 = rastros.getField(nombreUsuario);
-        if (vf002 != null) {
-            vf002.setLocalizedLabel(ENGLISH, "user name");
-            vf002.setLocalizedLabel(SPANISH, "nombre del usuario");
+        ViewField rpf02 = rastrosPorFuncion.getField(nombreFuncion);
+        if (rpf02 != null) {
+            rpf02.setLocalizedLabel(ENGLISH, "function name");
+            rpf02.setLocalizedLabel(SPANISH, "nombre de la función");
         }
-        ViewField vf003 = rastros.getField(fechaHoraEjecucion);
-        if (vf003 != null) {
-            vf003.setLocalizedLabel(ENGLISH, "timestamp");
-            vf003.setLocalizedLabel(SPANISH, "fecha/hora");
+        ViewField rpf03 = rastrosPorFuncion.getField(fechaHoraEjecucion);
+        if (rpf03 != null) {
+            rpf03.setLocalizedLabel(ENGLISH, "timestamp");
+            rpf03.setLocalizedLabel(SPANISH, "fecha/hora");
         }
-        ViewField vf004 = rastros.getField(codigoFuncion);
-        if (vf004 != null) {
-            vf004.setLocalizedLabel(ENGLISH, "function");
-            vf004.setLocalizedLabel(SPANISH, "función");
+        ViewField rpf04 = rastrosPorFuncion.getField(codigoRecurso);
+        if (rpf04 != null) {
+            rpf04.setLocalizedLabel(ENGLISH, "resource");
+            rpf04.setLocalizedLabel(SPANISH, "recurso");
         }
-        ViewField vf005 = rastros.getField(nombreFuncion);
-        if (vf005 != null) {
-            vf005.setLocalizedLabel(ENGLISH, "function name");
-            vf005.setLocalizedLabel(SPANISH, "nombre de la función");
+        ViewField rpf05 = rastrosPorFuncion.getField(nombreRecurso);
+        if (rpf05 != null) {
+            rpf05.setLocalizedLabel(ENGLISH, "resource name");
+            rpf05.setLocalizedLabel(SPANISH, "nombre del recurso");
         }
-        ViewField vf006 = rastros.getField(codigoRecurso);
-        if (vf006 != null) {
-            vf006.setLocalizedLabel(ENGLISH, "resource");
-            vf006.setLocalizedLabel(SPANISH, "recurso");
+        ViewField rpf06 = rastrosPorFuncion.getField(codigoUsuario);
+        if (rpf06 != null) {
+            rpf06.setLocalizedLabel(ENGLISH, "user");
+            rpf06.setLocalizedLabel(SPANISH, "usuario");
         }
-        ViewField vf007 = rastros.getField(nombreRecurso);
-        if (vf007 != null) {
-            vf007.setLocalizedLabel(ENGLISH, "resource name");
-            vf007.setLocalizedLabel(SPANISH, "nombre del recurso");
+        ViewField rpf07 = rastrosPorFuncion.getField(nombreUsuario);
+        if (rpf07 != null) {
+            rpf07.setLocalizedLabel(ENGLISH, "user name");
+            rpf07.setLocalizedLabel(SPANISH, "nombre del usuario");
         }
-        ViewField vf008 = rastros.getField(condicionEjeFun.codigo);
-        if (vf008 != null) {
-            vf008.setLocalizedLabel(ENGLISH, "condition");
-            vf008.setLocalizedLabel(SPANISH, "condición");
+        ViewField rpf08 = rastrosPorFuncion.getField(condicionEjeFun.codigo);
+        if (rpf08 != null) {
+            rpf08.setLocalizedLabel(ENGLISH, "condition");
+            rpf08.setLocalizedLabel(SPANISH, "condición");
         }
         // </editor-fold>
+        /**/
+        rastrosPorUsuario.setPageFormatClass(DefaultPageFormat.class);
+        /**/
+        vf = rastrosPorUsuario.newControlField(codigoUsuario);
+        vf.setPixels(controlGroupReportElementsWidth);
+        /**/
+        vf = rastrosPorUsuario.newHeadingField(nombreUsuario, codigoUsuario);
+        vf.setPixels(controlGroupReportElementsWidth);
+        /**/
+        vf = rastrosPorUsuario.newDetailField(fechaHoraEjecucion, SortOption.ASC);
+        vf.setPixels(125);
+        /**/
+        vf = rastrosPorUsuario.newDetailField(codigoFuncion);
+        vf.setPixels(125);
+        /**/
+        vf = rastrosPorUsuario.newDetailField(nombreFuncion);
+        vf.setPixels(225);
+        /**/
+        vf = rastrosPorUsuario.newDetailField(codigoRecurso);
+        vf.setPixels(125);
+        /**/
+        vf = rastrosPorUsuario.newDetailField(nombreRecurso);
+        vf.setPixels(225);
+        /**/
+        vf = rastrosPorUsuario.newDetailField(condicionEjeFun.codigo);
+        vf.setPixels(105);
+        /**/
+        // <editor-fold defaultstate="collapsed" desc="localization of RastroFuncion's views">
+        rastrosPorUsuario.setLocalizedLabel(ENGLISH, "Function Trails per User");
+        rastrosPorUsuario.setLocalizedLabel(SPANISH, "Rastros de Función por Usuario");
+        ViewField rpu01 = rastrosPorUsuario.getField(codigoUsuario);
+        if (rpu01 != null) {
+            rpu01.setLocalizedLabel(ENGLISH, "user");
+            rpu01.setLocalizedLabel(SPANISH, "usuario");
+        }
+        ViewField rpu02 = rastrosPorUsuario.getField(nombreUsuario);
+        if (rpu02 != null) {
+            rpu02.setLocalizedLabel(ENGLISH, "user name");
+            rpu02.setLocalizedLabel(SPANISH, "nombre del usuario");
+        }
+        ViewField rpu03 = rastrosPorUsuario.getField(fechaHoraEjecucion);
+        if (rpu03 != null) {
+            rpu03.setLocalizedLabel(ENGLISH, "timestamp");
+            rpu03.setLocalizedLabel(SPANISH, "fecha/hora");
+        }
+        ViewField rpu04 = rastrosPorUsuario.getField(codigoFuncion);
+        if (rpu04 != null) {
+            rpu04.setLocalizedLabel(ENGLISH, "function");
+            rpu04.setLocalizedLabel(SPANISH, "función");
+        }
+        ViewField rpu05 = rastrosPorUsuario.getField(nombreFuncion);
+        if (rpu05 != null) {
+            rpu05.setLocalizedLabel(ENGLISH, "function name");
+            rpu05.setLocalizedLabel(SPANISH, "nombre de la función");
+        }
+        ViewField rpu06 = rastrosPorUsuario.getField(codigoRecurso);
+        if (rpu06 != null) {
+            rpu06.setLocalizedLabel(ENGLISH, "resource");
+            rpu06.setLocalizedLabel(SPANISH, "recurso");
+        }
+        ViewField rpu07 = rastrosPorUsuario.getField(nombreRecurso);
+        if (rpu07 != null) {
+            rpu07.setLocalizedLabel(ENGLISH, "resource name");
+            rpu07.setLocalizedLabel(SPANISH, "nombre del recurso");
+        }
+        ViewField rpu08 = rastrosPorUsuario.getField(condicionEjeFun.codigo);
+        if (rpu08 != null) {
+            rpu08.setLocalizedLabel(ENGLISH, "condition");
+            rpu08.setLocalizedLabel(SPANISH, "condición");
+        }
+        // </editor-fold>
+        /**/
+        rastrosPorFuncionConOrigen.setPageFormatClass(DefaultPageFormat.class);
+        /**/
+        vf = rastrosPorFuncionConOrigen.newControlField(codigoFuncion);
+        vf.setPixels(controlGroupReportElementsWidth);
+        /**/
+        vf = rastrosPorFuncionConOrigen.newHeadingField(nombreFuncion, codigoFuncion);
+        vf.setPixels(controlGroupReportElementsWidth);
+        /**/
+        vf = rastrosPorFuncionConOrigen.newDetailField(fechaHoraEjecucion, SortOption.ASC);
+        vf.setPixels(125);
+        /**/
+        vf = rastrosPorFuncionConOrigen.newDetailField(codigoUsuario);
+        vf.setPixels(125);
+        /**/
+        vf = rastrosPorFuncionConOrigen.newDetailField(nombreUsuario);
+        vf.setPixels(150);
+        /**/
+        vf = rastrosPorFuncionConOrigen.newDetailField(direccionIp);
+        vf.setPixels(100);
+        /**/
+        vf = rastrosPorFuncionConOrigen.newDetailField(localizador);
+        vf.setPixels(325);
+        /**/
+        vf = rastrosPorFuncionConOrigen.newDetailField(condicionEjeFun.codigo);
+        vf.setPixels(105);
+        /**/
+        // <editor-fold defaultstate="collapsed" desc="localization of RastroFuncion's views">
+        rastrosPorFuncionConOrigen.setLocalizedLabel(ENGLISH, "Function Trails with Origin");
+        rastrosPorFuncionConOrigen.setLocalizedLabel(SPANISH, "Rastros de Función con Origen");
+        ViewField rco01 = rastrosPorFuncionConOrigen.getField(codigoFuncion);
+        if (rco01 != null) {
+            rco01.setLocalizedLabel(ENGLISH, "function");
+            rco01.setLocalizedLabel(SPANISH, "función");
+        }
+        ViewField rco02 = rastrosPorFuncionConOrigen.getField(nombreFuncion);
+        if (rco02 != null) {
+            rco02.setLocalizedLabel(ENGLISH, "function name");
+            rco02.setLocalizedLabel(SPANISH, "nombre de la función");
+        }
+        ViewField rco03 = rastrosPorFuncionConOrigen.getField(fechaHoraEjecucion);
+        if (rco03 != null) {
+            rco03.setLocalizedLabel(ENGLISH, "timestamp");
+            rco03.setLocalizedLabel(SPANISH, "fecha/hora");
+        }
+        ViewField rco04 = rastrosPorFuncionConOrigen.getField(codigoUsuario);
+        if (rco04 != null) {
+            rco04.setLocalizedLabel(ENGLISH, "user");
+            rco04.setLocalizedLabel(SPANISH, "usuario");
+        }
+        ViewField rco05 = rastrosPorFuncionConOrigen.getField(nombreUsuario);
+        if (rco05 != null) {
+            rco05.setLocalizedLabel(ENGLISH, "user name");
+            rco05.setLocalizedLabel(SPANISH, "nombre del usuario");
+        }
+        ViewField rco06 = rastrosPorFuncionConOrigen.getField(direccionIp);
+        if (rco06 != null) {
+            rco06.setLocalizedLabel(ENGLISH, "IP");
+            rco06.setLocalizedLabel(SPANISH, "IP");
+        }
+        ViewField rco07 = rastrosPorFuncionConOrigen.getField(localizador);
+        if (rco07 != null) {
+            rco07.setLocalizedLabel(ENGLISH, "URI/URL");
+            rco07.setLocalizedLabel(SPANISH, "URI/URL");
+        }
+        ViewField rco08 = rastrosPorFuncionConOrigen.getField(condicionEjeFun.codigo);
+        if (rco08 != null) {
+            rco08.setLocalizedLabel(ENGLISH, "condition");
+            rco08.setLocalizedLabel(SPANISH, "condición");
+        }
+        // </editor-fold>
+        /**/
     }
 
-    protected ExportarArchivoRastros archivoRastros;
+    protected ExportarArchivoRastrosPorFuncion archivoRastrosPorFuncion;
 
-    @ExportOperationClass(viewField = "rastros")
+    @ExportOperationClass(viewField = "rastrosPorFuncion")
     @OperationClass(access = OperationAccess.RESTRICTED)
-    public class ExportarArchivoRastros extends ExportOperation {
+    public class ExportarArchivoRastrosPorFuncion extends ExportOperation {
 
         @Override
         protected void settleAttributes() {
             super.settleAttributes();
             // <editor-fold defaultstate="collapsed" desc="localization of ExportarArchivoRastros's attributes">
-            setLocalizedLabel(ENGLISH, "generate function trails file");
-            setLocalizedLabel(SPANISH, "generar archivo de rastros");
-            setLocalizedShortLabel(ENGLISH, "function trails file");
-            setLocalizedShortLabel(SPANISH, "archivo de rastros");
-//          setLocalizedCollectionLabel(ENGLISH, "Function Trails");
-//          setLocalizedCollectionLabel(SPANISH, "Rastros de Función");
-            setLocalizedDescription(ENGLISH, "export a file of function execution audit trails");
-            setLocalizedDescription(SPANISH, "exportar un archivo de rastros de ejecución de función");
+            setLocalizedLabel(ENGLISH, "export function trails file per function");
+            setLocalizedLabel(SPANISH, "exportar archivo de rastros de función por función");
+            setLocalizedShortLabel(ENGLISH, "function trails file per function");
+            setLocalizedShortLabel(SPANISH, "archivo de rastros de función por función");
+            setLocalizedCollectionLabel(ENGLISH, "Function Audit Trails per Function");
+            setLocalizedCollectionLabel(SPANISH, "Rastros de Función por Función");
+            setLocalizedDescription(ENGLISH, "export a file of function execution audit trails per function");
+            setLocalizedDescription(SPANISH, "exportar un archivo de rastros de ejecución de función por función");
             // </editor-fold>
         }
 
@@ -636,24 +795,24 @@ public class RastroFuncion extends AbstractPersistentEntity {
 
     }
 
-    protected EmitirInformeRastros informeRastros;
+    protected EmitirInformeRastrosPorFuncion informeRastrosPorFuncion;
 
-    @ReportOperationClass(viewField = "rastros")
+    @ReportOperationClass(viewField = "rastrosPorFuncion")
     @OperationClass(access = OperationAccess.RESTRICTED)
-    public class EmitirInformeRastros extends ReportOperation {
+    public class EmitirInformeRastrosPorFuncion extends ReportOperation {
 
         @Override
         protected void settleAttributes() {
             super.settleAttributes();
             // <editor-fold defaultstate="collapsed" desc="localization of EmitirInformeRastros's attributes">
-            setLocalizedLabel(ENGLISH, "generate function trails report");
-            setLocalizedLabel(SPANISH, "generar informe de rastros");
-            setLocalizedShortLabel(ENGLISH, "function trails report");
-            setLocalizedShortLabel(SPANISH, "informe de rastros");
-//          setLocalizedCollectionLabel(ENGLISH, "Function Trails");
-//          setLocalizedCollectionLabel(SPANISH, "Rastros de Función");
-            setLocalizedDescription(ENGLISH, "issue a report of function execution audit trails");
-            setLocalizedDescription(SPANISH, "emitir un informe de rastros de ejecución de función");
+            setLocalizedLabel(ENGLISH, "issue function trails report per function");
+            setLocalizedLabel(SPANISH, "emitir informe de rastros de función por función");
+            setLocalizedShortLabel(ENGLISH, "function trails report per function");
+            setLocalizedShortLabel(SPANISH, "informe de rastros de función por función");
+            setLocalizedCollectionLabel(ENGLISH, "Function Audit Trails per Function");
+            setLocalizedCollectionLabel(SPANISH, "Rastros de Función por Función");
+            setLocalizedDescription(ENGLISH, "issue a report of function execution audit trails per function");
+            setLocalizedDescription(SPANISH, "emitir un informe de rastros de ejecución de función por función");
             // </editor-fold>
         }
 
@@ -710,6 +869,320 @@ public class RastroFuncion extends AbstractPersistentEntity {
             /**/
             codigoRecurso.setLocalizedLabel(ENGLISH, "resource code");
             codigoRecurso.setLocalizedLabel(SPANISH, "código del recurso");
+            /**/
+            expiracion.setLocalizedLabel(ENGLISH, "QR expiration");
+            expiracion.setLocalizedDescription(ENGLISH, ""
+                + "expiration date of the public access QR code; "
+                + "the report will include the QR code only if its expiration date is specified; "
+                + "the validity of the code ends at midnight of that day"
+                + "");
+            /**/
+            expiracion.setLocalizedLabel(SPANISH, "expiración del QR");
+            expiracion.setLocalizedDescription(SPANISH, ""
+                + "fecha de expiración del código QR de acceso público; "
+                + "el informe incluirá el código QR solo si se especifica su fecha de expiración; "
+                + "la validez del código finaliza a la medianoche de ese día"
+                + "");
+            /**/
+            // </editor-fold>
+            /**/
+        }
+
+    }
+
+    protected ExportarArchivoRastrosPorUsuario archivoRastrosPorUsuario;
+
+    @ExportOperationClass(viewField = "rastrosPorUsuario")
+    @OperationClass(access = OperationAccess.RESTRICTED)
+    public class ExportarArchivoRastrosPorUsuario extends ExportOperation {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            // <editor-fold defaultstate="collapsed" desc="localization of ExportarArchivoRastros's attributes">
+            setLocalizedLabel(ENGLISH, "export function trails file per user");
+            setLocalizedLabel(SPANISH, "exportar archivo de rastros de función por usuario");
+            setLocalizedShortLabel(ENGLISH, "function trails file per user");
+            setLocalizedShortLabel(SPANISH, "archivo de rastros de función por usuario");
+            setLocalizedCollectionLabel(ENGLISH, "Function Audit Trails per User");
+            setLocalizedCollectionLabel(SPANISH, "Rastros de Función por Usuario");
+            setLocalizedDescription(ENGLISH, "export a file of function execution audit trails per user");
+            setLocalizedDescription(SPANISH, "exportar un archivo de rastros de ejecución de función por usuario");
+            // </editor-fold>
+        }
+
+        @ParameterField(linkedField = "fechaHoraEjecucion", operator = StandardRelationalOp.GTEQ)
+        protected TimestampParameter desde;
+
+        @ParameterField(linkedField = "fechaHoraEjecucion", operator = StandardRelationalOp.LTEQ)
+        protected TimestampParameter hasta;
+
+        @ParameterField(linkedField = "usuario")
+        protected Usuario usuario;
+
+        @ParameterField(linkedField = "funcion")
+        protected Funcion funcion;
+
+        @ParameterField(linkedField = "codigoRecurso")
+        protected StringParameter codigoRecurso;
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            /**/
+            desde.setMinValue("2001-01-01");
+            desde.setMaxValue(SpecialTemporalValue.CURRENT_TIMESTAMP);
+            /**/
+            hasta.setMinValue(desde);
+            hasta.setMaxValue(SpecialTemporalValue.CURRENT_TIMESTAMP);
+            /**/
+            // <editor-fold defaultstate="collapsed" desc="localization of ExportarArchivoRastros's parameters">
+            desde.setLocalizedLabel(ENGLISH, "from");
+            desde.setLocalizedLabel(SPANISH, "desde");
+            /**/
+            hasta.setLocalizedLabel(ENGLISH, "to");
+            hasta.setLocalizedLabel(SPANISH, "hasta");
+            /**/
+            usuario.setLocalizedLabel(ENGLISH, "user");
+            usuario.setLocalizedLabel(SPANISH, "usuario");
+            /**/
+            funcion.setLocalizedLabel(ENGLISH, "function");
+            funcion.setLocalizedLabel(SPANISH, "función");
+            /**/
+            codigoRecurso.setLocalizedLabel(ENGLISH, "resource code");
+            codigoRecurso.setLocalizedLabel(SPANISH, "código del recurso");
+            /**/
+            // </editor-fold>
+            /**/
+        }
+
+    }
+
+    protected EmitirInformeRastrosPorUsuario informeRastrosPorUsuario;
+
+    @ReportOperationClass(viewField = "rastrosPorUsuario")
+    @OperationClass(access = OperationAccess.RESTRICTED)
+    public class EmitirInformeRastrosPorUsuario extends ReportOperation {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            // <editor-fold defaultstate="collapsed" desc="localization of EmitirInformeRastros's attributes">
+            setLocalizedLabel(ENGLISH, "issue function trails report per user");
+            setLocalizedLabel(SPANISH, "emitir informe de rastros de función por usuario");
+            setLocalizedShortLabel(ENGLISH, "function trails report per user");
+            setLocalizedShortLabel(SPANISH, "informe de rastros de función por usuario");
+            setLocalizedCollectionLabel(ENGLISH, "Function Audit Trails per User");
+            setLocalizedCollectionLabel(SPANISH, "Rastros de Función por Usuario");
+            setLocalizedDescription(ENGLISH, "issue a report of function execution audit trails per user");
+            setLocalizedDescription(SPANISH, "emitir un informe de rastros de ejecución de función por usuario");
+            // </editor-fold>
+        }
+
+        @ParameterField(linkedField = "fechaHoraEjecucion", operator = StandardRelationalOp.GTEQ)
+        protected TimestampParameter desde;
+
+        @ParameterField(linkedField = "fechaHoraEjecucion", operator = StandardRelationalOp.LTEQ)
+        protected TimestampParameter hasta;
+
+        @ParameterField(linkedField = "usuario")
+        protected Usuario usuario;
+
+        @ParameterField(linkedField = "funcion")
+        protected Funcion funcion;
+
+        @ParameterField(linkedField = "codigoRecurso")
+        protected StringParameter codigoRecurso;
+
+        /**/
+        @ParameterField
+        protected DateParameter expiracion;
+
+        /**/
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            /**/
+            desde.setMinValue("2001-01-01");
+            desde.setMaxValue(SpecialTemporalValue.CURRENT_TIMESTAMP);
+            /**/
+            hasta.setMinValue(desde);
+            hasta.setMaxValue(SpecialTemporalValue.CURRENT_TIMESTAMP);
+            /**/
+            setUrlExpirationDateParameter(expiracion);
+            TemporalExpression min = CURRENT_DATE.addDays(1);
+            TemporalExpression max = CURRENT_DATE.addDays(30);
+            expiracion.setDefaultValue(max);
+            expiracion.setInitialValue(max);
+            expiracion.setMinValue(min);
+            expiracion.setMaxValue(max);
+            /**/
+            // <editor-fold defaultstate="collapsed" desc="localization of EmitirInformeRastros's parameters">
+            desde.setLocalizedLabel(ENGLISH, "from");
+            desde.setLocalizedLabel(SPANISH, "desde");
+            /**/
+            hasta.setLocalizedLabel(ENGLISH, "to");
+            hasta.setLocalizedLabel(SPANISH, "hasta");
+            /**/
+            usuario.setLocalizedLabel(ENGLISH, "user");
+            usuario.setLocalizedLabel(SPANISH, "usuario");
+            /**/
+            funcion.setLocalizedLabel(ENGLISH, "function");
+            funcion.setLocalizedLabel(SPANISH, "función");
+            /**/
+            codigoRecurso.setLocalizedLabel(ENGLISH, "resource code");
+            codigoRecurso.setLocalizedLabel(SPANISH, "código del recurso");
+            /**/
+            expiracion.setLocalizedLabel(ENGLISH, "QR expiration");
+            expiracion.setLocalizedDescription(ENGLISH, ""
+                + "expiration date of the public access QR code; "
+                + "the report will include the QR code only if its expiration date is specified; "
+                + "the validity of the code ends at midnight of that day"
+                + "");
+            /**/
+            expiracion.setLocalizedLabel(SPANISH, "expiración del QR");
+            expiracion.setLocalizedDescription(SPANISH, ""
+                + "fecha de expiración del código QR de acceso público; "
+                + "el informe incluirá el código QR solo si se especifica su fecha de expiración; "
+                + "la validez del código finaliza a la medianoche de ese día"
+                + "");
+            /**/
+            // </editor-fold>
+            /**/
+        }
+
+    }
+
+    protected ExportarArchivoRastrosPorFuncionConOrigen archivoFuncionConOrigen;
+
+    @ExportOperationClass(viewField = "rastrosPorFuncionConOrigen")
+    @OperationClass(access = OperationAccess.RESTRICTED)
+    public class ExportarArchivoRastrosPorFuncionConOrigen extends ExportOperation {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            // <editor-fold defaultstate="collapsed" desc="localization of ExportarArchivoRastrosPorFuncionConOrigen's attributes">
+            setLocalizedLabel(ENGLISH, "export function trails file per function with origin");
+            setLocalizedLabel(SPANISH, "exportar archivo de rastros de función por función con origen");
+            setLocalizedShortLabel(ENGLISH, "function trails file with origin");
+            setLocalizedShortLabel(SPANISH, "archivo de rastros de función con origen");
+            setLocalizedCollectionLabel(ENGLISH, "Function Audit Trails per Function with Origin");
+            setLocalizedCollectionLabel(SPANISH, "Rastros de Función por Función con Origen");
+            setLocalizedDescription(ENGLISH, "export a file of function execution audit trails per function with origin information");
+            setLocalizedDescription(SPANISH, "exportar un archivo de rastros de ejecución de función por función con información de origen");
+            // </editor-fold>
+        }
+
+        @ParameterField(linkedField = "fechaHoraEjecucion", operator = StandardRelationalOp.GTEQ)
+        protected TimestampParameter desde;
+
+        @ParameterField(linkedField = "fechaHoraEjecucion", operator = StandardRelationalOp.LTEQ)
+        protected TimestampParameter hasta;
+
+        @ParameterField(linkedField = "funcion")
+        protected Funcion funcion;
+
+        @ParameterField(linkedField = "usuario")
+        protected Usuario usuario;
+
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            /**/
+            desde.setMinValue("2001-01-01");
+            desde.setMaxValue(SpecialTemporalValue.CURRENT_TIMESTAMP);
+            /**/
+            hasta.setMinValue(desde);
+            hasta.setMaxValue(SpecialTemporalValue.CURRENT_TIMESTAMP);
+            /**/
+            // <editor-fold defaultstate="collapsed" desc="localization of ExportarArchivoRastrosPorFuncionConOrigen's parameters">
+            desde.setLocalizedLabel(ENGLISH, "from");
+            desde.setLocalizedLabel(SPANISH, "desde");
+            /**/
+            hasta.setLocalizedLabel(ENGLISH, "to");
+            hasta.setLocalizedLabel(SPANISH, "hasta");
+            /**/
+            funcion.setLocalizedLabel(ENGLISH, "function");
+            funcion.setLocalizedLabel(SPANISH, "función");
+            /**/
+            usuario.setLocalizedLabel(ENGLISH, "user");
+            usuario.setLocalizedLabel(SPANISH, "usuario");
+            /**/
+            // </editor-fold>
+            /**/
+        }
+
+    }
+
+    protected EmitirInformeRastrosPorFuncionConOrigen informeFuncionConOrigen;
+
+    @ReportOperationClass(viewField = "rastrosPorFuncionConOrigen")
+    @OperationClass(access = OperationAccess.RESTRICTED)
+    public class EmitirInformeRastrosPorFuncionConOrigen extends ReportOperation {
+
+        @Override
+        protected void settleAttributes() {
+            super.settleAttributes();
+            // <editor-fold defaultstate="collapsed" desc="localization of EmitirInformeRastrosPorFuncionConOrigen's attributes">
+            setLocalizedLabel(ENGLISH, "issue function trails report per function with origin");
+            setLocalizedLabel(SPANISH, "emitir informe de rastros de función por función con origen");
+            setLocalizedShortLabel(ENGLISH, "function trails report with origin");
+            setLocalizedShortLabel(SPANISH, "informe de rastros de función con origen");
+            setLocalizedCollectionLabel(ENGLISH, "Function Audit Trails per Function with Origin");
+            setLocalizedCollectionLabel(SPANISH, "Rastros de Función por Función con Origen");
+            setLocalizedDescription(ENGLISH, "issue a report of function execution audit trails per function with origin information");
+            setLocalizedDescription(SPANISH, "emitir un informe de rastros de ejecución de función por función con información de origen");
+            // </editor-fold>
+        }
+
+        @ParameterField(linkedField = "fechaHoraEjecucion", operator = StandardRelationalOp.GTEQ)
+        protected TimestampParameter desde;
+
+        @ParameterField(linkedField = "fechaHoraEjecucion", operator = StandardRelationalOp.LTEQ)
+        protected TimestampParameter hasta;
+
+        @ParameterField(linkedField = "funcion")
+        protected Funcion funcion;
+
+        @ParameterField(linkedField = "usuario")
+        protected Usuario usuario;
+
+        /**/
+        @ParameterField
+        protected DateParameter expiracion;
+
+        /**/
+        @Override
+        protected void settleParameters() {
+            super.settleParameters();
+            /**/
+            desde.setMinValue("2001-01-01");
+            desde.setMaxValue(SpecialTemporalValue.CURRENT_TIMESTAMP);
+            /**/
+            hasta.setMinValue(desde);
+            hasta.setMaxValue(SpecialTemporalValue.CURRENT_TIMESTAMP);
+            /**/
+            setUrlExpirationDateParameter(expiracion);
+            TemporalExpression min = CURRENT_DATE.addDays(1);
+            TemporalExpression max = CURRENT_DATE.addDays(30);
+            expiracion.setDefaultValue(max);
+            expiracion.setInitialValue(max);
+            expiracion.setMinValue(min);
+            expiracion.setMaxValue(max);
+            /**/
+            // <editor-fold defaultstate="collapsed" desc="localization of EmitirInformeRastrosPorFuncionConOrigen's parameters">
+            desde.setLocalizedLabel(ENGLISH, "from");
+            desde.setLocalizedLabel(SPANISH, "desde");
+            /**/
+            hasta.setLocalizedLabel(ENGLISH, "to");
+            hasta.setLocalizedLabel(SPANISH, "hasta");
+            /**/
+            funcion.setLocalizedLabel(ENGLISH, "function");
+            funcion.setLocalizedLabel(SPANISH, "función");
+            /**/
+            usuario.setLocalizedLabel(ENGLISH, "user");
+            usuario.setLocalizedLabel(SPANISH, "usuario");
             /**/
             expiracion.setLocalizedLabel(ENGLISH, "QR expiration");
             expiracion.setLocalizedDescription(ENGLISH, ""

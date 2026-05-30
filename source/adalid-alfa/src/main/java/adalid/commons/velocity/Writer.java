@@ -36,6 +36,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -363,9 +364,9 @@ public class Writer {
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="instance fields">
-    private Object subject;
+    private final Object subject;
 
-    private String subjectKey;
+    private final String subjectKey;
 
     private String plataforma = "?";
 //
@@ -388,6 +389,8 @@ public class Writer {
     private int copiedFiles = 0;
 
     private int mergedFiles = 0;
+
+    private int deletedFiles = 0;
 
     private int alerts = 0;
 
@@ -466,6 +469,16 @@ public class Writer {
     }
     // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="auto-preserve feature">
+    private final AutoPreserve autoPreserve;
+
+    private final boolean autoPreserveEnabled;
+
+    private AutoPreserve autoPreserve() {
+        return getProjectWriter() instanceof ProjectWriter projectWriter ? projectWriter.getAutoPreserve() : null;
+    }
+    // </editor-fold>
+
     public Writer() {
         this(null, null);
     }
@@ -477,28 +490,11 @@ public class Writer {
     public Writer(Object subject, String subjectKey) {
         this.subject = subject == null ? this : subject;
         this.subjectKey = StringUtils.isBlank(subjectKey) ? StringUtils.uncapitalize(this.subject.getClass().getSimpleName()) : subjectKey.trim();
-//      logger.info(this.subjectKey + "=(" + this.subject.getClass().getName() + ")" + this.subject);
-//      logger.info(subjectKey + "=" + subject);
-//      velocityPropertiesFile = PropertiesHandler.getVelocityPropertiesFile();
-//      velocityExtendedProperties = PropertiesHandler.getExtendedProperties(velocityPropertiesFile);
-//      velocityFileResourceLoaderPathArray = velocityExtendedProperties.getStringArray(FILE_RESOURCE_LOADER_PATH);
+        this.autoPreserve = autoPreserve();
+        this.autoPreserveEnabled = autoPreserve != null && autoPreserve.enabled;
+        logger.info("auto-preserve feature is " + (autoPreserveEnabled ? "enabled" : "disabled"));
     }
 
-//  public boolean write() {
-//      log(Level.INFO, "write");
-//      resetCounters();
-//      if (isInvalidBootstrapping()) {
-//          return false;
-//      }
-//      WriterContext basicWriterContext = newWriterContext();
-//      File[] platformFiles = bootstrappingPlatformsFolder.listFiles(propertiesFileFilter);
-//      Arrays.sort(platformFiles);
-//      for (File platformPropertiesFile : platformFiles) {
-//          writePlatform(basicWriterContext, platformPropertiesFile);
-//      }
-//      return errors == 0;
-//  }
-//
     public boolean write(String platform) {
         logger.trace("writing " + subjectKey + " " + subject + " with platform " + platform);
         resetCounters();
@@ -744,6 +740,7 @@ public class Writer {
                     }
                 }
             }
+            deleteDeletableFiles();
             plataforma = platform;
             platforms++;
         } catch (Throwable throwable) {
@@ -1045,6 +1042,9 @@ public class Writer {
         String fullname = path.getPath() + FILE_SEPARATOR + fileName;
         String slashedPath = fullname.replace(FILE_SEPARATOR, SLASH);
         File file = new File(fullname);
+        if (autoPreserveEnabled) {
+            removeDeletableFile(file);
+        }
         if (file.exists()) {
             String regex, pattern, message;
             if (fileExclusionPatterns != null) {
@@ -1132,8 +1132,14 @@ public class Writer {
         log(Level.DEBUG, context);
         String message = "failed to write file \"" + filename + "\" using template \"" + template + "\"";
         try {
-            VelocityEngineer.write(context, template, filename, charset1, charset2, pretty);
-            mergedFiles++;
+            boolean written = VelocityEngineer.write(context, template, filename, charset1, charset2, pretty, autoPreserve);
+            if (written) {
+                mergedFiles++;
+//              logger.info(filename + " was either written or overwritten");
+            } else {
+                preservedFiles++;
+//              logger.info(filename + " was not overwritten");
+            }
         } catch (Exception ex) {
             throw new RuntimeException(message, ex);
         }
@@ -1151,8 +1157,14 @@ public class Writer {
                     source = new File(frlp + path);
                     if (FilUtils.isVisibleFile(source)) {
                         target = new File(filename);
-                        FileUtils.copyFile(source, target);
-                        copiedFiles++;
+                        if (autoPreserveEnabled && target.isFile() && FileUtils.contentEquals(source, target)) {
+                            preservedFiles++;
+//                          logger.info(filename + " was not overwritten");
+                        } else {
+                            FileUtils.copyFile(source, target);
+                            copiedFiles++;
+//                          logger.info(filename + " was copied");
+                        }
                         break;
                     }
                 }
@@ -1172,14 +1184,32 @@ public class Writer {
                 method = StringUtils.removeEndIgnoreCase(method, SVG);
                 format = "svg";
             }
+            File imageFile;
             switch (method) {
                 case "PlantUML.generateImage" ->
-                    PlantUML.generateImage(file, format);
+                    imageFile = PlantUML.generateImage(file, format);
                 case "PlantUML.generateImageAndDeleteSourceFile" -> {
-                    PlantUML.generateImage(file, format);
+                    imageFile = PlantUML.generateImage(file, format);
                     FileUtils.deleteQuietly(file);
                 }
+                default ->
+                    imageFile = null;
             }
+            if (imageFile != null) {
+                removeDeletableFile(imageFile);
+                File cmapxFile = cmapxFile(imageFile);
+                if (cmapxFile != null) {
+                    removeDeletableFile(cmapxFile);
+                }
+            }
+        }
+    }
+
+    private File cmapxFile(File imageFile) {
+        try {
+            return new File(StringUtils.substringBeforeLast(imageFile.getCanonicalPath(), ".") + ".cmapx");
+        } catch (IOException ex) {
+            return null;
         }
     }
 
@@ -1617,6 +1647,7 @@ public class Writer {
 
     @SuppressWarnings("unchecked")
     private void deletePreviouslyGeneratedFiles(ExtendedProperties properties) {
+        clearDeletableFiles();
         String[] stringArray;
         Set<String> stringPropertyNames = properties.keySet();
         for (String name : stringPropertyNames) {
@@ -1694,11 +1725,55 @@ public class Writer {
                     }
                 }
                 if (delete) {
-                    logger.trace("deleting " + StringUtils.removeStartIgnoreCase(path, root));
-                    FileUtils.deleteQuietly(file);
+                    if (autoPreserveEnabled) {
+                        addDeletableFile(file);
+                    } else {
+                        logger.trace("deleting " + StringUtils.removeStartIgnoreCase(path, root));
+                        FileUtils.deleteQuietly(file);
+                    }
                 }
             }
         }
+    }
+
+    private final Set<String> deletableFiles = new HashSet<>();
+
+    private void addDeletableFile(File file) {
+        try {
+            String path = file.getCanonicalPath();
+            logger.trace("adding " + path + " to deletable files");
+            deletableFiles.add(path);
+        } catch (IOException ex) {
+            error(ex);
+        }
+    }
+
+    private void removeDeletableFile(File file) {
+        try {
+            String path = file.getCanonicalPath();
+            logger.trace("removing " + path + " from deletable files");
+            deletableFiles.remove(path);
+        } catch (IOException ex) {
+            error(ex);
+        }
+    }
+
+    private void clearDeletableFiles() {
+        logger.trace("clearing deletable files");
+        deletableFiles.clear();
+    }
+
+    private void deleteDeletableFiles() {
+        if (deletableFiles.isEmpty()) {
+            return;
+        }
+        String root = bootstrappingRootFolder.getPath();
+        for (String path : deletableFiles) {
+            logger.trace("deleting " + StringUtils.removeStartIgnoreCase(path, root));
+            FileUtils.deleteQuietly(new File(path));
+        }
+        deletedFiles = deletableFiles.size();
+        clearDeletableFiles();
     }
 
     private Object invoke(File templatePropertiesFile, ForEachVariable variable, Object object) {
@@ -1821,24 +1896,6 @@ public class Writer {
         }
         return tokens;
     }
-//
-//  private File getRoot() {
-//      File root = PropertiesHandler.getRootFolder();
-//      if (FilUtils.isVisibleDirectory(root)) {
-//          return root;
-//      }
-//      root = new File(USER_DIR + FILE_SEPARATOR + "test");
-//      if (FilUtils.isVisibleDirectory(root) || root.mkdirs()) {
-//          return root;
-//      }
-//      return new File(USER_DIR);
-//  }
-//
-//  private String getRootPath(VelocityContext context) {
-//      Object object = context.get(VC_ROOT_PATH);
-//      String string = trimSplitJoin(object, FILE_SEPARATOR_CHARS, FILE_SEPARATOR);
-//      return string == null ? getRoot().getPath() : string;
-//  }
 
     private String dottedString(String string) {
         return trimSplitJoin(string, FILE_SEPARATOR_CHARS, DOT);
@@ -1888,15 +1945,16 @@ public class Writer {
         } else {
             logger.info("platforms=" + platforms);
         }
-        logger.info("templates=" + templates);
+//      logger.info("templates=" + templates);
         logger.info("disabled-templates=" + disabledTemplates);
         logger.info("enabled-templates=" + (templates - disabledTemplates));
         logger.info("excluded-files=" + excludedFiles);
         logger.info("included-files=" + (preservedFiles + copiedFiles + mergedFiles));
         logger.info("preserved-files=" + preservedFiles);
-        logger.info("written-files=" + (copiedFiles + mergedFiles));
         logger.info("copied-files=" + copiedFiles);
-        logger.info("generated-files=" + mergedFiles);
+        logger.info("merged-files=" + mergedFiles);
+        logger.info("written-files=" + (copiedFiles + mergedFiles));
+        logger.info("deleted-files=" + deletedFiles);
         RunUtils.logMemory(logger);
         if (alerts != 0) {
             if (_alertLevel.equals(Level.WARN)) {
@@ -1926,6 +1984,7 @@ public class Writer {
         preservedFiles = 0;
         copiedFiles = 0;
         mergedFiles = 0;
+        deletedFiles = 0;
         alerts = 0;
         warnings = 0;
         errors = 0;

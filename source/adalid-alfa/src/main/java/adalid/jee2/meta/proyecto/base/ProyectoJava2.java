@@ -73,6 +73,7 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
         "RastroFuncion",
         "RastroInforme",
         "RastroProceso",
+        "RastroProcesoNativo",
         "Rol",
         "RolAplicacion",
         "RolFiltroFuncion",
@@ -88,6 +89,7 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
         "TipoAccesoAnomalo",
         "Usuario",
         "UsuarioModulo",
+        "UsuarioPasskey",
         "UsuarioPassword",
         "UsuarioSegmento",
         "UsuarioTipoAccesoAnomalo",
@@ -115,12 +117,14 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
         "RastroFuncion",
         "RastroInforme",
         "RastroProceso",
+        "RastroProcesoNativo",
         "Rol",
         "RolAplicacion",
         "TareaUsuario",
         "TareaUsuarioCorreo",
         "TipoAccesoAnomalo",
         "Usuario",
+        "UsuarioPasskey",
         "UsuarioTipoAccesoAnomalo",
         "VistaFuncion"
     };
@@ -151,6 +155,7 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
     };
 
     private static final String[] STRICTLY_PERSONALIZED_READING_PAGE_NAMES = {
+        //"UsuarioPasskey21",
         "FiltroFuncion21PorFuncion",
         "VistaFuncion21PorFuncion"
     };

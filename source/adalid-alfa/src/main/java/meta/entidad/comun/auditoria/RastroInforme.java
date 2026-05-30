@@ -100,6 +100,11 @@ public class RastroInforme extends AbstractPersistentEntity {
     @StringField(maxLength = 40) // IPv4: Máximo de 15 caracteres (con puntos incluidos); IPv6: Máximo de 39 caracteres (con dos puntos incluidos)
     public StringProperty direccionIp;
 
+    @ColumnField(nullable = Kleenean.TRUE)
+    @PropertyField(sequence = 250, table = Kleenean.FALSE, hiddenWhenNull = Kleenean.TRUE)
+    @StringField(maxLength = Constants.DEFAULT_URL_PROPERTY_MAX_LENGTH)
+    public StringProperty localizador;
+
 //  20171213: remove foreign-key referring to Funcion
 //  @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
     @ManyToOne(navigability = Navigability.UNIDIRECTIONAL, view = MasterDetailView.NONE)
@@ -404,6 +409,11 @@ public class RastroInforme extends AbstractPersistentEntity {
         direccionIp.setLocalizedLabel(ENGLISH, "IP");
         direccionIp.setLocalizedLabel(SPANISH, "IP");
         /**/
+        localizador.setLocalizedDescription(ENGLISH, "request URI/URL");
+        localizador.setLocalizedDescription(SPANISH, "URI/URL de la solicitud");
+        localizador.setLocalizedLabel(ENGLISH, "URI/URL");
+        localizador.setLocalizedLabel(SPANISH, "URI/URL");
+        /**/
         remitente.setLocalizedDescription(ENGLISH, "user who sent the report");
         remitente.setLocalizedDescription(SPANISH, "usuario que envió el informe");
         remitente.setLocalizedShortDescription(ENGLISH, "user who sent the report");
@@ -581,7 +591,7 @@ public class RastroInforme extends AbstractPersistentEntity {
             usuario, remitente, funcion,
             codigoClaseRecursoValor, nombreClaseRecursoValor,
             codigoRecurso, nombreRecurso,
-            condicionEjeFun, descripcionError, direccionIp
+            condicionEjeFun, descripcionError, direccionIp, localizador
         );
         /**/
         tab2.newTabField(codigoUsuario, nombreUsuario, codigoRemitente, nombreRemitente, original, originario, codigoFuncion, nombreFuncion, descripcionFuncion, paginaFuncion, tipoFuncion, // 9

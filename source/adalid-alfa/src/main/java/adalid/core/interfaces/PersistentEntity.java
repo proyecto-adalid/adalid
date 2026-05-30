@@ -49,6 +49,26 @@ public interface PersistentEntity extends DatabaseEntity {
     String getDiscriminatorValue();
 
     /**
+     * @return the BeforePersistEnabled
+     */
+    boolean isBeforePersistEnabled();
+
+    /**
+     * @return the BeforeMergeEnabled
+     */
+    boolean isBeforeMergeEnabled();
+
+    /**
+     * @return the BeforeRemoveEnabled
+     */
+    boolean isBeforeRemoveEnabled();
+
+    /**
+     * @return the hooksGenerationEnabled
+     */
+    boolean isBuiltInHooksClassAvailable();
+
+    /**
      * @return the triggerBeforeValueEnabled
      */
     boolean isTriggerBeforeValueEnabled();

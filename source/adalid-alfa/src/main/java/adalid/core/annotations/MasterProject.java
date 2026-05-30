@@ -44,6 +44,14 @@ public @interface MasterProject {
     String acronym() default "";
 
     /**
+     * suite especifica el código de la suite de aplicaciones a la que pertenece el proyecto. Este código solo puede contener letras y números, debe
+     * comenzar por una letra, y no puede ser "meta" o "workspace". El valor predeterminado del atributo es el alias del proyecto.
+     *
+     * @return suite
+     */
+    String suite() default "";
+
+    /**
      * helpDocument especifica el documento incrustado de ayuda del proyecto.
      *
      * Si utiliza la plataforma jee2, puede ser una URL o un <b>iframe</b> que incluya la URL del documento.
