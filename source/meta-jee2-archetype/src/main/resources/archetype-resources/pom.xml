@@ -15,7 +15,7 @@
 
     <properties>
         <maven.build.timestamp.format>yyyyMMdd-HHmm</maven.build.timestamp.format>
-        <maven.compiler.release>21</maven.compiler.release>
+        <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.build.timestamp>${dollar}{maven.build.timestamp}</project.build.timestamp>
     </properties>
@@ -42,25 +42,25 @@
         <dependency>
             <groupId>org.proyecto-adalid</groupId>
             <artifactId>adalid-alfa</artifactId>
-            <version>6.4.0</version><!--adalid-->
+            <version>7.0.0</version><!--adalid-->
         </dependency>
         <!--
         <dependency>
             <groupId>com.github.javaparser</groupId>
             <artifactId>javaparser-core</artifactId>
-            <version>3.28.0</version>
+            <version>3.28.2</version>
         </dependency>
         -->
         <dependency>
             <groupId>com.oracle.database.jdbc</groupId>
-            <artifactId>ojdbc11</artifactId>
-            <version>23.26.1.0.0</version><!--ojdbc11-->
+            <artifactId>ojdbc17</artifactId>
+            <version>23.26.3.0.0</version><!--ojdbc17-->
             <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <version>42.7.11</version><!--postgresql-->
+            <version>42.7.13</version><!--postgresql-->
             <scope>runtime</scope>
         </dependency>
     </dependencies>
@@ -73,24 +73,37 @@
                 <version>3.15.0</version><!--maven-compiler-plugin-->
                 <configuration>
                     <release>${dollar}{maven.compiler.release}</release>
-                    <showDeprecation>true</showDeprecation>
+                    <showWarnings>true</showWarnings>
+                    <compilerArgs>
+                        <arg>-Xlint:deprecation</arg>
+                        <arg>-Xlint:unchecked</arg>
+                    </compilerArgs>
                 </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
-                <version>3.5.0</version><!--maven-jar-plugin-->
+                <version>3.5.1</version><!--maven-jar-plugin-->
                 <configuration>
                     <archive>
                         <addMavenDescriptor>true</addMavenDescriptor>
                     </archive>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.5.0</version><!--maven-resources-plugin-->
+                <configuration>
+                    <encoding>${dollar}{project.build.sourceEncoding}</encoding>
+                    <propertiesEncoding>${dollar}{project.build.sourceEncoding}</propertiesEncoding>
+                </configuration>
+            </plugin>
             <!--
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
-                <version>3.9.0</version>
+                <version>3.10.0</version>
                 <executions>
                     <execution>
                         <goals>

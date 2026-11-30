@@ -106,23 +106,23 @@ public class EjecucionLineaPrueba extends PersistentEntityBase {
     public ProgramaPrueba subprograma;
 
     @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty condiciones;
 
     @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty repeticiones;
 
     @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty comentarios;
 
     @PropertyField(create = Kleenean.FALSE, update = Kleenean.FALSE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty resultados;
 
     @PropertyField(create = Kleenean.FALSE, update = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty observaciones;
 
     @FileReference
@@ -239,15 +239,15 @@ public class EjecucionLineaPrueba extends PersistentEntityBase {
         linkForeignOwnerProperty(ejecucion.responsable);
     }
 
-    Key key1;
+    protected Key uk_ejecucion_linea_prueba_0001;
 
     @Override
     protected void settleKeys() {
         super.settleKeys();
-        key1.newKeyField(ejecucion, numero, id);
-        key1.setUnique(true);
+        uk_ejecucion_linea_prueba_0001.setUnique(true);
+        uk_ejecucion_linea_prueba_0001.newKeyField(ejecucion, numero, id);
         /**/
-        setOrderBy(key1);
+        setOrderBy(uk_ejecucion_linea_prueba_0001);
         /**/
     }
 
@@ -353,6 +353,7 @@ public class EjecucionLineaPrueba extends PersistentEntityBase {
         protected RastroFuncion rastro;
 
         @ParameterField(required = Kleenean.FALSE, linkedField = "observaciones")
+        @StringField(maxLength = 0, speakable = Kleenean.TRUE)
         protected StringParameter observaciones;
 
         @FileReference
@@ -368,6 +369,8 @@ public class EjecucionLineaPrueba extends PersistentEntityBase {
             // <editor-fold defaultstate="collapsed" desc="localization of RegistrarResultadoConRastro's attributes">
             setLocalizedLabel(ENGLISH, "register result with trail");
             setLocalizedLabel(SPANISH, "registrar resultado con rastro");
+            setLocalizedActionLabel(ENGLISH, "register result with trail of the test program line execution");
+            setLocalizedActionLabel(SPANISH, "registrar resultado con rastro de la ejecución de línea de programa de prueba");
             // </editor-fold>
         }
 
@@ -468,6 +471,7 @@ public class EjecucionLineaPrueba extends PersistentEntityBase {
         protected StringParameter resultados;
 
         @ParameterField(required = Kleenean.FALSE, linkedField = "observaciones")
+        @StringField(maxLength = 0, speakable = Kleenean.TRUE)
         protected StringParameter observaciones;
 
         @FileReference
@@ -481,8 +485,10 @@ public class EjecucionLineaPrueba extends PersistentEntityBase {
         protected void settleAttributes() {
             super.settleAttributes();
             // <editor-fold defaultstate="collapsed" desc="localization of RegistrarResultadoSinRastro's attributes">
-            setLocalizedLabel(ENGLISH, "record result without a trail");
+            setLocalizedLabel(ENGLISH, "register result without trail");
             setLocalizedLabel(SPANISH, "registrar resultado sin rastro");
+            setLocalizedActionLabel(ENGLISH, "register result without trail of the test program line execution");
+            setLocalizedActionLabel(SPANISH, "registrar resultado sin rastro de la ejecución de línea de programa de prueba");
             // </editor-fold>
         }
 
@@ -571,6 +577,8 @@ public class EjecucionLineaPrueba extends PersistentEntityBase {
             // <editor-fold defaultstate="collapsed" desc="localization of ReversarResultado's attributes">
             setLocalizedLabel(ENGLISH, "reverse result");
             setLocalizedLabel(SPANISH, "reversar resultado");
+            setLocalizedActionLabel(ENGLISH, "reverse result of the test program line execution");
+            setLocalizedActionLabel(SPANISH, "reversar resultado de la ejecución de línea de programa de prueba");
             // </editor-fold>
         }
 

@@ -12,14 +12,24 @@
  */
 package meta.proyecto.comun.help.en;
 
-import static adalid.commons.util.MarkupUtils.*;
+import adalid.jee2.help.AbstractHelpProvider;
 
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
-public class ControlTareas {
+@Deprecated(since = "7.0", forRemoval = false)
+public class ControlTareas extends AbstractHelpProvider {
+
+    private static final ControlTareas instance = new ControlTareas();
 
     public static String getHelpText() {
+        return instance.getHelpPageText();
+    }
+
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
+    @Override
+    public String getLegacyText() {
         String str = ""
             + "Task Management consists of keeping track of the tasks that each user must perform. "
             + "By using constraints, states and triggers, you can specify the operations (functions) that should be executed "
@@ -46,8 +56,8 @@ public class ControlTareas {
                 "Detailed Task Notifications"
             )
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

@@ -1481,6 +1481,10 @@ public class XB {
                 return x == null ? null : new CharacterScalarX(ScalarOp.CAPITALIZE, x);
             }
 
+            public CharacterScalarX capitalizeName(CharacterExpression x) {
+                return x == null ? null : new CharacterScalarX(ScalarOp.CAPITALIZE_NAME, x);
+            }
+
             public CharacterScalarX uncapitalize(CharacterExpression x) {
                 return x == null ? null : new CharacterScalarX(ScalarOp.UNCAPITALIZE, x);
             }
@@ -3123,6 +3127,10 @@ public class XB {
     public static final CharacterScalarX SEMICOLON = new CharacterScalarX(null, ";");
 
     public static final CharacterScalarX UNDERSCORE = new CharacterScalarX(null, "_");
+
+    public static final CharacterScalarX DOLLAR = new CharacterScalarX(null, "$");
+
+    public static final CharacterScalarX POUND = new CharacterScalarX(null, "#");
 
     public static final CharacterScalarX VBAR = new CharacterScalarX(null, "|");
 

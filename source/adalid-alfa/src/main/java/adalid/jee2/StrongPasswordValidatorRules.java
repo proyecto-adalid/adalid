@@ -30,7 +30,9 @@ public class StrongPasswordValidatorRules {
 
     private static final int range_upper_bound = 1_000_000_000;
 
-    private static final Set<String> prohibited_substrings = Set.of("clave", "contraseña", "password", "secret");
+    private static final Set<String> prohibited_substrings = Set.of(
+        "admin", "change", "clave", "contrase", "demo", "guest", "letmein", "login", "passw", "root", "secret", "test", "welcome"
+    );
 
     /**
      * Specifies the minimum length of a password.

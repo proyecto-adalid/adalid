@@ -24,7 +24,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import org.apache.commons.lang.ArrayUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -50,7 +51,7 @@ public abstract class AbstractPersistentEnumerationEntity extends AbstractPersis
     /**
      *
      */
-    private static final Logger logger = Logger.getLogger(Entity.class);
+    private static final Logger logger = LogManager.getLogger(Entity.class);
 
     @Override
     public boolean finalise() {

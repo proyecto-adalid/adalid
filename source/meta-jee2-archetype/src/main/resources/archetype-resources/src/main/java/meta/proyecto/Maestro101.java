@@ -15,7 +15,7 @@ import adalid.jee2.constants.*;
 import meta.psm.ProjectAttributeKeys;
 
 /**
- * @author ADALID meta-jee2-archetype, version 6.4.0
+ * @author ADALID meta-jee2-archetype, version 7.0.0
  */
 @MasterProject(acronym = Maestro.ACRONYM, alias = Maestro101.ALIAS, helpFile = Maestro101.ALIAS)
 public class Maestro101 extends Maestro {
@@ -68,6 +68,7 @@ public class Maestro101 extends Maestro {
 //      enableDictionary();
         /**/
 //      setSupportedLocales(ENGLISH, SPANISH);
+//      setE164RegionCode("XX"); // A partir de la versión 7.0, esto es necesario para determinar el plan de numeración telefónica de su país
         /**/
 //      setBusinessOperationConfirmationRequired(Kleenean.TRUE);
 //      setDatabaseOperationConfirmationRequired(Kleenean.TRUE);
@@ -101,8 +102,6 @@ public class Maestro101 extends Maestro {
 //      setProjectRecaptchaSiteVerificationEnabled(true);
 //      setGoogleRecaptchaSiteKey("su_clave_de_sitio_de_Google_reCAPTCHA");
 //      setProjectStage(ProjectStage.PRODUCTION);
-//      setWebAuthMethod(WebLoginAuthMethod.FORM);
-//      setWebApiAuthMethod(WebLoginAuthMethod.BASIC);
 //      setSecurityRealmName(ALIAS + "-auth-realm");
 //      setSecurityRealmType(SecurityRealmType.LDAP);
 //      setRoleBasedAccessControllerName("LDAP");
@@ -150,7 +149,6 @@ public class Maestro101 extends Maestro {
 //      addAttribute(ProjectAttributeKeys.DISABLE_PAGE_ASSISTANT_GENERATION, true);
 //      addAttribute(ProjectAttributeKeys.FACELETS_REFRESH_PERIOD, -1);
         addAttribute(ProjectAttributeKeys.HELP_DOCUMENT_URL, HELP_DOCUMENT_URL);
-//      addAttribute(ProjectAttributeKeys.HELP_WINDOW_WIDTH_KEY, 3);
 //      addAttribute(ProjectAttributeKeys.HCB_RENDERING, true);
 //      addAttribute(ProjectAttributeKeys.HLB_RENDERING, true);
 //      addAttribute(ProjectAttributeKeys.HRB_RENDERING, true);

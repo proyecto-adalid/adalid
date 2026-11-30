@@ -31,8 +31,9 @@ import java.util.Set;
 import java.util.TreeMap;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -54,7 +55,7 @@ public abstract class AbstractPersistentEntity extends AbstractDatabaseEntity im
     /**
      *
      */
-    private static final Logger logger = Logger.getLogger(Entity.class);
+    private static final Logger logger = LogManager.getLogger(Entity.class);
 
     private static final String EOL = "\n";
 

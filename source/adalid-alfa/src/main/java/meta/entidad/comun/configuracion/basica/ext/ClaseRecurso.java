@@ -50,7 +50,7 @@ public class ClaseRecurso extends meta.entidad.comun.configuracion.basica.ClaseR
     @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
     @ManyToOne(navigability = Navigability.UNIDIRECTIONAL, view = MasterDetailView.NONE)
     @ColumnField(nullable = Kleenean.FALSE)
-    @PropertyField(responsivePriority = 5, overlay = Kleenean.TRUE)
+    @PropertyField(search = Kleenean.TRUE, responsivePriority = 6)
     public TipoRecurso tipoRecurso;
 
     @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)

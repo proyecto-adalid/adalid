@@ -15,19 +15,24 @@ package adalid.jee2.help.en;
 import adalid.core.Project;
 import adalid.jee2.help.AbstractHelpWriter;
 
-import static adalid.commons.util.MarkupUtils.*;
-
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
+@Deprecated(since = "7.0", forRemoval = false)
 public class Personalizacion extends AbstractHelpWriter {
+
+    public Personalizacion() {
+        this(null);
+    }
 
     public Personalizacion(Project project) {
         super(project);
     }
 
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
     @Override
-    public String getHelpPageText() {
+    public String getLegacyText() {
         String bid = b("Settings");
         String str = ""
             + "The page " + bid + " is an special " + i("Processing Console") + " "
@@ -36,8 +41,10 @@ public class Personalizacion extends AbstractHelpWriter {
                 b("Change settings") + ": Change your personal settings, that is, your start page, GUI theme, etc.",
                 b("Change password") + ": Change your password to access the application.",
                 b("Change/Add passkey") + ": Change or add a passkey that allows passwordless authentication.",
+                b("Change 2FA") + ": Change the two-factor authentication (2FA) method.",
                 b("Change calendar") + ": Change the calendar you have registered in the application.",
                 b("Change e-mail") + ": Change the e-mail account you have registered in the application.",
+                b("Change google account e-mail") + ": Change the Google account e-mail you have registered in the application.",
                 b("Change phone numbers") + ": Change the phone numbers you have registered in the application.",
                 b("Upload portrait") + ": Upload an image file (usually your portrait) "
                 + "to display as button image in the " + i("Page Header") + ".",
@@ -74,7 +81,9 @@ public class Personalizacion extends AbstractHelpWriter {
                 + "in the detailed query and/or registration pages and in the processing consoles.",
                 b("confirm discarding") + ": specifies whether or not to confirm when discarding changes on the registration pages.",
                 b("confirm end session") + ": specifies whether or not to confirm the end of the session, "
-                + "by clicking the button " + ic("fa fa-sign-out") + " on the toolbar."
+                + "by clicking the button " + ic("fa fa-sign-out") + " on the toolbar.",
+                b("show inspector") + ": specifies whether or not to show the Inspector dialog when opening the page.",
+                b("show navigator") + ": specifies whether or not to show the Navigator dialog when opening the page."
             )
             + a("bookmark-cambiarPassword")
             + h3("Change password")
@@ -93,6 +102,28 @@ public class Personalizacion extends AbstractHelpWriter {
             + "type your current password in the " + b("password") + " field, "
             + "and then  a friendly name to identify this device in the " + b("device name") + " field. "
             + "Finally tap or click the " + b("Process") + " button on the toolbar."
+            + a("bookmark-cambiarMetodo2fa")
+            + h3("Change 2FA")
+            + "To change your two-factor authentication (2FA) method, "
+            //"type your current password in the " + b("password") + " field, and then "
+            + "select an option in the " + b("2FA method") + " field. "
+            + "The possible options are: "
+            + b("None") + ", " + b("email") + ", " + b("SMS") + " and " + b("Google Authenticator") + ". "
+            + "Depending on the application's configuration, only some of the options will be available. "
+            + "In addition, to select " + b("email") + ", the user must have an e-mail account registered in the application; "
+            + "for " + b("SMS") + ", a mobile phone number capable of receiving SMS messages registered in the application; "
+            + "and for " + b("Google Authenticator") + ", a device on which the Google Authenticator application is installed. "
+            + "After choosing the method, tap or click the " + b("Process") + " button on the toolbar. "
+            + "Occasionally a proof of presence (user verification) using a passkey will be required; "
+            + "on those occasions, if you do not have a passkey you will not be able to execute the operation. "
+            + "When selecting Google Authenticator, if the user's account is not yet enrolled in Google Authenticator, "
+            + "the application will display a QR code on the screen. "
+            + "You must scan that code with Google Authenticator on your device, which enrolls your account using a secret key. "
+            + "Then, you must enter the 6-digit code that appears in Google Authenticator to confirm that the enrollment was successful. "
+            + "In case it is necessary to cancel a previous enrollment, "
+            + "for example, due to the loss of a device that did not have synchronization with your Google Account enabled, "
+            + "you must change the authentication method to " + b("None") + ". "
+            + "Only after canceling the previous one will you be able to perform a new enrollment. "
             + a("bookmark-cambiarCalendario")
             + h3("Change calendar")
             + "To change the calendar you have registered in the application, tap or click the " + b("Search")
@@ -108,15 +139,27 @@ public class Personalizacion extends AbstractHelpWriter {
             + a("bookmark-cambiarCorreo")
             + h3("Change e-mail")
             + "To change the e-mail account you have registered in the application, "
-            + "type your current password in the " + b("password") + " field, "
-            + "and then enter your new e-mail address twice, in the " + b("new e-mail") + " and " + b("e-mail confirmation") + " fields. "
-            + "Finally tap or click the " + b("Process") + " button on the toolbar."
+            //"type your current password in the " + b("password") + " field, and then "
+            + "enter your new e-mail address twice, in the " + b("new e-mail") + " and " + b("e-mail confirmation") + " fields. "
+            + "Finally tap or click the " + b("Process") + " button on the toolbar. "
+            + "Occasionally a proof of presence (user verification) using a passkey will be required; "
+            + "on those occasions, if you do not have a passkey you will not be able to execute the operation. "
+            + a("bookmark-cambiarCuentaGoogle")
+            + h3("Change google account e-mail")
+            + "To change the Google account e-mail you have registered in the application, "
+            //"type your current password in the " + b("password") + " field, and then "
+            + "enter your new e-mail address twice, in the " + b("new e-mail") + " and " + b("e-mail confirmation") + " fields. "
+            + "Finally tap or click the " + b("Process") + " button on the toolbar. "
+            + "Occasionally a proof of presence (user verification) using a passkey will be required; "
+            + "on those occasions, if you do not have a passkey you will not be able to execute the operation. "
             + a("bookmark-cambiarTelefonos")
             + h3("Change phone numbers")
             + "To change the phone numbers you have registered in the application, "
-            + "type your current password in the " + b("password") + " field, "
-            + "and then your phone numbers in the " + b("WhatsApp number") + " and " + b("SMS number") + " fields. "
-            + "Finally tap or click the " + b("Process") + " button on the toolbar."
+            //"type your current password in the " + b("password") + " field, and then "
+            + "type your phone numbers in the " + b("WhatsApp number") + " and " + b("SMS number") + " fields. "
+            + "Finally tap or click the " + b("Process") + " button on the toolbar. "
+            + "Occasionally a proof of presence (user verification) using a passkey will be required; "
+            + "on those occasions, if you do not have a passkey you will not be able to execute the operation. "
             + a("bookmark-cargarRetrato")
             + h3("Upload portrait")
             + "To change the portrait you have registered in the application, "
@@ -134,8 +177,8 @@ public class Personalizacion extends AbstractHelpWriter {
             + "wait until the camera gets to focus and the image is clear; then tap or click the " + b("Shoot") + " button. "
             + "Finally tap or click the " + b("Process") + " button on the toolbar."
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

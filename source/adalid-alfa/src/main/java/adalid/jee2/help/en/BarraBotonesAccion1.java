@@ -15,21 +15,26 @@ package adalid.jee2.help.en;
 import adalid.core.Project;
 import adalid.jee2.help.AbstractHelpWriter;
 
-import static adalid.commons.util.MarkupUtils.*;
-
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
+@Deprecated(since = "7.0", forRemoval = false)
 public class BarraBotonesAccion1 extends AbstractHelpWriter {
+
+    public BarraBotonesAccion1() {
+        this(null);
+    }
 
     public BarraBotonesAccion1(Project project) {
         super(project);
     }
 
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
     @Override
-    public String getHelpPageText() {
+    public String getLegacyText() {
         String str = ""
-            /*
+            /+
             + h3("Pages for entity management")
             + "Each entity in the application can have multiple types of inquiry and registration pages. "
             + "These can be any combination of the modes, formats and layouts available. "
@@ -54,7 +59,7 @@ public class BarraBotonesAccion1 extends AbstractHelpWriter {
             + "Additionally, each entity can also have a page for the execution of business and other kind of processes, "
             + "such as report generation, file upload and download, etc. "
             + "These pages are known as " + b("Processing Consoles") + "."
-            /**/
+            /++/
             + h3("Toolbar")
             + "The buttons that appear on the toolbar vary depending on the type of the current page; "
             + "those buttons that cannot be used at a given time will be disabled. "
@@ -131,7 +136,7 @@ public class BarraBotonesAccion1 extends AbstractHelpWriter {
                 ic("fa fa-arrow-left") + " Return the selected record(s). Only appears in search dialogs.",
                 ic("fa fa-close") + " Close dialog without returning any record. Appears only in dialogs.",
                 ic("fa fa-question") + " Show help for current page.",
-                ic("fa fa-youtube") + " Show tutorial for current page.",
+                ic("fa fa-youtube-play") + " Show tutorial for current page.",
                 ic("fa fa-book") + " Open application's documentation page.",
                 ic("fa fa-question-circle") + " Show this help.",
                 ic("fa fa-sign-out") + " End the work session."
@@ -149,7 +154,7 @@ public class BarraBotonesAccion1 extends AbstractHelpWriter {
             + h3("Settings")
             + "The functions of the page " + b("Settings") + " allow you to customize the appearance and behavior of the application. "
             + "In the page header there is a button to open the page " + b("Settings") + ". "
-            + "The original image of that button is " + img("user.jpe", 18, 18) + " and can be replaced in " + b("Settings") + " by executing "
+            + "The original image of that button is " + ic("fa fa-user") + " and can be replaced in " + b("Settings") + " by executing "
             + "the functions " + b("Upload portrait") + " or " + b("Take portrait") + "."
             + h3("Add, Search, View Detail and Peek buttons")
             + "On the inquiry and registration pages, "
@@ -170,8 +175,8 @@ public class BarraBotonesAccion1 extends AbstractHelpWriter {
                 ic("fa fa-eye") + " Show the peek box for the referenced entity."
             )
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

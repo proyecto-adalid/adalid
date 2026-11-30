@@ -15,7 +15,8 @@ package adalid.util.sql.jee2;
 import adalid.util.*;
 import adalid.util.sql.*;
 import meta.proyecto.comun.EntidadesComunes;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * SQLMerger genera los archivos utilizados por el método alternativo para la migración de datos. Para obtener información sobre este método, consulte
@@ -32,16 +33,16 @@ import org.apache.log4j.Logger;
  * <p>
  * meta.util.SQLMerger.args=postgresql, localhost, 5432, postgres, postgres, jee2ap101, public, former, , , , ,
  * <p>
- * O, para Oracle XE:
+ * O, para Oracle XE o FREE:
  * <p>
- * meta.util.SQLMerger.args=oracle, localhost, 1521, JEE2AP112, oracle, XE, jee2ap112, former, , , , ,
+ * meta.util.SQLMerger.args=oracle, localhost, 1521, JEE2AP112, oracle, XE o FREE, jee2ap112, former, , , , ,
  * <p>
  * Alternativamente, si se utiliza más de un manejador de base de datos con frecuencia, podría escribir una propiedad para cada manejador, de la
  * siguiente manera:
  * <p>
  * adalid.util.sql.SqlMerger.postgresql.args=localhost, 5432, postgres, postgres, jee2ap101, public, former, , , , ,
  * <p>
- * adalid.util.sql.SqlMerger.oracle.args=localhost, 1521, JEE2AP112, oracle, XE, jee2ap112, former, , , , ,
+ * adalid.util.sql.SqlMerger.oracle.args=localhost, 1521, JEE2AP112, oracle, XE o FREE, jee2ap112, former, , , , ,
  * <p>
  * En este caso, se le pedirá que elija el manejador en tiempo de ejecución para determinar la lista de argumentos a utilizar.
  * <p>
@@ -53,7 +54,7 @@ import org.apache.log4j.Logger;
  */
 public class SQLMerger extends Utility {
 
-    private static final Logger logger = Logger.getLogger(SqlMerger.class);
+    private static final Logger logger = LogManager.getLogger(SqlMerger.class);
 
     public static void merge(String[] args) {
         SqlMerger merger = new SqlMerger(args);

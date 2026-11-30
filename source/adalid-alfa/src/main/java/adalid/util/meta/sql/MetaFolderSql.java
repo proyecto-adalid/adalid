@@ -27,7 +27,8 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.filefilter.FileFilterUtils;
 import org.apache.commons.io.filefilter.IOFileFilter;
 import org.apache.commons.io.filefilter.RegexFileFilter;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -35,7 +36,7 @@ import org.apache.log4j.Logger;
 public class MetaFolderSql {
 
     // <editor-fold defaultstate="collapsed" desc="static fields">
-    private static final Logger logger = Logger.getLogger(MetaFolderSql.class);
+    private static final Logger logger = LogManager.getLogger(MetaFolderSql.class);
 
     private static final String B = "^";
 

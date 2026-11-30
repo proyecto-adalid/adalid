@@ -22,14 +22,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public abstract class ProcessOperation extends Operation {
 
-    private static final Logger logger = Logger.getLogger(Operation.class);
+    private static final Logger logger = LogManager.getLogger(Operation.class);
 
     private boolean _annotatedWithProcessOperationClass;
 
@@ -75,6 +76,8 @@ public abstract class ProcessOperation extends Operation {
 
     private boolean _builtIn;
 
+    private boolean _repeatable;
+
     private boolean _treeStructureModifier;
 
     private int _jobPriority;
@@ -111,16 +114,6 @@ public abstract class ProcessOperation extends Operation {
                 logger.error(message);
                 Project.increaseParserErrorCount();
             } else {
-//              Entity entity = TLC.getProject().getEntity(_constructionType);
-//              if (entity == null) { // the entity may be null here because it has not yet been referenced
-//                  String message = "invalid entity class " + detail;
-//                  logger.error(message);
-//                  Project.increaseParserErrorCount();
-//              } else if (entity.isAbstractClass()) { // a custom business process would work
-//                  String message = "abstract entity class " + detail;
-//                  logger.error(message);
-//                  Project.increaseParserErrorCount();
-//              }
                 TLC.getProject().addConstructor(_constructionType, this);
             }
         }
@@ -291,6 +284,13 @@ public abstract class ProcessOperation extends Operation {
      */
     public boolean isBuiltIn() {
         return _builtIn;
+    }
+
+    /**
+     * @return the repeatable indicator
+     */
+    public boolean isRepeatable() {
+        return _repeatable;
     }
 
     /**
@@ -833,6 +833,7 @@ public abstract class ProcessOperation extends Operation {
                 /**/
                 _automaticAssumption = annotation.automaticAssumption();
                 _builtIn = annotation.builtIn();
+                _repeatable = annotation.repeatable();
                 _treeStructureModifier = annotation.treeStructureModifier();
                 _jobPriority = Math.max(0, annotation.priority());
                 _bplCodeGenEnabled = annotation.bpl().toBoolean(_bplCodeGenEnabled);

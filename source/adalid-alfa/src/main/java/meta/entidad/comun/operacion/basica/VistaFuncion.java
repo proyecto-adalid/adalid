@@ -634,6 +634,8 @@ public class VistaFuncion extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "send a copy");
             setLocalizedLabel(SPANISH, "enviar copia");
+            setLocalizedActionLabel(ENGLISH, "send copy of a view");
+            setLocalizedActionLabel(SPANISH, "enviar copia de una vista");
             /**/
             setLocalizedDescription(ENGLISH, "send a copy of the view to the specified recipient");
             setLocalizedDescription(SPANISH, "enviar una copia de la vista al destinatario especificado");

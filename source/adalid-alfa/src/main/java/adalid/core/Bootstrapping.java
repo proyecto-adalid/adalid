@@ -17,14 +17,15 @@ import adalid.commons.util.BitUtils;
 import java.util.Map;
 import java.util.TreeMap;
 import org.apache.commons.collections.ExtendedProperties;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 class Bootstrapping {
 
-    private static final Logger logger = Logger.getLogger(Bootstrapping.class);
+    private static final Logger logger = LogManager.getLogger(Bootstrapping.class);
 
     private static final Map<String, String> map = new TreeMap<>();
 

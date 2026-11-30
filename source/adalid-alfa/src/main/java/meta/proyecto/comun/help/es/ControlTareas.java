@@ -12,14 +12,24 @@
  */
 package meta.proyecto.comun.help.es;
 
-import static adalid.commons.util.MarkupUtils.*;
+import adalid.jee2.help.AbstractHelpProvider;
 
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
-public class ControlTareas {
+@Deprecated(since = "7.0", forRemoval = false)
+public class ControlTareas extends AbstractHelpProvider {
+
+    private static final ControlTareas instance = new ControlTareas();
 
     public static String getHelpText() {
+        return instance.getHelpPageText();
+    }
+
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
+    @Override
+    public String getLegacyText() {
         String str = ""
             + "La gestión de tareas consiste en llevar el control de las tareas que cada usuario debe realizar. "
             + "Mediante el uso de restricciones, estados y disparadores, se pueden especificar las operaciones (funciones) que deben ejecutarse "
@@ -46,8 +56,8 @@ public class ControlTareas {
                 "Consulta Detallada de Notificaciones de Tareas"
             )
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

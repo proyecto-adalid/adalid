@@ -67,7 +67,8 @@ public @interface ExportOperationClass {
     /**
      * fileTypes especifica uno o más tipos de archivo que puede generar la operación. Su valor es una lista de elementos de la enumeración
      * ExportFileType. Incluya CSV para generar archivos de valores separados por coma o punto y coma, dependiendo de la configuración regional.
-     * Incluya TSV para generar archivos de valores separados por tabulaciones. El valor predeterminado del atributo es solamente CSV.
+     * Incluya TSV para generar archivos de valores separados por tabulaciones. Incluya JSON para generar archivos de valores en notación de objetos
+     * JavaScript. El valor predeterminado del atributo es solamente CSV.
      *
      * @return fileTypes
      */

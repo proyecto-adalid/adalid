@@ -18,11 +18,11 @@ package adalid.util.meta.config;
  * Los archivos del directorio src/main/resources/configuration/NetBeans son ejemplos de archivos de configuración de NetBeans. Puede copiarlos al
  * directorio raíz del proyecto y modificar las copias si fuese necesario.
  *
- * Este proyecto requiere JDK 21. Aun cuando la plataforma Java predeterminada de NetBeans sea JDK 21, se recomienda definir la plataforma "JDK 21" y
- * configurar el proyecto para que utilice esa plataforma en lugar de la plataforma "JDK 21 (Default)". La plataforma se define con el "Java Platform
+ * Este proyecto requiere JDK 25. Aun cuando la plataforma Java predeterminada de NetBeans sea JDK 25, se recomienda definir la plataforma "JDK 25" y
+ * configurar el proyecto para que utilice esa plataforma en lugar de la plataforma "JDK 25 (Default)". La plataforma se define con el "Java Platform
  * Manager" de NetBeans. La configuración se suele hacer en la ventana de propiedades del proyecto, con el elemento "Java Platform" de la categoría
  * "Build/Compile". Al configurar el proyecto, se agrega el elemento netbeans.hint.jdkPlatform al archivo nb-configuration.xml; el valor de
- * netbeans.hint.jdkPlatform es el nombre de la plataforma, con un guion bajo en lugar del espacio en blanco; es decir, JDK_21. En el archivo de
+ * netbeans.hint.jdkPlatform es el nombre de la plataforma, con un guion bajo en lugar del espacio en blanco; es decir, JDK_25. En el archivo de
  * ejemplo nb-configuration.xml se define el valor del elemento netbeans.hint.jdkPlatform. Copiar el archivo equivale solo a la configuración; no
  * tendrá efecto si la plataforma no está definida.
  *
@@ -42,16 +42,16 @@ public class CopyNetBeansFiles extends CopyConfigFiles {
         /**/
         final String file1 = "nb-configuration.xml";
         final String text1 = """
-            Este proyecto requiere JDK 21. Aun cuando la plataforma Java predeterminada de NetBeans sea JDK 21,
-            se recomienda definir la plataforma "JDK 21" y configurar el proyecto para que utilice esa plataforma en
-            lugar de la plataforma "JDK 21 (Default)".
+            Este proyecto requiere JDK 25. Aun cuando la plataforma Java predeterminada de NetBeans sea JDK 25,
+            se recomienda definir la plataforma "JDK 25" y configurar el proyecto para que utilice esa plataforma en
+            lugar de la plataforma "JDK 25 (Default)".
 
             La plataforma se define con el "Java Platform Manager" de NetBeans. La configuraci\u00f3n se suele hacer en
             la ventana de propiedades del proyecto, con el elemento "Java Platform" de la categor\u00eda "Build/Compile".
 
             Al configurar el proyecto, se agrega el elemento netbeans.hint.jdkPlatform al archivo nb-configuration.xml;
             el valor de netbeans.hint.jdkPlatform es el nombre de la plataforma, con un guion bajo en lugar del espacio
-            en blanco; es decir, JDK_21.
+            en blanco; es decir, JDK_25.
 
             En el archivo de ejemplo nb-configuration.xml se define el valor del elemento netbeans.hint.jdkPlatform.
             Copiar el archivo equivale solo a la configuraci\u00f3n; no tendr\u00e1 efecto si la plataforma no est\u00e1 definida.

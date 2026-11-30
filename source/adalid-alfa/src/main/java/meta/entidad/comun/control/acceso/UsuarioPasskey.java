@@ -18,6 +18,7 @@ import adalid.core.enums.*;
 import adalid.core.interfaces.*;
 import adalid.core.properties.*;
 import java.lang.reflect.Field;
+import meta.entidad.comun.control.acceso.ext.Usuario;
 
 /**
  * @author Jorge Campins
@@ -27,7 +28,7 @@ import java.lang.reflect.Field;
 @EntitySelectOperation(enabled = Kleenean.TRUE, onload = SelectOnloadOption.EXECUTE)
 @EntityInsertOperation(enabled = Kleenean.FALSE)
 @EntityUpdateOperation(enabled = Kleenean.TRUE)
-@EntityDeleteOperation(enabled = Kleenean.TRUE)
+@EntityDeleteOperation(enabled = Kleenean.TRUE, proofOfPresence = Kleenean.FALSE)
 @EntityTableView(enabled = Kleenean.TRUE, menu = ViewMenuOption.WRITING, responsiveMode = TableResponsiveMode.PRIORITY)
 @EntityDetailView(enabled = Kleenean.FALSE)
 @EntityTreeView(enabled = Kleenean.FALSE)
@@ -92,12 +93,12 @@ public class UsuarioPasskey extends AbstractPersistentEntity {
 
     @ColumnField(nullable = Kleenean.FALSE, unique = Kleenean.TRUE)
     @PropertyField(auditable = Kleenean.FALSE, hidden = Kleenean.TRUE)
-    @StringField(maxLength = Constants.DEFAULT_STRING_INDEX_MAX_LENGTH)
+    @StringField(maxLength = Project.STRING_INDEX_MAX_LENGTH)
     public StringProperty credencial;
 
     @ColumnField(nullable = Kleenean.FALSE)
     @PropertyField(auditable = Kleenean.FALSE, hidden = Kleenean.TRUE)
-    @StringField(maxLength = Constants.MAX_STRING_LENGTH)
+    @StringField(maxLength = Project.STRING_FIELD_MAX_LENGTH)
     public StringProperty llaveCose;
 
     @PropertyField(auditable = Kleenean.FALSE, hidden = Kleenean.TRUE)
@@ -131,6 +132,8 @@ public class UsuarioPasskey extends AbstractPersistentEntity {
     @Override
     protected void settleProperties() {
         super.settleProperties();
+        /**/
+        usuario.keepCountOn(usuario.passkeysRegistradas);
         /**/
         usuario.setLocalizedLabel(ENGLISH, "user");
         usuario.setLocalizedLabel(SPANISH, "usuario");

@@ -28,14 +28,15 @@ import org.apache.commons.io.filefilter.FileFilterUtils;
 import org.apache.commons.io.filefilter.IOFileFilter;
 import org.apache.commons.io.filefilter.RegexFileFilter;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class FileBrowser extends Utility {
 
-    private static final Logger logger = Logger.getLogger(FileBrowser.class);
+    private static final Logger logger = LogManager.getLogger(FileBrowser.class);
 
     private static final String B = "^";
 

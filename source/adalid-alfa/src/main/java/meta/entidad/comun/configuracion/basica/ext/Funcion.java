@@ -241,6 +241,12 @@ public class Funcion extends meta.entidad.comun.configuracion.basica.Funcion {
         esHeredada.setDefaultValue(false);
         esCompleja.setInitialValue(false);
         esCompleja.setDefaultValue(false);
+        esPresencial.setInitialValue(false);
+        esPresencial.setDefaultValue(false);
+        esMetodoClase.setInitialValue(false);
+        esMetodoClase.setDefaultValue(false);
+        esMetodoInstancia.setInitialValue(false);
+        esMetodoInstancia.setDefaultValue(false);
         /**/
         tipoRastroFun.setInitialValue(tipoRastroFun.NINGUNO);
         tipoRastroFun.setDefaultValue(tipoRastroFun.NINGUNO);
@@ -259,6 +265,9 @@ public class Funcion extends meta.entidad.comun.configuracion.basica.Funcion {
         nombreFuncion.setLocalizedLabel(SPANISH, "nombre de la función");
         nombreFuncion.setLocalizedShortLabel(ENGLISH, "name");
         nombreFuncion.setLocalizedShortLabel(SPANISH, "nombre");
+        /**/
+        claseJava.setLocalizedLabel(ENGLISH, "java class");
+        claseJava.setLocalizedLabel(SPANISH, "clase java");
         /**/
         nombreJava.setLocalizedLabel(ENGLISH, "java name");
         nombreJava.setLocalizedLabel(SPANISH, "nombre java");
@@ -306,6 +315,15 @@ public class Funcion extends meta.entidad.comun.configuracion.basica.Funcion {
         /**/
         esCompleja.setLocalizedLabel(ENGLISH, "complex");
         esCompleja.setLocalizedLabel(SPANISH, "compleja");
+        /**/
+        esPresencial.setLocalizedLabel(ENGLISH, "requires proof of presence");
+        esPresencial.setLocalizedLabel(SPANISH, "requiere prueba de presencia");
+        /**/
+        esMetodoClase.setLocalizedLabel(ENGLISH, "class method");
+        esMetodoClase.setLocalizedLabel(SPANISH, "método de clase");
+        /**/
+        esMetodoInstancia.setLocalizedLabel(ENGLISH, "instance method");
+        esMetodoInstancia.setLocalizedLabel(SPANISH, "método de instancia");
         /**/
         tipoFuncion.setLocalizedLabel(ENGLISH, "function type");
         tipoFuncion.setLocalizedLabel(SPANISH, "tipo de función");
@@ -548,8 +566,8 @@ public class Funcion extends meta.entidad.comun.configuracion.basica.Funcion {
         /**/
         tab110.newTabField(descripcionFuncion, tipoFuncion, tipoRastroFun, dominio, clase, rango, grupoProceso);
         /**/
-        tab120.newTabField(nombreJava, nombreSql, clausulaWhere, clausulaOrder, transiciones);
-        tab120.newTabField(esPublica, esProgramatica, esProtegida, esPersonalizable, esPersonalizada, esSegmentable, esSupervisable, esConstructor, esHeredada, esCompleja, esMetodoClase, esMetodoInstancia);
+        tab120.newTabField(claseJava, nombreJava, nombreSql, clausulaWhere, clausulaOrder, transiciones);
+        tab120.newTabField(esPublica, esProgramatica, esProtegida, esPersonalizable, esPersonalizada, esSegmentable, esSupervisable, esConstructor, esHeredada, esCompleja, esPresencial, esMetodoClase, esMetodoInstancia);
         /**/
         tab130.newTabField(minutos, prioridad);
         tab130.newTabField(asuncionAutomatica);

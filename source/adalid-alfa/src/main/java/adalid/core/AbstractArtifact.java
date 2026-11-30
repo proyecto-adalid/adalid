@@ -37,8 +37,9 @@ import java.util.Set;
 import java.util.TreeSet;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -53,7 +54,7 @@ public abstract class AbstractArtifact implements Artifact, Wrappable {
 
     private static final String NBSP = "\u00A0"; // a space in a line that cannot be broken by word wrap
 
-    private static final Logger logger = Logger.getLogger(Artifact.class);
+    private static final Logger logger = LogManager.getLogger(Artifact.class);
 
     private static final String EOL = "\n";
 

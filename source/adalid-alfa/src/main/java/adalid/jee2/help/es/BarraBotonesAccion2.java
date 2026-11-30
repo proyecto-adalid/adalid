@@ -15,19 +15,24 @@ package adalid.jee2.help.es;
 import adalid.core.Project;
 import adalid.jee2.help.AbstractHelpWriter;
 
-import static adalid.commons.util.MarkupUtils.*;
-
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
+@Deprecated(since = "7.0", forRemoval = false)
 public class BarraBotonesAccion2 extends AbstractHelpWriter {
+
+    public BarraBotonesAccion2() {
+        this(null);
+    }
 
     public BarraBotonesAccion2(Project project) {
         super(project);
     }
 
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
     @Override
-    public String getHelpPageText() {
+    public String getLegacyText() {
         String str = ""
             + "La primera columna de la tabla corresponde a la casilla de selección. "
             + "La casilla permite seleccionar filas para luego ejecutar una acción sobre cada una de ellas, "
@@ -42,7 +47,7 @@ public class BarraBotonesAccion2 extends AbstractHelpWriter {
             + h3("Barra de botones de acción de la fila")
             + "Cada fila de la tabla incluye una barra de botones de acción, la cual puede contener los siguientes botones:"
             + ul(
-                ic("fa fa-list") + " para abrir el menú de contexto. "
+                ic("fa fa-bars") + " para abrir el menú de contexto. "
                 + "Ese menú incluye una lista de páginas relacionadas y una lista de funciones de negocio de la entidad. "
                 + "En la lista de páginas se puede seleccionar una página para abrirla y "
                 + "en la lista de funciones se puede seleccionar una función para ejecutarla.",
@@ -90,7 +95,7 @@ public class BarraBotonesAccion2 extends AbstractHelpWriter {
             + "Si " + iux + " contiene asteriscos o signos de admiración, éstos deben escribirse entre barras diagonales "
             + "para evitar que se utilicen para determinar el operador de comparación; "
             + "por ejemplo, para ver las filas con un campo alfanumérico que comienza por un asterisco, "
-            + "en el cuadro de texto correspondiente se debe escribir " + b("/*/*") + " en lugar de " + b("**") + ". "
+            + "en el cuadro de texto correspondiente se debe escribir " + b("/+/+") + " en lugar de " + b("**") + ". "
             + h4("Campos numéricos y temporales")
             + "El operador de comparación predeterminado para campos numéricos y temporales es " + b("Es igual a") + ". "
             + "Es posible filtrar utilizando otros operadores de comparación mediante el uso de caracteres especiales:"
@@ -121,8 +126,8 @@ public class BarraBotonesAccion2 extends AbstractHelpWriter {
             + "La lista desplegable permite seleccionar " + b("Sí") + " o " + b("No") + ", "
             + "equivalentes a " + b("Es verdadero") + " o " + b("Es falso") + ", respectivamente. "
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

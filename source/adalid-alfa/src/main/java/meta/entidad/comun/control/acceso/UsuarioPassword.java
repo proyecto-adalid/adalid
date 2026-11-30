@@ -44,7 +44,7 @@ public class UsuarioPassword extends AbstractPersistentEntity {
     protected void settleAttributes() {
         super.settleAttributes();
 //      setSchema(ProyectoBase.getEsquemaEntidadesComunes());
-        // <editor-fold defaultstate="collapsed" desc="localization of UsuarioContraseña's attributes">
+        // <editor-fold defaultstate="collapsed" desc="localization of UsuarioPassword's attributes">
         /**/
         setLocalizedLabel(ENGLISH, "user/password history");
         setLocalizedLabel(SPANISH, "histórico Usuario/Contraseña");

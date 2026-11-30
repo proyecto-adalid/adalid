@@ -30,15 +30,16 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class VelocityAid {
 
-    private static final Logger logger = Logger.getLogger(VelocityAid.class);
+    private static final Logger logger = LogManager.getLogger(VelocityAid.class);
 
     // <editor-fold defaultstate="collapsed" desc="boolean constants">
     private static final Boolean TRUE = Boolean.TRUE;

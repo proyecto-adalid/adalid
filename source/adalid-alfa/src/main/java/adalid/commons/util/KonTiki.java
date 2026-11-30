@@ -22,7 +22,8 @@ import java.util.Map;
 import java.util.Set;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.apache.tika.Tika;
 import org.w3c.dom.Document;
 import org.w3c.dom.NamedNodeMap;
@@ -34,7 +35,7 @@ import org.w3c.dom.NodeList;
  */
 public class KonTiki {
 
-    private static final Logger logger = Logger.getLogger(KonTiki.class);
+    private static final Logger logger = LogManager.getLogger(KonTiki.class);
 
     private static final Map<String, Set<String>> mimeTypeExtensions = new LinkedHashMap<>();
 

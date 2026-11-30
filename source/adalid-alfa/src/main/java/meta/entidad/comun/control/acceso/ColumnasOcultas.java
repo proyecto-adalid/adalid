@@ -87,7 +87,7 @@ public class ColumnasOcultas extends AbstractPersistentEntity {
     public StringProperty codigo;
 
     @ColumnField(nullable = Kleenean.TRUE)
-    @StringField(maxLength = Constants.MAX_STRING_LENGTH)
+    @StringField(maxLength = Project.STRING_FIELD_MAX_LENGTH)
     public StringProperty columnas;
 
     @ColumnField(nullable = Kleenean.TRUE)

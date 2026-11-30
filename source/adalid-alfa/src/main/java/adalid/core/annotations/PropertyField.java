@@ -48,18 +48,6 @@ public @interface PropertyField {
     Kleenean auditable() default Kleenean.UNSPECIFIED; // TRUE
 
     /**
-     * password indica si la propiedad es, o no, una contraseña. Su valor es uno de los elementos de la enumeración Kleenean. Seleccione TRUE si la
-     * propiedad es una contraseña; en caso contrario, seleccione FALSE. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el
-     * valor predeterminado del atributo. El valor predeterminado del atributo es FALSE.
-     *
-     * @deprecated Desde la versión 6.3. Utilice la anotación {@link PasswordField} en su lugar.
-     *
-     * @return password
-     */
-    @Deprecated(since = "6.3", forRemoval = true)
-    Kleenean password() default Kleenean.UNSPECIFIED; // FALSE
-
-    /**
      * required indica si la propiedad es, o no, obligatoriamente requerida por las vistas (páginas) de registro. Su valor es uno de los elementos de
      * la enumeración Kleenean. Seleccione TRUE si la propiedad es obligatoriamente requerida; en caso contrario, seleccione FALSE. Alternativamente,
      * omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor predeterminado del atributo es FALSE si
@@ -352,6 +340,25 @@ public @interface PropertyField {
      * @return defaultFunction
      */
     String defaultFunction() default "";
+
+    /**
+     * defaultJsonPointer especifica el JSON Pointer (RFC 6901) predeterminado de la propiedad, utilizado para generar la operación de importación de
+     * archivos JSON de la entidad.
+     *
+     * @return defaultJsonPointer
+     */
+    String defaultJsonPointer() default "";
+
+    /**
+     * defaultJsonPointerType especifica el tipo de JSON Pointer de la propiedad. Su valor es uno de los elementos de la enumeración JsonPointerType.
+     * Seleccione PRIMARY si el pointer es relativo a la raíz de los objetos JSON del Nodo Primario. Seleccione HEADER si el pointer es relativo a la
+     * raíz del archivo y corresponde a un elemento anterior al Nodo Primario. Seleccione FOOTER si el pointer es relativo a la raíz del archivo y
+     * corresponde a un elemento posterior al Nodo Primario. Alternativamente, omita el elemento para utilizar el valor predeterminado del atributo.
+     * El valor predeterminado del atributo es PRIMARY.
+     *
+     * @return defaultJsonPointerType
+     */
+    JsonPointerType defaultJsonPointerType() default JsonPointerType.PRIMARY;
 
     /**
      * masterHeadingSnippet especifica la ruta y el nombre del snippet de la propiedad en el encabezado del Maestro en las vistas (páginas)

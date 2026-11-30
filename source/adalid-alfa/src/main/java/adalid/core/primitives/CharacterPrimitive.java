@@ -950,6 +950,11 @@ public abstract class CharacterPrimitive extends Primitive implements CharacterE
     }
 
     @Override
+    public CharacterScalarX capitalizeName() {
+        return XB.Character.Scalar.capitalizeName(this);
+    }
+
+    @Override
     public CharacterScalarX uncapitalize() {
         return XB.Character.Scalar.uncapitalize(this);
     }

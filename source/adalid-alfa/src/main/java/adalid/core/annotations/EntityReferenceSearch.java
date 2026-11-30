@@ -101,4 +101,15 @@ public @interface EntityReferenceSearch {
      */
     DisplayMode displayMode() default DisplayMode.UNSPECIFIED;
 
+    /**
+     * específica si la vista (página) que se utiliza para la búsqueda y selección debe retornar automáticamente después de confirmar los cambios.
+     * Este elemento solo se utiliza cuando se selecciona mediante una página de lectura y escritura. Su valor es uno de los elementos de la
+     * enumeración Kleenean. Seleccione TRUE para retornar automáticamente después de confirmar; seleccione FALSE para permitir al usuario retornar
+     * manualmente. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor
+     * predeterminado del atributo es FALSE (retornar manualmente).
+     *
+     * @return returnUponCommit
+     */
+    Kleenean returnUponCommit() default Kleenean.UNSPECIFIED;
+
 }

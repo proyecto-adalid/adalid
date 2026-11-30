@@ -35,14 +35,15 @@ import java.util.Map;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class SysCmdRunner extends Utility {
 
-    private static final Logger logger = Logger.getLogger(SysCmdRunner.class);
+    private static final Logger logger = LogManager.getLogger(SysCmdRunner.class);
 
     private static final String MORE_INTERACTIVE = SysCmd.class.getSimpleName() + "="; // unset environment variable
 

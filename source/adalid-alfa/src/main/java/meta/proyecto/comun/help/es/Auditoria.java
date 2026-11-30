@@ -12,14 +12,24 @@
  */
 package meta.proyecto.comun.help.es;
 
-import static adalid.commons.util.MarkupUtils.*;
+import adalid.jee2.help.AbstractHelpProvider;
 
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
-public class Auditoria {
+@Deprecated(since = "7.0", forRemoval = false)
+public class Auditoria extends AbstractHelpProvider {
+
+    private static final Auditoria instance = new Auditoria();
 
     public static String getHelpText() {
+        return instance.getHelpPageText();
+    }
+
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
+    @Override
+    public String getLegacyText() {
         String str = ""
             + "El módulo de Auditoría mantiene un registro de la ejecución de todas las funciones, procesos e informes de la aplicación y de todos "
             + "los archivos cargados al servidor. "
@@ -36,8 +46,8 @@ public class Auditoria {
             + "El acceso a los rastros de auditoría es personalizado y, a la vez, segmentado por ejecutante. "
             + "Esto significa que, a menos que reciba otra autorización, solo podrá ver los rastros de sus ejecuciones y de las de sus supervisados. "
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

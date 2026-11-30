@@ -27,14 +27,15 @@ import java.util.Arrays;
 import javax.swing.JOptionPane;
 import org.apache.commons.collections.ExtendedProperties;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class SqlUtil {
 
-    private static final Logger logger = Logger.getLogger(SqlUtil.class);
+    private static final Logger logger = LogManager.getLogger(SqlUtil.class);
 
     private static final ExtendedProperties bootstrapping = PropertiesHandler.getBootstrapping();
 
@@ -406,11 +407,25 @@ public class SqlUtil {
         return _initialised;
     }
 
+    String metajavaPath;
+
     public String getMetajavaPath() {
-        String path1 = bootstrapping.getString("metajava.path");
-        String path2 = FilUtils.fixPath(path1);
-        String path3 = FilUtils.slashedPath(path2);
-        return path3;
+        if (metajavaPath == null) {
+            String path1 = bootstrapping.getString("metajava.path");
+            String path2 = FilUtils.fixPath(path1);
+            String path3 = FilUtils.slashedPath(path2);
+            metajavaPath = path3;
+        }
+        return metajavaPath;
+    }
+
+    private String resourcesPath;
+
+    public String getResourcesPath() {
+        if (resourcesPath == null) {
+            resourcesPath = StringUtils.replace(getMetajavaPath(), "java", "resources");
+        }
+        return resourcesPath;
     }
 
     public String getCommonsPackage() {

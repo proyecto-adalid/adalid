@@ -34,20 +34,22 @@ import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.apache.commons.collections.ExtendedProperties;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class StrUtils {
 
-    private static final Logger logger = Logger.getLogger(StrUtils.class);
+    private static final Logger logger = LogManager.getLogger(StrUtils.class);
 
     private static final ExtendedProperties bootstrapping = PropertiesHandler.getBootstrapping();
 
@@ -1157,14 +1159,15 @@ public class StrUtils {
         return fileName == null ? null : mavenVersionPattern.matcher(fileName).matches() ? fileName : DEFAULT_VERSION;
     }
 
-    private static final Pattern oracleVersionPattern = Pattern.compile("^\\d+[a-z]$");
+    private static final Pattern oracleVersionPattern = Pattern.compile("^(\\d+)[a-z]+$");
 
     public static String getOracleVersionNumber(String string) {
         String version = StringUtils.isBlank(string) ? null : string.trim().toLowerCase();
-        if (version != null && oracleVersionPattern.matcher(version).matches()) {
-            char c = version.charAt(version.length() - 1);
-            int cn = c - 'a' + 1;
-            return version.replace(c, '.') + cn;
+        if (version != null) {
+            Matcher matcher = oracleVersionPattern.matcher(version);
+            if (matcher.matches()) {
+                return matcher.group(1) + ".0"; // Extracts the numeric part (e.g., "26" from "26ai") and appends ".0"
+            }
         }
         return version;
     }

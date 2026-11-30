@@ -66,6 +66,8 @@ public class StringData extends CharacterPrimitive {
 
     private Kleenean _passwordToggleMask = Kleenean.UNSPECIFIED;
 
+    private Kleenean _speakable = Kleenean.UNSPECIFIED;
+
     private LetterCase _letterCase = LetterCase.UNSPECIFIED;
 
     private boolean _allowDiacritics = true;
@@ -316,7 +318,7 @@ public class StringData extends CharacterPrimitive {
      */
     public void setMaxLength(Integer maxLength) {
         checkScope();
-        _maxLength = maxLength;
+        _maxLength = maxLength == null || maxLength < 1 ? null : maxLength;
     }
 
     public boolean isLargeObject() {
@@ -540,6 +542,39 @@ public class StringData extends CharacterPrimitive {
     public void setPasswordToggleMask(Kleenean ignore) {
         checkScope();
         _passwordToggleMask = ignore == null ? Kleenean.UNSPECIFIED : ignore;
+    }
+
+    /**
+     * @return the allow speakable indicator
+     */
+    public Kleenean getSpeakable() {
+        return _speakable;
+    }
+
+    /**
+     * @param speakable the allow speakable indicator to set
+     */
+    public void setSpeakable(Kleenean speakable) {
+        checkScope();
+        _speakable = speakable;
+    }
+
+    /**
+     * @return the allow verbalizable indicator
+     */
+    public boolean isVerbalizable() {
+        int min = _speakable == Kleenean.TRUE ? 15 : 30;
+        return (_speakable != Kleenean.FALSE)
+            && (_speakable == Kleenean.TRUE || _richTextFormat || isDescriptionProperty())
+            && (_richTextFormat || _maxLength == null || _maxLength > min)
+            && StringUtils.isBlank(_inputMask)
+            && !isBusinessKeyProperty()
+            && !isEmbeddedDocumentField()
+            && !isFileReferenceField()
+            && !isPassword()
+            && !isUniformResourceLocatorField()
+            && !isUrlProperty()
+            && !isVariantStringField();
     }
 
     /**

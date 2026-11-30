@@ -77,7 +77,7 @@ public class EjecucionPrueba extends PersistentEntityBase {
     public StringProperty descripcion;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty comentarios;
 
     @ColumnField(nullable = Kleenean.FALSE)
@@ -255,6 +255,8 @@ public class EjecucionPrueba extends PersistentEntityBase {
             // <editor-fold defaultstate="collapsed" desc="localization of AsignarResponsable's attributes">
             setLocalizedLabel(ENGLISH, "assign responsible");
             setLocalizedLabel(SPANISH, "asignar responsable");
+            setLocalizedActionLabel(ENGLISH, "assign responsible user to the test execution");
+            setLocalizedActionLabel(SPANISH, "asignar responsable a la ejecución de prueba");
             // </editor-fold>
         }
 

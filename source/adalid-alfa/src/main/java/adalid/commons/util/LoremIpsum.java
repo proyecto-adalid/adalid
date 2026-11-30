@@ -91,10 +91,32 @@ public class LoremIpsum {
         return array;
     }
 
+    /**
+     * Returns the full Lorem Ipsum text comprising the standard passage along with sections 1.10.32 and 1.10.33 of Cicero's "de Finibus Bonorum et
+     * Malorum".
+     *
+     * @return the complete Lorem Ipsum text
+     */
     public static String getString() {
         return SX[LX.length - 1];
     }
 
+    /**
+     * Returns a Lorem Ipsum text segment whose character length does not exceed n.
+     * <p>
+     * The resulting text is selected based on n:
+     * <ul>
+     * <li>If n is less or equal to 0, returns null.</li>
+     * <li>If n is less than the length of the first clause ("Lorem ipsum dolor sit amet.", 27 characters), returns the beginning of that clause
+     * truncated at the last full word boundary that fits within n characters.</li>
+     * <li>If n is greater than or equal to the first clause, searches the precomputed blocks (incremental clauses of the standard passage, followed
+     * by sections 1.10.32 and 1.10.33 combinations) and returns the longest block whose length is less than or equal to n. If n equals or exceeds the
+     * total length of all combined sections, the full text is returned.</li>
+     * </ul>
+     *
+     * @param n the maximum character length threshold
+     * @return a Lorem Ipsum string fitting within n characters, or null if n &lt;= 0
+     */
     public static String getString(int n) {
         if (n > 0) {
             int m = LX[0];

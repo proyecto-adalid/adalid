@@ -26,8 +26,9 @@ import java.util.Map;
 import java.util.Set;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -35,9 +36,9 @@ import org.apache.log4j.Logger;
 class EntityAtlas {
 
     // <editor-fold defaultstate="collapsed" desc="field declarations">
-    private static final Logger logger = Logger.getLogger(EntityAtlas.class);
+    private static final Logger logger = LogManager.getLogger(EntityAtlas.class);
 
-    private static final Logger parserLogger = Logger.getLogger(Project.Parser.class);
+    private static final Logger parserLogger = LogManager.getLogger(Project.Parser.class);
 
     private static final String EOL = "\n";
 
@@ -437,12 +438,12 @@ class EntityAtlas {
         if (LogUtils.foul(logger, level)) {
             return;
         }
-        String pattern = level.isGreaterOrEqual(Level.ERROR) ? "failed to override" : "overriding";
+        String pattern = level.isMoreSpecificThan(Level.ERROR) ? "failed to override" : "overriding";
         pattern += " reference to operation {0} at entity {1}";
         String message = MessageFormat.format(pattern, riding.getSimpleName(), declaring.getSimpleName());
         parserLogger.log(level, message);
         //
-        Level detailLevel = level.isGreaterOrEqual(Level.WARN) ? level : Project.getDetailLevel();
+        Level detailLevel = level.isMoreSpecificThan(Level.WARN) ? level : Project.getDetailLevel();
         if (LogUtils.foul(logger, detailLevel)) {
             return;
         }

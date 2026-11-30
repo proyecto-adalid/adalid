@@ -51,9 +51,15 @@ public class Platform {
 
     public static final String META_JAVA_I18N = "meta-java-i18n";
 
+    public static final String META_JAVA_JASPER = "meta-java-jasper";
+
+    public static final String META_JAVA_ROUTINE = "meta-java-routine";
+
     public static final String META_JAVA_SQL = "meta-java-sql";
 
     public static final String META_JAVA_STATES = "meta-java-states";
+
+    public static final String META_JAVA_VIEW = "meta-java-view";
 
     public static final String META_PLATFORM_SQL = "meta-platform-sql";
 

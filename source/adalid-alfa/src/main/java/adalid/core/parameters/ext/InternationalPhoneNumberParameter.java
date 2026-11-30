@@ -14,7 +14,6 @@ package adalid.core.parameters.ext;
 
 import adalid.core.constants.PhoneConstants;
 import adalid.core.enums.PhoneNumberFormat;
-import java.util.regex.Pattern;
 
 /**
  * @author Jorge Campins
@@ -24,11 +23,13 @@ public class InternationalPhoneNumberParameter extends AbstractPhoneNumberParame
     {
         /**/
         setMaxLength(PhoneConstants.MAX_PHONE_NUMBER_LENGTH);
-        setPattern(Pattern.compile(PhoneConstants.PHONE_REGEX));
-        setSpecialValidatorName(PhoneConstants.PHONE_NUMBER_VALIDATOR);
+//      setPattern(Pattern.compile(PhoneConstants.PHONE_REGEX));
+        setSpecialConverterName(PhoneConstants.PHONE_NUMBER_CONVERTER);
+//      setSpecialValidatorName(PhoneConstants.PHONE_NUMBER_VALIDATOR);
         /**/
         setLocalizedDescription(ENGLISH, PhoneConstants.PHONE_REGEX_ENGLISH_DESCRIPTION);
         setLocalizedDescription(SPANISH, PhoneConstants.PHONE_REGEX_SPANISH_DESCRIPTION);
+        /*
         setLocalizedRegexErrorMessage(ENGLISH, PhoneConstants.PHONE_REGEX_ENGLISH_ERROR_MESSAGE);
         setLocalizedRegexErrorMessage(SPANISH, PhoneConstants.PHONE_REGEX_SPANISH_ERROR_MESSAGE);
         /**/

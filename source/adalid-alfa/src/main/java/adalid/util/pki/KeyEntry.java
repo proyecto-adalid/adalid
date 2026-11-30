@@ -23,14 +23,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public abstract class KeyEntry {
 
-    private static final Logger logger = Logger.getLogger(KeyEntry.class);
+    private static final Logger logger = LogManager.getLogger(KeyEntry.class);
 
     private static final Map<Class<? extends KeyEntry>, KeyEntry> INSTANCES = new ConcurrentHashMap<>();
 

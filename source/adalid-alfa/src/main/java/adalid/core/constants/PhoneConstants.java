@@ -23,9 +23,13 @@ public class PhoneConstants {
 
     public static final String PHONE_REGEX = Constants.PHONE_REGEX;
 
-    public static final String PHONE_NUMBER_LIST_VALIDATOR = "phoneNumberListValidator";
+    public static final String PHONE_NUMBER_CONVERTER = "convertidorTelefono";
 
+    /* until 18/09/2026
     public static final String PHONE_NUMBER_VALIDATOR = "phoneNumberValidator";
+
+    /**/
+    public static final String PHONE_NUMBER_LIST_VALIDATOR = "phoneNumberListValidator";
 
     public static final String PHONE_REGEX_ENGLISH_DESCRIPTION = ""
         + "this is an international phone number; "
@@ -65,7 +69,13 @@ public class PhoneConstants {
 
     public static final String LOCAL_PHONE_REGEX = Constants.LOCAL_PHONE_REGEX;
 
+    public static final String LOCAL_PHONE_NUMBER_CONVERTER = "convertidorTelefonoLocal";
+
+    /* until 18/09/2026
     public static final String LOCAL_PHONE_NUMBER_VALIDATOR = "localPhoneNumberValidator";
+
+    /**/
+    public static final String LOCAL_PHONE_NUMBER_LIST_VALIDATOR = "localPhoneNumberListValidator";
 
     public static final String LOCAL_PHONE_REGEX_ENGLISH_DESCRIPTION = ""
         + "this is a local phone number; "

@@ -122,6 +122,15 @@ public interface Expression extends TypedArtifact {
 
     boolean isSingleEntityExpression(Entity declaringEntity);
 
+    /**
+     * Determines whether this expression contains the specified artifact, either directly (as an operand) or indirectly (nested within other
+     * expression operands).
+     *
+     * @param artifact the artifact to search for
+     * @return true if the artifact is found within this expression; false otherwise
+     */
+    boolean containsArtifact(Artifact artifact);
+
     boolean containsPredicate();
 
 }

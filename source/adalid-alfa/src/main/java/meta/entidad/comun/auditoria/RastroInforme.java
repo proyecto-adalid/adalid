@@ -102,7 +102,7 @@ public class RastroInforme extends AbstractPersistentEntity {
 
     @ColumnField(nullable = Kleenean.TRUE)
     @PropertyField(sequence = 250, table = Kleenean.FALSE, hiddenWhenNull = Kleenean.TRUE)
-    @StringField(maxLength = Constants.DEFAULT_URL_PROPERTY_MAX_LENGTH)
+    @StringField(maxLength = Project.URL_PROPERTY_MAX_LENGTH)
     public StringProperty localizador;
 
 //  20171213: remove foreign-key referring to Funcion
@@ -709,6 +709,8 @@ public class RastroInforme extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "mark as read");
             setLocalizedLabel(SPANISH, "marcar como leído");
+            setLocalizedActionLabel(ENGLISH, "mark the report as read");
+            setLocalizedActionLabel(SPANISH, "marcar el informe como leído");
             /**/
             setLocalizedDescription(ENGLISH, "mark report as read");
             setLocalizedDescription(SPANISH, "marcar informe como leído");
@@ -803,13 +805,15 @@ public class RastroInforme extends AbstractPersistentEntity {
             /**/
             // <editor-fold defaultstate="collapsed" desc="localization of MarcarComoNoLeido's attributes">
             /**/
-            setLocalizedLabel(ENGLISH, "mark as unread and undownloaded");
+            setLocalizedLabel(ENGLISH, "mark as unread and not downloaded");
             setLocalizedLabel(SPANISH, "marcar como no leído ni descargado");
+            setLocalizedActionLabel(ENGLISH, "mark the report as unread and not downloaded");
+            setLocalizedActionLabel(SPANISH, "marcar el informe como no leído ni descargado");
             /**/
-            setLocalizedDescription(ENGLISH, "mark report as unread and undownloaded");
+            setLocalizedDescription(ENGLISH, "mark report as unread and not downloaded");
             setLocalizedDescription(SPANISH, "marcar informe como no leído ni descargado");
             /**/
-            setLocalizedSuccessMessage(ENGLISH, "the report was marked as unread and undownloaded");
+            setLocalizedSuccessMessage(ENGLISH, "the report was marked as unread and not downloaded");
             setLocalizedSuccessMessage(SPANISH, "el informe fue marcado como no leído ni descargado");
             /**/
             // </editor-fold>
@@ -899,6 +903,8 @@ public class RastroInforme extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "send a copy");
             setLocalizedLabel(SPANISH, "enviar copia");
+            setLocalizedActionLabel(ENGLISH, "send copy of a report");
+            setLocalizedActionLabel(SPANISH, "enviar copia de un informe");
             /**/
             setLocalizedDescription(ENGLISH, "send a copy of the report to the specified recipient");
             setLocalizedDescription(SPANISH, "enviar una copia del informe al destinatario especificado");
@@ -1014,6 +1020,8 @@ public class RastroInforme extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "delete this copy");
             setLocalizedLabel(SPANISH, "eliminar esta copia");
+            setLocalizedActionLabel(ENGLISH, "delete copy of a report");
+            setLocalizedActionLabel(SPANISH, "eliminar copia de un informe");
             /**/
             setLocalizedDescription(ENGLISH, "delete this copy of the report and, optionally, all copies of this copy");
             setLocalizedDescription(SPANISH, "eliminar esta copia del informe y, opcionalmente, todas las copias de esta copia");
@@ -1100,6 +1108,8 @@ public class RastroInforme extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "delete all copies");
             setLocalizedLabel(SPANISH, "eliminar todas las copias");
+            setLocalizedActionLabel(ENGLISH, "delete all copies of a report");
+            setLocalizedActionLabel(SPANISH, "eliminar todas las copias de un informe");
             /**/
             setLocalizedDescription(ENGLISH, "delete all copies of this report and, optionally, all copies of copies");
             setLocalizedDescription(SPANISH, "eliminar todas las copias de este informe y, opcionalmente, todas las copias de copias");

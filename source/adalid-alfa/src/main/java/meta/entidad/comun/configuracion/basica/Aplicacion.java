@@ -166,6 +166,8 @@ public class Aplicacion extends AbstractPersistentEntity {
             super.settleAttributes();
             setLocalizedLabel(ENGLISH, "open dialog");
             setLocalizedLabel(SPANISH, "abrir diálogo");
+            setLocalizedActionLabel(ENGLISH, "open dialog");
+            setLocalizedActionLabel(SPANISH, "abrir diálogo");
         }
 
     }
@@ -183,6 +185,8 @@ public class Aplicacion extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "send message");
             setLocalizedLabel(SPANISH, "enviar mensaje");
+            setLocalizedActionLabel(ENGLISH, "send SMS message");
+            setLocalizedActionLabel(SPANISH, "enviar mensaje SMS");
             /**/
             // </editor-fold>
         }
@@ -225,6 +229,8 @@ public class Aplicacion extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "daily process");
             setLocalizedLabel(SPANISH, "proceso diario");
+            setLocalizedActionLabel(ENGLISH, "run daily process");
+            setLocalizedActionLabel(SPANISH, "ejecutar proceso diario");
             /**/
             // </editor-fold>
         }
@@ -245,6 +251,8 @@ public class Aplicacion extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "weekly process");
             setLocalizedLabel(SPANISH, "proceso semanal");
+            setLocalizedActionLabel(ENGLISH, "run weekly process");
+            setLocalizedActionLabel(SPANISH, "ejecutar proceso semanal");
             /**/
             // </editor-fold>
         }
@@ -265,6 +273,8 @@ public class Aplicacion extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "monthly process");
             setLocalizedLabel(SPANISH, "proceso mensual");
+            setLocalizedActionLabel(ENGLISH, "run monthly process");
+            setLocalizedActionLabel(SPANISH, "ejecutar proceso mensual");
             /**/
             // </editor-fold>
         }

@@ -16,14 +16,15 @@ import adalid.commons.util.BitUtils;
 import adalid.core.Constants;
 import adalid.core.enums.PhoneNumberFormat;
 import adalid.core.parameters.StringParameter;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public abstract class AbstractPhoneNumberParameter extends StringParameter {
 
-    protected static final Logger logger = Logger.getLogger(AbstractPhoneNumberParameter.class);
+    protected static final Logger logger = LogManager.getLogger(AbstractPhoneNumberParameter.class);
 
     {
         setMaxLength(Constants.MAX_PHONE_NUMBER_LENGTH);

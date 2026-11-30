@@ -12,14 +12,15 @@
  */
 package adalid.core;
 
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 class WHR {
 
-    private static final Logger logger = Logger.getLogger(WHR.class);
+    private static final Logger logger = LogManager.getLogger(WHR.class);
 
     static final int LARGE_SIZE = 0, MEDIUM_SIZE = 1, SMALL_SIZE = 2;
 

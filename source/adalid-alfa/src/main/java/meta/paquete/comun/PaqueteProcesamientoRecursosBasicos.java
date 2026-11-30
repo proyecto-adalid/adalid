@@ -42,6 +42,8 @@ import meta.entidad.comun.configuracion.basica.TipoValor;
 import meta.entidad.comun.configuracion.basica.VersionAdalid;
 import meta.entidad.comun.operacion.basica.DialogoDinamicoRemoto;
 import meta.entidad.comun.operacion.basica.PaginaUsuario;
+import meta.entidad.comun.operacion.basica.PorUltimaVez;
+import meta.entidad.comun.operacion.basica.RecursoUsuario;
 import meta.entidad.comun.operacion.basica.RecursoValor;
 import meta.paquete.base.PaqueteProcesamientoBase;
 
@@ -54,6 +56,7 @@ public class PaqueteProcesamientoRecursosBasicos extends PaqueteProcesamientoBas
     protected void settleAttributes() {
         super.settleAttributes();
         setAlias("RecursosBasicos");
+        setFragmentoCabezaBotonAbrirRutinasEnabled(false);
         setFragmentoCabezaBotonAbrirTareasEnabled(false);
         // <editor-fold defaultstate="collapsed" desc="localization of PaqueteProcesamientoRecursosBasicos's attributes">
         setLocalizedLabel(ENGLISH, "Basic Resources Processing");
@@ -114,6 +117,10 @@ public class PaqueteProcesamientoRecursosBasicos extends PaqueteProcesamientoBas
     protected PaginaUsuario Favoritos;
 
     protected Parametro Parametro;
+
+    protected PorUltimaVez PorUltimaVez;
+
+    protected RecursoUsuario RecursoUsuario;
 
     protected RecursoValor RecursoValor;
 

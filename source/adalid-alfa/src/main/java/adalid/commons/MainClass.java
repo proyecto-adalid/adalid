@@ -12,6 +12,9 @@
  */
 package adalid.commons;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 /**
  * @author Jorge Campins
  */
@@ -34,10 +37,8 @@ public class MainClass {
     }
 
     public static void init() {
-        /*
-        Logger logger = Logger.getLogger(MainClass.class);
+        Logger logger = LogManager.getLogger(MainClass.class);
         logger.trace(MainClass.class + "{" + log4j1c + "=" + System.getProperty(log4j1c) + "}");
-        /**/
     }
 
 }

@@ -99,13 +99,27 @@ public @interface StringField {
      * autoComplete especifica si los campos de entrada de la propiedad o parámetro deben tener habilitado, o no, el autocompletado. Cuando el usuario
      * comienza a escribir en un campo que tiene habilitado el autocompletado, el navegador debe mostrar y permitir seleccionar alguno de los valores
      * escritos anteriormente. El valor de autoComplete es uno de los elementos de la enumeración AutoComplete. Seleccione ON u OFF para habilitar o
-     * inhabilitar el autocompletado, respectivamente. Si la propiedad o parámetro es un password, puede utilizar NEW_PASSWORD en lugar de ON para
-     * que, además de valores escritos anteriormente, el navegador ofrezca a los usuarios contraseñas generadas automáticamente. Alternativamente,
-     * omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del navegador.
+     * inhabilitar el autocompletado, respectivamente. También puede seleccionar: NAME, GIVEN_NAME, FAMILY_NAME, USERNAME, EMAIL, TEL, ORGANIZATION,
+     * STREET_ADDRESS, POSTAL_CODE o COUNTRY. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del
+     * navegador. ADVERTENCIA: el navegador podría ignorar la opción de autocompletado dada por la aplicación.
      *
      * @return autoComplete
      */
     AutoComplete autoComplete() default AutoComplete.UNSPECIFIED;
+
+    /**
+     * speakable especifica si la propiedad permite, o no, el dictado de su valor mediante reconocimiento de voz en las vistas (páginas) de la
+     * aplicación. Su valor es uno de los elementos de la enumeración Kleenean. Seleccione TRUE para habilitar el reconocimiento de voz (requiere una
+     * longitud máxima superior a 15 caracteres); en caso contrario, seleccione FALSE. Alternativamente, omita el elemento o seleccione UNSPECIFIED
+     * para utilizar el valor predeterminado del atributo. El valor predeterminado habilita el reconocimiento de voz si la propiedad utiliza formato
+     * de texto enriquecido, es un objeto grande (CLOB) o tiene una longitud máxima superior a 30 caracteres. Si la propiedad utiliza una máscara, o
+     * su valor es una contraseña, un texto variante (@VariantString), un documento incrustado (@EmbeddedDocument), una referencia a un archivo
+     * cargado (@FileReference), o una URL (@UniformResourceLocator o @UrlProperty), este elemento no es relevante ya que tales campos no admiten
+     * dictado por voz.
+     *
+     * @return speakable
+     */
+    Kleenean speakable() default Kleenean.UNSPECIFIED;
 
     /**
      * letterCase especifica la conversión que se debe realizar al almacenar valores de la propiedad o parámetro en la base de datos. Su valor es uno

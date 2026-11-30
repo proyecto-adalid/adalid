@@ -31,14 +31,15 @@ import java.util.Map;
 import java.util.Set;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class EntityCollection extends AbstractArtifact implements AnnotatableArtifact {
 
-    private static final Logger logger = Logger.getLogger(EntityCollection.class);
+    private static final Logger logger = LogManager.getLogger(EntityCollection.class);
 
     private static final CascadeType[] default_cascade_type = {CascadeType.PERSIST, CascadeType.REFRESH};
 
@@ -403,9 +404,15 @@ public class EntityCollection extends AbstractArtifact implements AnnotatableArt
             return "CascadeType.ALL";
         }
         Set<CascadeType> set = EnumSet.noneOf(CascadeType.class);
+        /* until 03/08/2026
         if (cascadeListContainsAny(CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE)) {
             set.add(CascadeType.REFRESH);
         }
+        /**/
+        if (isCascadeRefreshImplicit()) {
+            set.add(CascadeType.REFRESH);
+        }
+        /**/
         set.addAll(_cascadeList); // duplicates are ignored
         List<String> list = new ArrayList<>();
         for (CascadeType ct : set) {
@@ -419,7 +426,20 @@ public class EntityCollection extends AbstractArtifact implements AnnotatableArt
      */
 //  @Override
     public boolean isCascadeRefresh() {
-        return cascadeListContainsAny(CascadeType.ALL, CascadeType.REFRESH, CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE);
+        return cascadeListContainsAny(CascadeType.ALL, CascadeType.REFRESH) || isCascadeRefreshImplicit();
+    }
+
+    private boolean isCascadeRefreshImplicit() { // since 03/08/2026
+        /*
+        if (_detailField == Kleenean.FALSE) {
+            return false;
+        }
+        return (_createField != Kleenean.FALSE && _cascadeList.contains(CascadeType.PERSIST))
+            || (_updateField != Kleenean.FALSE && _cascadeList.contains(CascadeType.MERGE))
+            || (_removeField != Kleenean.FALSE && _cascadeList.contains(CascadeType.REMOVE));
+        /**/
+        return _detailField != Kleenean.FALSE
+            && cascadeListContainsAny(CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE);
     }
 
     /**

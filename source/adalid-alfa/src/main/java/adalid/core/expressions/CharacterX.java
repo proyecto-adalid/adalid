@@ -686,6 +686,11 @@ public class CharacterX extends VariantX implements CharacterExpression {
     }
 
     @Override
+    public CharacterScalarX capitalizeName() {
+        return XB.Character.Scalar.capitalizeName(this);
+    }
+
+    @Override
     public CharacterScalarX uncapitalize() {
         return XB.Character.Scalar.uncapitalize(this);
     }

@@ -1,0 +1,24 @@
+--------------------------------------------------------------------------------
+Guía Básica para la Actualización de Clases Java a Log4j versión 2
+--------------------------------------------------------------------------------
+Para actualizar una clase Java que utiliza Log4j versión 1 a la nueva versión 2,
+aplique los siguientes cambios:
+
+1. Reemplace los import de las clases Logger y Level
+   . import org.apache.log4j.Logger; -> import org.apache.logging.log4j.Logger;
+   . import org.apache.log4j.Level;  -> import org.apache.logging.log4j.Level;
+
+2. Agregue el import del LogManager
+   . import org.apache.logging.log4j.LogManager;
+
+3. Actualice la declaración del Logger
+   . Busque las líneas donde se inicializa el logger, que típicamente se ve así:
+     private static final Logger logger = Logger.getLogger(MiClase.class);
+   . Reemplácela utilizando el nuevo LogManager:
+     private static final Logger logger = LogManager.getLogger(MiClase.class);
+
+4. Reemplace los métodos obsoletos
+   . Si su código verifica si un nivel está habilitado, por ejemplo:
+     logger.isEnabledFor(Level.DEBUG) -> logger.isEnabled(Level.DEBUG)
+   . Si su código compara niveles de severidad, por ejemplo:
+     nivel1.isGreaterOrEqual(nivel2) -> nivel1.isMoreSpecificThan(nivel2)

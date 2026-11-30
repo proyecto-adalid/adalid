@@ -96,6 +96,8 @@ import meta.entidad.comun.operacion.basica.FiltroFuncionPar;
 import meta.entidad.comun.operacion.basica.FormatoPaginaInforme;
 import meta.entidad.comun.operacion.basica.OperadorCom;
 import meta.entidad.comun.operacion.basica.PaginaUsuario;
+import meta.entidad.comun.operacion.basica.PorUltimaVez;
+import meta.entidad.comun.operacion.basica.RecursoUsuario;
 import meta.entidad.comun.operacion.basica.RecursoValor;
 import meta.entidad.comun.operacion.basica.TareaUsuario;
 import meta.entidad.comun.operacion.basica.TareaUsuarioCorreo;
@@ -128,8 +130,6 @@ public class EntidadesBasicas extends Project {
 
     protected AccesoAnomalo AccesoAnomalo;
 
-    protected AtributoAplicacionAjustable AtributoAplicacionAjustable;
-
     protected AccionArchivoCargado AccionArchivoCargado;
 
     protected Aplicacion Aplicacion;
@@ -138,11 +138,12 @@ public class EntidadesBasicas extends Project {
 
     protected AtributoAplicacion AtributoAplicacion;
 
+    protected AtributoAplicacionAjustable AtributoAplicacionAjustable;
+
     protected CampoValorTemporal CampoValorTemporal;
 
     protected ClaseFabricador ClaseFabricador;
 
-//  protected ClienteServicioWeb ClienteServicioWeb;
     protected ClaseJava ClaseJava;
 
     protected ClaseRecurso ClaseRecurso;
@@ -181,10 +182,6 @@ public class EntidadesBasicas extends Project {
 
     protected ModuloAplicacion ModuloAplicacion;
 
-//  protected NivelOpcionMenu NivelOpcionMenu;
-//
-//  protected OpcionMenu OpcionMenu;
-//
     protected OperadorCom OperadorCom;
 
     protected Pagina Pagina;
@@ -196,6 +193,8 @@ public class EntidadesBasicas extends Project {
     protected PaginaUsuario PaginaUsuario;
 
     protected Parametro Parametro;
+
+    protected PorUltimaVez PorUltimaVez;
 
     protected RangoAgregacion RangoAgregacion;
 
@@ -210,6 +209,8 @@ public class EntidadesBasicas extends Project {
     protected RastroProceso RastroProceso;
 
     protected RastroProcesoNativo RastroProcesoNativo;
+
+    protected RecursoUsuario RecursoUsuario;
 
     protected RecursoValor RecursoValor;
 
@@ -271,9 +272,9 @@ public class EntidadesBasicas extends Project {
 
     protected TipoParametroDom TipoParametroDom;
 
-    protected TipoRastroFun TipoRastroFun;
-
     protected TipoRastroAuditoria TipoRastroAuditoria;
+
+    protected TipoRastroFun TipoRastroFun;
 
     protected TipoRecurso TipoRecurso;
 

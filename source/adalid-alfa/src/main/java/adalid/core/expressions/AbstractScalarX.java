@@ -153,7 +153,7 @@ public abstract class AbstractScalarX extends AbstractExpression implements Scal
                     copyDataType(_operand);
                 case NOT ->
                     setDataType(Boolean.class);
-                case ASCII, DIACRITICLESS, DIACRITICLESS_ASCII, LOWER, UPPER, CAPITALIZE, UNCAPITALIZE, TRIM, LTRIM, RTRIM ->
+                case ASCII, DIACRITICLESS, DIACRITICLESS_ASCII, LOWER, UPPER, CAPITALIZE, CAPITALIZE_NAME, UNCAPITALIZE, TRIM, LTRIM, RTRIM ->
                     setDataType(String.class);
                 case MODULUS, OPPOSITE ->
                     copyDataType(_operand);

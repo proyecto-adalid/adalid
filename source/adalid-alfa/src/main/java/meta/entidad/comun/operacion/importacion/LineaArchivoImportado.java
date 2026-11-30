@@ -35,18 +35,18 @@ public class LineaArchivoImportado extends PersistentEntityBase {
     protected void settleAttributes() {
         super.settleAttributes();
         /**/
-        setLocalizedLabel(ENGLISH, "imported file line");
-        setLocalizedLabel(SPANISH, "línea de archivo importado");
-        setLocalizedShortLabel(ENGLISH, "line");
-        setLocalizedShortLabel(SPANISH, "línea");
-        setLocalizedCollectionLabel(ENGLISH, "Imported File Lines");
-        setLocalizedCollectionLabel(SPANISH, "Líneas de Archivo Importado");
-        setLocalizedCollectionShortLabel(ENGLISH, "Lines");
-        setLocalizedCollectionShortLabel(SPANISH, "Líneas");
-        setLocalizedCollectionLabel(ENGLISH, archivo, "Lines by File");
-        setLocalizedCollectionLabel(SPANISH, archivo, "Líneas por Archivo");
-        setLocalizedCollectionShortLabel(ENGLISH, archivo, "Lines");
-        setLocalizedCollectionShortLabel(SPANISH, archivo, "Líneas");
+        setLocalizedLabel(ENGLISH, "imported file line or node");
+        setLocalizedLabel(SPANISH, "línea o nodo de archivo importado");
+        setLocalizedShortLabel(ENGLISH, "line or node");
+        setLocalizedShortLabel(SPANISH, "línea o nodo");
+        setLocalizedCollectionLabel(ENGLISH, "Imported File Lines or Nodes");
+        setLocalizedCollectionLabel(SPANISH, "Líneas o Nodos de Archivo Importado");
+        setLocalizedCollectionShortLabel(ENGLISH, "Lines or Nodes");
+        setLocalizedCollectionShortLabel(SPANISH, "Líneas o Nodos");
+        setLocalizedCollectionLabel(ENGLISH, archivo, "Lines or Nodes by File");
+        setLocalizedCollectionLabel(SPANISH, archivo, "Líneas o Nodos por Archivo");
+        setLocalizedCollectionShortLabel(ENGLISH, archivo, "Lines or Nodes");
+        setLocalizedCollectionShortLabel(SPANISH, archivo, "Líneas o Nodos");
         /**/
     }
 
@@ -61,11 +61,11 @@ public class LineaArchivoImportado extends PersistentEntityBase {
     public IntegerProperty linea;
 
     @ColumnField(nullable = Kleenean.FALSE)
-    @StringField(maxLength = Constants.MAX_STRING_LENGTH)
+    @StringField(maxLength = Project.STRING_FIELD_MAX_LENGTH)
     @PropertyField(responsivePriority = 6, table = Kleenean.TRUE, report = Kleenean.TRUE)
     public StringProperty texto;
 
-    @StringField(maxLength = Constants.MAX_STRING_LENGTH)
+    @StringField(maxLength = Project.STRING_FIELD_MAX_LENGTH)
     @PropertyField(responsivePriority = 6, table = Kleenean.TRUE, report = Kleenean.TRUE)
     public StringProperty observaciones;
 
@@ -81,15 +81,15 @@ public class LineaArchivoImportado extends PersistentEntityBase {
         /**/
         setOrderBy(archivo, linea);
         /**/
-        linea.setLocalizedLabel(ENGLISH, "line number");
-        linea.setLocalizedLabel(SPANISH, "número de línea");
-        linea.setLocalizedShortLabel(ENGLISH, "line");
-        linea.setLocalizedShortLabel(SPANISH, "línea");
+        linea.setLocalizedLabel(ENGLISH, "line or node number");
+        linea.setLocalizedLabel(SPANISH, "número de línea o nodo");
+        linea.setLocalizedShortLabel(ENGLISH, "line or node");
+        linea.setLocalizedShortLabel(SPANISH, "línea o nodo");
         /**/
         texto.setLocalizedLabel(ENGLISH, "text");
         texto.setLocalizedLabel(SPANISH, "texto");
-        texto.setLocalizedDescription(ENGLISH, "content of the imported file line");
-        texto.setLocalizedDescription(SPANISH, "contenido de la línea del archivo importado");
+        texto.setLocalizedDescription(ENGLISH, "content of the imported file line or node");
+        texto.setLocalizedDescription(SPANISH, "contenido de la línea o nodo del archivo importado");
         /**/
         observaciones.setLocalizedLabel(ENGLISH, "remarks");
         observaciones.setLocalizedLabel(SPANISH, "observaciones");
@@ -101,6 +101,12 @@ public class LineaArchivoImportado extends PersistentEntityBase {
         severidad.setLocalizedLabel(ENGLISH, "severity");
         severidad.setLocalizedLabel(SPANISH, "severidad");
         /**/
+    }
+
+    @Override
+    protected void settleFilters() {
+        super.settleFilters();
+        setMasterDetailFilter(archivo.txt);
     }
 
 }

@@ -14,7 +14,6 @@ package adalid.core.properties.ext;
 
 import adalid.core.constants.PhoneConstants;
 import adalid.core.enums.PhoneNumberFormat;
-import java.util.regex.Pattern;
 
 /**
  * @author Jorge Campins
@@ -24,11 +23,13 @@ public class LocalPhoneNumberProperty extends AbstractPhoneNumberProperty {
     {
         /**/
         setMaxLength(PhoneConstants.MAX_LOCAL_PHONE_NUMBER_LENGTH);
-        setPattern(Pattern.compile(PhoneConstants.LOCAL_PHONE_REGEX));
-        setSpecialValidatorName(PhoneConstants.LOCAL_PHONE_NUMBER_VALIDATOR);
+//      setPattern(Pattern.compile(PhoneConstants.LOCAL_PHONE_REGEX));
+        setSpecialConverterName(PhoneConstants.LOCAL_PHONE_NUMBER_CONVERTER);
+//      setSpecialValidatorName(PhoneConstants.LOCAL_PHONE_NUMBER_VALIDATOR);
         /**/
         setLocalizedDescription(ENGLISH, PhoneConstants.LOCAL_PHONE_REGEX_ENGLISH_DESCRIPTION);
         setLocalizedDescription(SPANISH, PhoneConstants.LOCAL_PHONE_REGEX_SPANISH_DESCRIPTION);
+        /*
         setLocalizedRegexErrorMessage(ENGLISH, PhoneConstants.LOCAL_PHONE_REGEX_ENGLISH_ERROR_MESSAGE);
         setLocalizedRegexErrorMessage(SPANISH, PhoneConstants.LOCAL_PHONE_REGEX_SPANISH_ERROR_MESSAGE);
         /**/

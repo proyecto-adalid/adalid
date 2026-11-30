@@ -98,7 +98,7 @@ public class RastroProceso extends AbstractPersistentEntity {
 
     @ColumnField(nullable = Kleenean.TRUE)
     @PropertyField(table = Kleenean.FALSE, hiddenWhenNull = Kleenean.TRUE)
-    @StringField(maxLength = Constants.DEFAULT_URL_PROPERTY_MAX_LENGTH)
+    @StringField(maxLength = Project.URL_PROPERTY_MAX_LENGTH)
     public StringProperty localizador;
 
     @PropertyField(auditable = Kleenean.FALSE, hidden = Kleenean.TRUE)
@@ -944,6 +944,8 @@ public class RastroProceso extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "mark as read");
             setLocalizedLabel(SPANISH, "marcar como leído");
+            setLocalizedActionLabel(ENGLISH, "mark the process as read");
+            setLocalizedActionLabel(SPANISH, "marcar el proceso como leído");
             /**/
             setLocalizedDescription(ENGLISH, "mark process as read");
             setLocalizedDescription(SPANISH, "marcar proceso como leído");
@@ -1047,13 +1049,15 @@ public class RastroProceso extends AbstractPersistentEntity {
             /**/
             // <editor-fold defaultstate="collapsed" desc="localization of MarcarComoNoLeido's attributes">
             /**/
-            setLocalizedLabel(ENGLISH, "mark as unread and undownloaded");
+            setLocalizedLabel(ENGLISH, "mark as unread");
             setLocalizedLabel(SPANISH, "marcar como no leído");
+            setLocalizedActionLabel(ENGLISH, "mark the process as unread");
+            setLocalizedActionLabel(SPANISH, "marcar el proceso como no leído");
             /**/
-            setLocalizedDescription(ENGLISH, "mark process as unread and undownloaded");
+            setLocalizedDescription(ENGLISH, "mark process as unread");
             setLocalizedDescription(SPANISH, "marcar proceso como no leído");
             /**/
-            setLocalizedSuccessMessage(ENGLISH, "the process was marked as unread and undownloaded");
+            setLocalizedSuccessMessage(ENGLISH, "the process was marked as unread");
             setLocalizedSuccessMessage(SPANISH, "el proceso fue marcado como no leído");
             /**/
             // </editor-fold>

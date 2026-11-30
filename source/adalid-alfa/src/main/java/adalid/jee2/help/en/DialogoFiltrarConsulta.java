@@ -15,19 +15,24 @@ package adalid.jee2.help.en;
 import adalid.core.Project;
 import adalid.jee2.help.AbstractHelpWriter;
 
-import static adalid.commons.util.MarkupUtils.*;
-
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
+@Deprecated(since = "7.0", forRemoval = false)
 public class DialogoFiltrarConsulta extends AbstractHelpWriter {
+
+    public DialogoFiltrarConsulta() {
+        this(null);
+    }
 
     public DialogoFiltrarConsulta(Project project) {
         super(project);
     }
 
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
     @Override
-    public String getHelpPageText() {
+    public String getLegacyText() {
         String str = ""
             + "This dialog allows you to perform queries through predefined search fields or filters previously defined by you. "
             + BR + BR
@@ -86,8 +91,8 @@ public class DialogoFiltrarConsulta extends AbstractHelpWriter {
             + "to be processed with an application installed on your computer. "
             + "The " + ic("fa fa-file-text") + " button on the action button bar displays the options menu for saving the query result. "
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

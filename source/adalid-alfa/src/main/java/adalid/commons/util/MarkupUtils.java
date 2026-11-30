@@ -14,7 +14,12 @@ package adalid.commons.util;
 
 import java.text.MessageFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
 
@@ -203,6 +208,76 @@ public class MarkupUtils {
     public static final String middot = "&middot;";
     // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="element arrays and patterns">
+    private static final String[] block_elements = {
+        "blockquote",
+        "div",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "li",
+        "ol",
+        "p",
+        "pre",
+        "ul"
+    };
+
+    private static final String[] inline_elements = {
+        "a",
+        "b",
+        "big",
+        "br",
+        "code",
+        "del",
+        "em",
+        "font",
+        "i",
+        "img",
+        "ins",
+        "mark",
+        "o",
+        "s",
+        "small",
+        "span",
+        "strike",
+        "strong",
+        "sub",
+        "sup",
+        "tt",
+        "u"
+    };
+    // </editor-fold>
+
+    private enum TagOption {
+
+        OPENING("<"), CLOSING("</"), BOTH("</?");
+
+        private final String prefix;
+
+        TagOption(String prefix) {
+            this.prefix = prefix;
+        }
+
+        public String getPrefix() {
+            return prefix;
+        }
+
+    }
+
+    private static Pattern getReplaceTagPattern(TagOption option, String[]... groups) {
+        String prefix = option.getPrefix();
+        String tags = Stream.of(groups).flatMap(Arrays::stream).collect(Collectors.joining("|"));
+        return Pattern.compile("(?si)" + prefix + "(?:" + tags + ")(?:[\\s/][^>]*)?>");
+    }
+
+    private static Pattern getFindTagPattern(String[]... groups) {
+        String tags = Stream.of(groups).flatMap(Arrays::stream).collect(Collectors.joining("|"));
+        return Pattern.compile("(?si)</?(?:" + tags + ")(?:[\\s/][^>]*)?>");
+    }
+
     /**
      * Returns true if <code>string</code> contains any of the HTML pseudo-tags.
      *
@@ -223,6 +298,8 @@ public class MarkupUtils {
         return false;
     }
 
+    private static final Pattern find_block_and_inline_tags_pattern = getFindTagPattern(block_elements, inline_elements);
+
     /**
      * Returns true if <code>string</code> contains HTML tags.
      *
@@ -230,10 +307,41 @@ public class MarkupUtils {
      * @return true if <code>string</code> contains HTML tags; otherwise false
      */
     public static boolean containsHTML(String string) {
-        // Dotall mode enabled via the embedded flag expression (?s)
-        return string != null && string.matches("(?s)([^<]*<\\w+(\\s[^>]*)?>)+.*");
+        return string != null && find_block_and_inline_tags_pattern.matcher(string).find();
     }
 
+    public static String paragraph(String string) {
+        String s = StringUtils.trimToNull(string);
+        if (s == null) {
+            return null;
+        }
+        int i = MarkupUtils.firstBlockTag(s);
+        return i == 0 ? s : i > 0 ? tag(s, i, "p") : tag(s, "p");
+    }
+
+    private static final Pattern find_block_tags_pattern = getFindTagPattern(block_elements);
+
+    private static int firstBlockTag(String string) {
+        if (string != null) {
+            Matcher matcher = find_block_tags_pattern.matcher(string);
+            if (matcher.find()) {
+                return matcher.start();
+            }
+        }
+        return -1;
+    }
+
+    private static String tag(String string, int index, String tag) {
+        return tag(string.substring(0, index), tag) + string.substring(index);
+    }
+
+    private static String tag(String string, String tag) {
+        String s = StringUtils.trimToNull(string);
+        String t = StringUtils.trimToNull(tag);
+        return s == null ? null : t == null ? s : "<" + t + ">" + s + "</" + t + ">";
+    }
+
+    // <editor-fold defaultstate="collapsed" desc="image">
     private static final String request_context_path = "#{request.contextPath}";
 
     private static final String webapp_image_library = request_context_path + "/resources/images/base";
@@ -276,6 +384,7 @@ public class MarkupUtils {
         }
         return html;
     }
+    // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="pseudo-tagging methods">
     /**
@@ -644,60 +753,6 @@ public class MarkupUtils {
         return creole;
     }
 
-    // <editor-fold defaultstate="collapsed" desc="replace prefixes and infixes">
-    /*
-    private static String replacePrefixesAndInfixes(String string) {
-        final String[] prefixes = {
-            "si", "sí",
-            "if"
-        };
-        final String[] infixes1 = {
-            "de lo contrario", "en caso contrario", "en otro caso", "en otros casos", "si no", "sí no",
-            "else", "otherwise"
-        };
-        final String[] infixes2 = {
-            "entonces",// "y", "o", "y/o",
-            "then"//, "and", "or", "and/or"
-        };
-        final String nil = "";
-        string = replacePrefixes(string, prefixes);
-        string = replaceInfixes(string, ";", ",", infixes1);
-        string = replaceInfixes(string, ";", nil, infixes1);
-        string = replaceInfixes(string, ";", nil, prefixes); // after replacing infixes1 so "si no" and "sí no"have already been replaced
-        string = replaceInfixes(string, nil, nil, infixes2);
-        return string;
-    }
-
-    private static String replacePrefixes(String string, String... prefixes) {
-        for (String prefix : prefixes) {
-            if (StringUtils.startsWithIgnoreCase(string, prefix + " ")) {
-                string = ii + prefix + ii + string.substring(prefix.length());
-                break;
-            }
-        }
-        return string;
-    }
-
-    private static String replaceInfixes(String string, String semicolon, String comma, String... infixes) {
-        for (String infix : infixes) {
-            string = string.replace(semicolon + " " + infix + comma + " ", semicolon + " " + ii + infix + ii + comma + " ");
-        }
-        return string;
-    }
-
-    /**/
-    // </editor-fold>
-//
-    /**
-     * Returns <code>string</code> removing the pseudo-tags.
-     *
-     * @param string text to search and remove the pseudo-tags
-     * @return <code>string</code> without pseudo-tags
-     */
-    public static String getPlainTextString(String string) {
-        return getTextFormattedString(string);
-    }
-
     /**
      * Returns <code>string</code> removing the pseudo-tags.
      *
@@ -705,7 +760,51 @@ public class MarkupUtils {
      * @return <code>string</code> without pseudo-tags
      */
     public static String getTextFormattedString(String string) {
-        if (StringUtils.isBlank(string)) {
+        return string == null ? null
+            : containsHTML(string) ? removeHtmlTags(string)
+            : isPseudoHTML(string) ? removePseudoTags(string)
+            : string;
+    }
+
+    private static final Pattern replace_line_break_tags_pattern = Pattern.compile("(?si)<(br\\s*/?)>");
+
+    private static final Pattern replace_closing_block_tags_pattern = getReplaceTagPattern(TagOption.CLOSING, block_elements);
+
+    private static final Pattern replace_opening_block_tags_pattern = getReplaceTagPattern(TagOption.OPENING, block_elements);
+
+    private static final Pattern replace_inline_tags_pattern = getReplaceTagPattern(TagOption.BOTH, inline_elements);
+
+    /**
+     * Returns <code>string</code> removing HTML tags and decoding HTML entities.
+     *
+     * @param string text to search and remove HTML tags
+     * @return <code>string</code> without HTML tags
+     */
+    public static String removeHtmlTags(String string) {
+        if (string == null) {
+            return null;
+        }
+        String text = string;
+        // Replace line-break tags with a space so adjacent text won't fuse
+        text = replace_line_break_tags_pattern.matcher(text).replaceAll(" ");
+        // Replace known block-ending tags with a space so adjacent text won't fuse
+        text = replace_closing_block_tags_pattern.matcher(text).replaceAll(" ");
+        // Remove strictly the block tags
+        text = replace_opening_block_tags_pattern.matcher(text).replaceAll("");
+        // Remove strictly the inline tags
+        text = replace_inline_tags_pattern.matcher(text).replaceAll("");
+        // Unescape standard HTML entities (&oacute; -> ó, &quot; -> ", etc.)
+        return StringEscapeUtils.unescapeHtml(text);
+    }
+
+    /**
+     * Returns <code>string</code> removing the pseudo-tags.
+     *
+     * @param string text to search and remove the pseudo-tags
+     * @return <code>string</code> without pseudo-tags
+     */
+    public static String removePseudoTags(String string) {
+        if (string == null) {
             return null;
         }
         String text = StringUtils.removeEnd(string, NBSP); // "\b" + NBSP until 26/07/2023

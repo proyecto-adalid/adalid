@@ -6,7 +6,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.proyecto-adalid</groupId>
     <artifactId>adalid-alfa</artifactId>
-    <version>6.4.0</version><!--adalid-->
+    <version>7.0.0</version><!--adalid-->
     <packaging>jar</packaging>
     <name>adalid-alfa</name>
     <description>Adalid Alfa Library</description>
@@ -14,7 +14,7 @@
 
     <properties>
         <maven.build.timestamp.format>yyyyMMdd-HHmm</maven.build.timestamp.format>
-        <maven.compiler.release>21</maven.compiler.release>
+        <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.build.timestamp>${maven.build.timestamp}</project.build.timestamp>
     </properties>
@@ -46,7 +46,7 @@
             <dependency>
                 <groupId>com.google.cloud</groupId>
                 <artifactId>libraries-bom</artifactId>
-                <version>26.79.0</version><!--com.google.cloud:libraries-bom-->
+                <version>26.87.0</version><!--com.google.cloud:libraries-bom-->
                 <scope>import</scope>
                 <type>pom</type>
             </dependency>
@@ -63,6 +63,11 @@
             <artifactId>gson</artifactId>
         </dependency>
         <dependency>
+            <groupId>com.googlecode.libphonenumber</groupId>
+            <artifactId>libphonenumber</artifactId>
+            <version>9.0.39</version><!--com.googlecode.libphonenumber:libphonenumber-->
+        </dependency>
+        <dependency>
             <groupId>commons-collections</groupId>
             <artifactId>commons-collections</artifactId>
             <version>3.2.2</version><!--commons-collections-->
@@ -70,7 +75,7 @@
         <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
-            <version>2.21.0</version><!--commons-io-->
+            <version>2.22.0</version><!--commons-io-->
         </dependency>
         <dependency>
             <groupId>commons-lang</groupId>
@@ -78,29 +83,48 @@
             <version>2.6</version><!--commons-lang-->
         </dependency>
         <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-api</artifactId>
+            <version>2.26.1</version><!--org.apache.logging.log4j:log4j-api-->
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <version>2.26.1</version><!--org.apache.logging.log4j:log4j-core-->
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-slf4j2-impl</artifactId>
+            <version>2.26.1</version><!--org.apache.logging.log4j:log4j-slf4j2-impl-->
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-1.2-api</artifactId>
+            <version>2.26.1</version><!--org.apache.logging.log4j:log4j-1.2-api-->
+        </dependency>
+        <!-- until 17/06/2026
+        <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
-            <version>2.0.17</version><!--slf4j-api-->
+            <version>2.0.18</version>slf4j-api
         </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-reload4j</artifactId>
-            <version>2.0.17</version><!--slf4j-reload4j-->
+            <version>2.0.18</version>slf4j-reload4j
         </dependency>
-        <dependency>
-            <groupId>log4j</groupId>
-            <artifactId>log4j</artifactId>
-            <version>1.2.17</version><!--log4j-->
-        </dependency>
+        -->
         <dependency>
             <groupId>org.apache.maven</groupId>
             <artifactId>maven-artifact</artifactId>
-            <version>3.9.14</version><!--maven-artifact-->
+            <version>3.9.16</version><!--maven-artifact-->
         </dependency>
         <dependency>
             <groupId>org.apache.tika</groupId>
             <artifactId>tika-core</artifactId>
-            <version>3.3.0</version><!--tika-core-->
+            <version>4.0.0</version><!--tika-core-->
         </dependency>
         <dependency>
             <groupId>org.apache.velocity</groupId>
@@ -110,17 +134,17 @@
         <dependency>
             <groupId>org.bouncycastle</groupId>
             <artifactId>bcprov-jdk18on</artifactId>
-            <version>1.83</version>
+            <version>1.85.2</version>
         </dependency>
         <dependency>
             <groupId>org.bouncycastle</groupId>
             <artifactId>bcpkix-jdk18on</artifactId>
-            <version>1.83</version>
+            <version>1.85</version>
         </dependency>
         <dependency>
             <groupId>net.sourceforge.plantuml</groupId>
             <artifactId>plantuml</artifactId>
-            <version>1.2026.2</version>
+            <version>1.2026.8</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
@@ -144,8 +168,9 @@
                 <version>3.15.0</version><!--maven-compiler-plugin-->
                 <configuration>
                     <release>${maven.compiler.release}</release>
-                    <showDeprecation>true</showDeprecation>
+                    <showWarnings>true</showWarnings>
                     <compilerArgs>
+                        <arg>-Xlint:deprecation</arg>
                         <arg>-Xlint:unchecked</arg>
                     </compilerArgs>
                 </configuration>
@@ -153,11 +178,20 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
-                <version>3.5.0</version><!--maven-jar-plugin-->
+                <version>3.5.1</version><!--maven-jar-plugin-->
                 <configuration>
                     <archive>
                         <addMavenDescriptor>true</addMavenDescriptor>
                     </archive>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.5.0</version><!--maven-resources-plugin-->
+                <configuration>
+                    <encoding>${project.build.sourceEncoding}</encoding>
+                    <propertiesEncoding>${project.build.sourceEncoding}</propertiesEncoding>
                 </configuration>
             </plugin>
         </plugins>
@@ -195,7 +229,7 @@
                     <plugin>
                         <groupId>org.sonatype.central</groupId>
                         <artifactId>central-publishing-maven-plugin</artifactId>
-                        <version>0.10.0</version>
+                        <version>0.11.0</version>
                         <extensions>true</extensions>
                         <configuration>
                             <publishingServerId>central</publishingServerId>

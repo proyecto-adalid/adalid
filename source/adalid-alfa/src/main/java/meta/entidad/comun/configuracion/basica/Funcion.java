@@ -56,6 +56,9 @@ public class Funcion extends AbstractPersistentEntity {
     public StringProperty nombreFuncion;
 
     @StringField(maxLength = 200)
+    public StringProperty claseJava;
+
+    @StringField(maxLength = 200)
     public StringProperty nombreJava;
 
     @StringField(maxLength = 200)
@@ -100,6 +103,12 @@ public class Funcion extends AbstractPersistentEntity {
 
     @ColumnField(nullable = Kleenean.FALSE)
     public BooleanProperty esCompleja;
+
+    @ColumnField(nullable = Kleenean.FALSE)
+    public BooleanProperty esPresencial;
+
+    @ColumnField(nullable = Kleenean.FALSE)
+    public BooleanProperty esRepetible;
 
     @ColumnField(nullable = Kleenean.FALSE)
     public BooleanProperty esMetodoClase;
@@ -156,6 +165,10 @@ public class Funcion extends AbstractPersistentEntity {
         esHeredada.setDefaultValue(false);
         esCompleja.setInitialValue(false);
         esCompleja.setDefaultValue(false);
+        esPresencial.setInitialValue(false);
+        esPresencial.setDefaultValue(false);
+        esRepetible.setInitialValue(false);
+        esRepetible.setDefaultValue(false);
         esMetodoClase.setInitialValue(false);
         esMetodoClase.setDefaultValue(false);
         esMetodoInstancia.setInitialValue(false);
@@ -172,6 +185,9 @@ public class Funcion extends AbstractPersistentEntity {
         nombreFuncion.setLocalizedLabel(SPANISH, "nombre de la función");
         nombreFuncion.setLocalizedShortLabel(ENGLISH, "name");
         nombreFuncion.setLocalizedShortLabel(SPANISH, "nombre");
+        /**/
+        claseJava.setLocalizedLabel(ENGLISH, "java class");
+        claseJava.setLocalizedLabel(SPANISH, "clase java");
         /**/
         nombreJava.setLocalizedLabel(ENGLISH, "java name");
         nombreJava.setLocalizedLabel(SPANISH, "nombre java");
@@ -219,6 +235,12 @@ public class Funcion extends AbstractPersistentEntity {
         /**/
         esCompleja.setLocalizedLabel(ENGLISH, "complex");
         esCompleja.setLocalizedLabel(SPANISH, "compleja");
+        /**/
+        esPresencial.setLocalizedLabel(ENGLISH, "requires proof of presence");
+        esPresencial.setLocalizedLabel(SPANISH, "requiere prueba de presencia");
+        /**/
+        esRepetible.setLocalizedLabel(ENGLISH, "repeatable");
+        esRepetible.setLocalizedLabel(SPANISH, "repetible");
         /**/
         esMetodoClase.setLocalizedLabel(ENGLISH, "class method");
         esMetodoClase.setLocalizedLabel(SPANISH, "método de clase");

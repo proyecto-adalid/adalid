@@ -38,6 +38,20 @@ public @interface OperationClass {
     Kleenean confirmation() default Kleenean.UNSPECIFIED; // FALSE
 
     /**
+     * proofOfPresence especifica si la operación requiere una prueba de presencia (verificación de usuario) usando una passkey para poder ejecutarla.
+     * <p>
+     * Cuando este elemento es verdadero (true), la aplicación exigirá al usuario su passkey para demostrar físicamente que se encuentra frente al
+     * dispositivo en el momento exacto de ejecutar la operación. Esto mitiga el riesgo de que acciones destructivas o altamente sensibles sean
+     * ejecutadas en sesiones desatendidas.
+     * <p>
+     * Una vez superada la prueba de presencia, se activa una ventana de confianza temporal (típicamente 5 minutos) durante la cual el usuario puede
+     * ejecutar múltiples operaciones protegidas sin volver a ser interrumpido. El valor predeterminado de este atributo es false.
+     *
+     * @return proofOfPresence
+     */
+    Kleenean proofOfPresence() default Kleenean.UNSPECIFIED;
+
+    /**
      * access especifica el tipo de control de acceso de la operación. Su valor es uno de los elementos de la enumeración OperationAccess. Seleccione
      * PRIVATE, PUBLIC, PROTECTED o RESTRICTED si la operación es de acceso privado, público, protegido o restringido, respectivamente.
      * Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor predeterminado del

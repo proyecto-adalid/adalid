@@ -12,7 +12,7 @@
  */
 package adalid.commons.enums;
 
-import org.apache.log4j.Level;
+import org.apache.logging.log4j.Level;
 
 /**
  * @author Jorge Campins

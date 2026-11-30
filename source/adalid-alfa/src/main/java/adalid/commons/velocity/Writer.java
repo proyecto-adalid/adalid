@@ -57,8 +57,9 @@ import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.text.StrTokenizer;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.apache.maven.artifact.versioning.ComparableVersion;
 import org.apache.velocity.VelocityContext;
 
@@ -174,7 +175,7 @@ public class Writer {
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="static final fields">
-    private static final Logger logger = Logger.getLogger(Writer.class);
+    private static final Logger logger = LogManager.getLogger(Writer.class);
 
     private static final String PLATFORM_VERSION = "version";
 
@@ -386,6 +387,8 @@ public class Writer {
 
     private int preservedFiles = 0;
 
+    private int unpreservedFiles = 0;
+
     private int copiedFiles = 0;
 
     private int mergedFiles = 0;
@@ -401,6 +404,8 @@ public class Writer {
     private List<Pattern> fileExclusionPatterns;
 
     private List<Pattern> filePreservationPatterns;
+
+    private List<Pattern> fileNoPreservationPatterns;
 
     private Set<String> availableResourceNames, foreignResourceNames, privateResourceNames;
     // </editor-fold>
@@ -442,6 +447,14 @@ public class Writer {
 
     public void setFilePreservationPatterns(List<Pattern> filePreservationPatterns) {
         this.filePreservationPatterns = filePreservationPatterns;
+    }
+
+    public List<Pattern> getFileNoPreservationPatterns() {
+        return fileNoPreservationPatterns;
+    }
+
+    public void setFileNoPreservationPatterns(List<Pattern> fileNoPreservationPatterns) {
+        this.fileNoPreservationPatterns = fileNoPreservationPatterns;
     }
 
     public Set<String> getAvailableResourceNames() {
@@ -492,7 +505,12 @@ public class Writer {
         this.subjectKey = StringUtils.isBlank(subjectKey) ? StringUtils.uncapitalize(this.subject.getClass().getSimpleName()) : subjectKey.trim();
         this.autoPreserve = autoPreserve();
         this.autoPreserveEnabled = autoPreserve != null && autoPreserve.enabled;
-        logger.info("auto-preserve feature is " + (autoPreserveEnabled ? "enabled" : "disabled"));
+        if (autoPreserveEnabled) {
+            logger.info("auto-preserve feature is enabled");
+        } else {
+            logger.warn("auto-preserve feature is not enabled");
+            warnings++;
+        }
     }
 
     public boolean write(String platform) {
@@ -759,11 +777,9 @@ public class Writer {
             String[] tokens = StringUtils.split(disabled, " |");
             for (String token : tokens) {
                 if (BitUtils.valueOf(token)) {
-//                  logger.warn(TP_DISABLED + " = " + disabled + " -> " + Arrays.toString(tokens) + " -> " + SI);
                     return SI;
                 }
             }
-//          logger.warn(TP_DISABLED + " = " + disabled + " -> " + Arrays.toString(tokens) + " -> " + NO);
             return NO;
         }
         return disabled;
@@ -1058,6 +1074,19 @@ public class Writer {
                         alerts++;
                         FileUtils.deleteQuietly(file);
                         return;
+                    }
+                }
+            }
+            if (preservar && fileNoPreservationPatterns != null) {
+                for (Pattern fxp : fileNoPreservationPatterns) {
+                    regex = fxp.pattern();
+                    if (slashedPath.matches(regex)) {
+                        unpreservedFiles++;
+                        pattern = "file {0} will not be preserved; it matches no-preservation expression \"{1}\"";
+                        message = MessageFormat.format(pattern, StringUtils.removeStartIgnoreCase(slashedPath, raiz), regex);
+                        log(_preservedLevel, message);
+                        alerts++;
+                        preservar = false;
                     }
                 }
             }
@@ -1951,6 +1980,7 @@ public class Writer {
         logger.info("excluded-files=" + excludedFiles);
         logger.info("included-files=" + (preservedFiles + copiedFiles + mergedFiles));
         logger.info("preserved-files=" + preservedFiles);
+        logger.info("unpreserved-files=" + unpreservedFiles);
         logger.info("copied-files=" + copiedFiles);
         logger.info("merged-files=" + mergedFiles);
         logger.info("written-files=" + (copiedFiles + mergedFiles));
@@ -1982,6 +2012,7 @@ public class Writer {
         disabledTemplates = 0;
         excludedFiles = 0;
         preservedFiles = 0;
+        unpreservedFiles = 0;
         copiedFiles = 0;
         mergedFiles = 0;
         deletedFiles = 0;

@@ -28,8 +28,10 @@ public class TipoArchivoImportado extends PersistentEnumerationEntityBase {
         /**/
         setLocalizedLabel(ENGLISH, "file type");
         setLocalizedLabel(SPANISH, "tipo de archivo");
-        setLocalizedCollectionLabel(ENGLISH, "File Types");
-        setLocalizedCollectionLabel(SPANISH, "Tipos de Archivo");
+        setLocalizedCollectionLabel(ENGLISH, "Imported File Types");
+        setLocalizedCollectionLabel(SPANISH, "Tipos de Archivo Importado");
+        setLocalizedCollectionShortLabel(ENGLISH, "File Types");
+        setLocalizedCollectionShortLabel(SPANISH, "Tipos de Archivo");
         /**/
     }
 

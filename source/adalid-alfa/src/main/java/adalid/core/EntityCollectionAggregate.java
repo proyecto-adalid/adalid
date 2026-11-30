@@ -20,14 +20,15 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class EntityCollectionAggregate extends AbstractArtifact implements BoundedArtifact {
 
-    private static final Logger logger = Logger.getLogger(EntityCollection.class);
+    private static final Logger logger = LogManager.getLogger(EntityCollection.class);
 
     private final EntityCollection _collection;
 

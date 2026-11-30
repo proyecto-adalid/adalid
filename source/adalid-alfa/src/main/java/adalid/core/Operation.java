@@ -20,6 +20,7 @@ import adalid.core.data.types.*;
 import adalid.core.enums.*;
 import adalid.core.exceptions.*;
 import adalid.core.expressions.*;
+import adalid.core.importers.*;
 import adalid.core.interfaces.*;
 import adalid.core.operations.*;
 import adalid.core.parameters.*;
@@ -37,8 +38,9 @@ import java.util.Map;
 import java.util.Set;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -46,7 +48,7 @@ import org.apache.log4j.Logger;
 @OperationClass
 public abstract class Operation extends AbstractArtifact implements Comparable<Operation>, EntityReferenceContainer {
 
-    private static final Logger logger = Logger.getLogger(Operation.class);
+    private static final Logger logger = LogManager.getLogger(Operation.class);
 
     private static final String EOL = "\n";
 
@@ -320,6 +322,8 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
 
     private boolean _confirmationRequired = getBusinessOperationConfirmationRequired(false);
 
+    private boolean _proofOfPresenceRequired;
+
     private boolean _complex;
 
     int _dialogSize = -1; // menor que 0 equivale al valor predeterminado
@@ -337,6 +341,8 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
     private final Map<Locale, String> _localizedConfirmationMessage = new LinkedHashMap<>();
 
     private final Map<Locale, String> _localizedSuccessMessage = new LinkedHashMap<>();
+
+    private final Map<Locale, String> _localizedActionLabel = new LinkedHashMap<>();
 
     /**
      * @return the initialised indicator
@@ -624,10 +630,92 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
     }
 
     /**
+     * @param <T> the parameter type
+     * @param name the parameter name
+     * @return the parameter
+     */
+    @SuppressWarnings("unchecked")
+    public <T extends Parameter> T getParameter(String name) {
+        return (T) getParameter(name, Parameter.class);
+    }
+
+    /**
+     * @param <T> the parameter type
+     * @param name the parameter name
+     * @param type the parameter class
+     * @return the parameter
+     */
+    public <T extends Parameter> T getParameter(String name, Class<T> type) {
+        if (StringUtils.isBlank(name)) {
+            logger.error("invalid parameter name: " + name);
+            Project.increaseParserErrorCount();
+            return null;
+        }
+        if (type == null) {
+            logger.error("invalid parameter type: " + type);
+            Project.increaseParserErrorCount();
+            return null;
+        }
+        Parameter parameter = getParametersMap().get(name);
+        if (parameter == null) {
+            logger.error("parameter " + name + " not found in " + getFullName());
+            Project.increaseParserErrorCount();
+            return null;
+        }
+        if (!type.isInstance(parameter)) {
+            logger.error("parameter " + name + " of " + getFullName() + " is a " + parameter.getClass().getSimpleName() + ", not a " + type.getSimpleName());
+            Project.increaseParserErrorCount();
+            return null;
+        }
+        return type.cast(parameter);
+    }
+
+    /**
      * @return the parameters map
      */
     public Map<String, Parameter> getParametersMap() {
         return _parameters;
+    }
+
+    /**
+     * @param <T> the expression type
+     * @param name the expression name
+     * @return the expression
+     */
+    @SuppressWarnings("unchecked")
+    public <T extends Expression> T getExpression(String name) {
+        return (T) getExpression(name, Expression.class);
+    }
+
+    /**
+     * @param <T> the expression type
+     * @param name the expression name
+     * @param type the expression class
+     * @return the expression
+     */
+    public <T extends Expression> T getExpression(String name, Class<T> type) {
+        if (StringUtils.isBlank(name)) {
+            logger.error("invalid expression name: " + name);
+            Project.increaseParserErrorCount();
+            return null;
+        }
+        if (type == null) {
+            logger.error("invalid expression type: " + type);
+            Project.increaseParserErrorCount();
+            return null;
+        }
+        Expression expression = getExpressionsMap().get(name);
+        if (expression == null) {
+            logger.error("expression " + name + " not found in " + getFullName());
+            Project.increaseParserErrorCount();
+            return null;
+        }
+        if (!type.isInstance(expression)) {
+            logger.error("expression " + name + " of " + getFullName() + " is a " + expression.getClass().getSimpleName() + ", not a " + type.getSimpleName());
+            Project.increaseParserErrorCount();
+            return null;
+        }
+        return type.cast(expression);
     }
 
     /**
@@ -742,6 +830,13 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
     }
 
     /**
+     * @return the proof-of-presence required indicator
+     */
+    public boolean isProofOfPresenceRequired() {
+        return _proofOfPresenceRequired;
+    }
+
+    /**
      * @return the complex operation indicator
      */
     public boolean isComplex() {
@@ -752,7 +847,7 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
      * @return the simple operation indicator
      */
     public boolean isSimple() {
-        if (_complex) { // || _confirmationRequired until 25/04/2022
+        if (_complex) {
             return false;
         }
         for (Parameter parameter : getParametersList()) {
@@ -943,12 +1038,110 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
         return !_localizedSuccessMessage.isEmpty();
     }
 
+    /**
+     * @return the default action label
+     */
+    public String getDefaultActionLabel() {
+        return getLocalizedActionLabel(null);
+    }
+
+    /**
+     * El método setDefaultActionLabel se utiliza para establecer la etiqueta de acción de la operación que se almacena en el archivo de recursos por
+     * defecto. En caso de que el archivo de recursos para el idioma seleccionado por el usuario no esté disponible, la interfaz de la aplicación
+     * utiliza el archivo de recursos por defecto para obtener la etiqueta.
+     *
+     * @param actionLabel sustantivo o frase verbal que se usa como etiqueta de acción de la operación
+     */
+    public void setDefaultActionLabel(String actionLabel) {
+        setLocalizedActionLabel(null, actionLabel);
+    }
+
+    /**
+     * @param locale the locale for the action label
+     * @return the localized action label
+     */
+    public String getLocalizedActionLabel(Locale locale) {
+        Locale l = localeReadingKey(locale);
+        return _localizedActionLabel.get(l);
+    }
+
+    /**
+     * El método setLocalizedActionLabel se utiliza para establecer la etiqueta de acción de la operación que se almacena en el archivo de recursos de
+     * configuración regional. En caso de que el archivo de recursos para el idioma seleccionado por el usuario no esté disponible, la interfaz de la
+     * aplicación utiliza el archivo de recursos por defecto para obtener la etiqueta.
+     *
+     * @param locale configuración regional
+     * @param actionLabel sustantivo o frase verbal que se usa como etiqueta de acción de la operación
+     */
+    public void setLocalizedActionLabel(Locale locale, String actionLabel) {
+        checkScope();
+        Locale l = localeWritingKey(locale);
+        if (actionLabel == null) {
+            _localizedActionLabel.remove(l);
+        } else {
+            _localizedActionLabel.put(l, actionLabel);
+        }
+    }
+
+    public boolean isLocalizedActionLabelDefined() {
+        return !_localizedActionLabel.isEmpty();
+    }
+
     public boolean isCsvImporterOperation() {
+        if (!isCsvImporterOperationInstance() || isInstanceOperation()) {
+            return false;
+        }
+        Entity root = getDeclaringEntityRoot();
+        if (root.isAbstractClass()) {
+            return false;
+        }
         String name = getName();
         return name != null
-            && getDeclaringEntityRoot() instanceof AbstractEntity entity
+            && root instanceof AbstractEntity entity
             && entity.csvCodeGenEnabled()
-            && StringUtils.equals(name, entity.importerOperationName());
+            && entity.isImporterOperation(ImportFileType.CSV, name);
+    }
+
+    public boolean isCsvImporterOperationInstance() {
+        return this instanceof ProcessOperation && this instanceof CsvImportOperation;
+    }
+
+    public boolean isJsonImporterOperation() {
+        if (!isJsonImporterOperationInstance() || isInstanceOperation()) {
+            return false;
+        }
+        Entity root = getDeclaringEntityRoot();
+        if (root.isAbstractClass()) {
+            return false;
+        }
+        String name = getName();
+        return name != null
+            && root instanceof AbstractEntity entity
+            && entity.jsonCodeGenEnabled()
+            && entity.isImporterOperation(ImportFileType.JSON, name);
+    }
+
+    public boolean isJsonImporterOperationInstance() {
+        return this instanceof ProcessOperation && this instanceof JsonImportOperation;
+    }
+
+    public boolean isZipImporterOperation() {
+        if (!isZipImporterOperationInstance() || isInstanceOperation()) {
+            return false;
+        }
+        Entity root = getDeclaringEntityRoot();
+        if (root.isAbstractClass()) {
+            return false;
+        }
+        String name = getName();
+        return name != null
+            && root instanceof AbstractEntity entity
+            && entity.zipCodeGenEnabled()
+            && entity.isImporterOperation(ImportFileType.ZIP, name);
+    }
+
+    public boolean isZipImporterOperationInstance() {
+        return this instanceof ProcessOperation && this instanceof ZipImportOperation;
     }
 
     public Operation() {
@@ -1446,6 +1639,20 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
                 parameter.finish();
             }
         }
+        hideParameters();
+    }
+
+    private void hideParameters() {
+        if (this instanceof ZipImportOperation zio) {
+            ZipImportSettings settings = zio.getSettings();
+            ProcessOperation zpo = settings.getProcessOperation();
+            if (zpo == null) {
+            } else if (zpo instanceof CsvImportOperation) {
+                zio.hideJsonExclusiveParameters();
+            } else if (zpo instanceof JsonImportOperation) {
+                zio.hideCsvExclusiveParameters();
+            }
+        }
     }
 
     /**
@@ -1654,6 +1861,7 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
                 _asynchronous = annotation.asynchronous();
                 _shellEnabled = annotation.shell();
                 _confirmationRequired = annotation.confirmation().toBoolean(_confirmationRequired);
+                _proofOfPresenceRequired = annotation.proofOfPresence().toBoolean(_proofOfPresenceRequired);
                 _complex = annotation.complex().toBoolean(_complex);
                 _dialogSize = annotation.dialogSize(); // Math.min(100, Math.max(0, annotation.dialogSize()));
                 _dialogWidth = annotation.dialogWidth();
@@ -1679,9 +1887,15 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
     // <editor-fold defaultstate="collapsed" desc="Special Converters and Validators">
     protected static final String GOOGLE_MAPS_EMBED_CONVERTER = GoogleMapsConstants.GOOGLE_MAPS_EMBED_CONVERTER;
 
+    /* until 18/09/2026
     protected static final String PHONE_NUMBER_VALIDATOR = PhoneConstants.PHONE_NUMBER_VALIDATOR;
 
     protected static final String LOCAL_PHONE_NUMBER_VALIDATOR = PhoneConstants.LOCAL_PHONE_NUMBER_VALIDATOR;
+
+    /**/
+    public static final String PHONE_NUMBER_CONVERTER = PhoneConstants.PHONE_NUMBER_CONVERTER;
+
+    public static final String LOCAL_PHONE_NUMBER_CONVERTER = PhoneConstants.LOCAL_PHONE_NUMBER_CONVERTER;
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="Special Fields">
@@ -1730,6 +1944,10 @@ public abstract class Operation extends AbstractArtifact implements Comparable<O
     protected static final CharacterScalarX SEMICOLON = XB.SEMICOLON;
 
     protected static final CharacterScalarX UNDERSCORE = XB.UNDERSCORE;
+
+    protected static final CharacterScalarX DOLLAR = XB.DOLLAR;
+
+    protected static final CharacterScalarX POUND = XB.POUND;
 
     protected static final CharacterScalarX VBAR = XB.VBAR;
 

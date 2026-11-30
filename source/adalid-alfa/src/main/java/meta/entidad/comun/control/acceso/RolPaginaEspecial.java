@@ -131,14 +131,14 @@ public class RolPaginaEspecial extends AbstractPersistentEntity {
         /**/
     }
 
-    protected Key uk_rol_pagina_0001;
+    protected Key uk_rol_pagina_especial_0001;
 
     @Override
     protected void settleKeys() {
         super.settleKeys();
         /**/
-        uk_rol_pagina_0001.setUnique(true);
-        uk_rol_pagina_0001.newKeyField(rol, paginaEspecial);
+        uk_rol_pagina_especial_0001.setUnique(true);
+        uk_rol_pagina_especial_0001.newKeyField(rol, paginaEspecial);
         /**/
     }
 

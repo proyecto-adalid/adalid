@@ -681,6 +681,11 @@ public class CharacterOtherwiseX extends AbstractConditionalX implements Charact
     }
 
     @Override
+    public CharacterScalarX capitalizeName() {
+        return XB.Character.Scalar.capitalizeName(this);
+    }
+
+    @Override
     public CharacterScalarX uncapitalize() {
         return XB.Character.Scalar.uncapitalize(this);
     }

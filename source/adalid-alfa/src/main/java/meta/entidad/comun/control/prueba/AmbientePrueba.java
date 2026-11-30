@@ -114,6 +114,8 @@ public class AmbientePrueba extends PersistentEntityBase {
             // <editor-fold defaultstate="collapsed" desc="localization of DesignarActual's attributes">
             setLocalizedLabel(ENGLISH, "designate current");
             setLocalizedLabel(SPANISH, "designar actual");
+            setLocalizedActionLabel(ENGLISH, "designate as current test environment");
+            setLocalizedActionLabel(SPANISH, "designar como ambiente de prueba actual");
             // </editor-fold>
         }
 

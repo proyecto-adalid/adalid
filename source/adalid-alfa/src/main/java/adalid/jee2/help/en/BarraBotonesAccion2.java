@@ -15,19 +15,24 @@ package adalid.jee2.help.en;
 import adalid.core.Project;
 import adalid.jee2.help.AbstractHelpWriter;
 
-import static adalid.commons.util.MarkupUtils.*;
-
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
+@Deprecated(since = "7.0", forRemoval = false)
 public class BarraBotonesAccion2 extends AbstractHelpWriter {
+
+    public BarraBotonesAccion2() {
+        this(null);
+    }
 
     public BarraBotonesAccion2(Project project) {
         super(project);
     }
 
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
     @Override
-    public String getHelpPageText() {
+    public String getLegacyText() {
         String str = ""
             + "The first column of the table corresponds to the checkbox. "
             + "The checkbox allows you to select rows to then execute an action on each one of them, "
@@ -42,7 +47,7 @@ public class BarraBotonesAccion2 extends AbstractHelpWriter {
             + h3("Row toolbar")
             + "Each row of the table includes a toolbar, which can contain the following buttons:"
             + ul(
-                ic("fa fa-list") + " to open the context menu. "
+                ic("fa fa-bars") + " to open the context menu. "
                 + "That menu includes a list of related pages and a list of the entity's business functions. "
                 + "In the list of pages you can select a page to open it and "
                 + "in the list of functions you can select a function to execute it.",
@@ -90,7 +95,7 @@ public class BarraBotonesAccion2 extends AbstractHelpWriter {
             + "If " + iux + " contains asterisks or exclamation marks, they must be written between forward slashes "
             + "to prevent them from being used to determine the comparison operator; "
             + "for example, to display rows with an alphanumeric field beginning with an asterisk, "
-            + "in the corresponding text box write " + b("/*/*") + " instead of " + b("**") + ". "
+            + "in the corresponding text box write " + b("/+/+") + " instead of " + b("**") + ". "
             + h4("Numerical and temporal fields")
             + "The default comparison operator for numeric and temporal fields is " + b("Is equal to") + ". "
             + "It is possible to filter using other comparison operators by using special characters:"
@@ -121,8 +126,8 @@ public class BarraBotonesAccion2 extends AbstractHelpWriter {
             + "The drop-down list allows you to select " + b("Yes") + " or " + b("No") + ", "
             + "equivalent to " + b("Is true") + " or " + b("Is false") + ", respectively. "
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

@@ -24,8 +24,9 @@ import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileFilter;
 import org.apache.commons.collections.ExtendedProperties;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -37,7 +38,7 @@ public class Utility {
         adalid.commons.MainClass.init();
     }
 
-    private static final Logger logger = Logger.getLogger(Utility.class);
+    private static final Logger logger = LogManager.getLogger(Utility.class);
 
     private static final String ARGS_FAILED = "method getArguments failed";
 

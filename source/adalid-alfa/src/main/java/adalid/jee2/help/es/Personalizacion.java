@@ -15,19 +15,24 @@ package adalid.jee2.help.es;
 import adalid.core.Project;
 import adalid.jee2.help.AbstractHelpWriter;
 
-import static adalid.commons.util.MarkupUtils.*;
-
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
+@Deprecated(since = "7.0", forRemoval = false)
 public class Personalizacion extends AbstractHelpWriter {
+
+    public Personalizacion() {
+        this(null);
+    }
 
     public Personalizacion(Project project) {
         super(project);
     }
 
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
     @Override
-    public String getHelpPageText() {
+    public String getLegacyText() {
         String bid = b("Personalización");
         String str = ""
             + "La página " + bid + " es una " + i("Consola de Procesamiento") + " especial "
@@ -36,8 +41,10 @@ public class Personalizacion extends AbstractHelpWriter {
                 b("Cambiar configuración") + ": Cambiar su configuración personal, es decir, su página de inicio, tema de la interfaz gráfica, etc.",
                 b("Cambiar contraseña") + ": Cambiar su contraseña para acceder a la aplicación.",
                 b("Cambiar/Agregar passkey") + ": Cambiar o agregar una passkey que permita autenticación sin contraseña.",
+                b("Cambiar 2FA") + ": Cambiar el método de autenticación de dos factores (2FA).",
                 b("Cambiar calendario") + ": cambiar el calendario que tiene registrado en la aplicación.",
                 b("Cambiar correo") + ": Cambiar la cuenta de correo electrónico que tiene registrada en la aplicación.",
+                b("Cambiar correo cuenta google") + ": Cambiar la cuenta de correo electrónico de la cuenta Google que tiene registrada en la aplicación.",
                 b("Cambiar teléfonos") + ": Cambiar los números telefónicos que tiene registrados en la aplicación.",
                 b("Cargar retrato") + ": Cargar un archivo de imagen (usualmente su retrato) "
                 + "para mostrar como imagen del botón en el " + i("Encabezado de Página") + ".",
@@ -74,7 +81,9 @@ public class Personalizacion extends AbstractHelpWriter {
                 + "en las páginas de consulta y/o registro detallado y en las consolas de procesamiento.",
                 b("confirmar al descartar") + ": especifica si se debe confirmar, o no, al descartar los cambios en las páginas de registro.",
                 b("confirmar al finalizar la sesión") + ": especifica si se debe confirmar, o no, la finalización de la sesión de trabajo, "
-                + "al hacer clic en el botón " + ic("fa fa-sign-out") + " de la " + i("Barra de Botones de Acción") + "."
+                + "al hacer clic en el botón " + ic("fa fa-sign-out") + " de la " + i("Barra de Botones de Acción") + ".",
+                b("mostrar inspector") + ": especifica si se debe mostrar, o no, el diálogo Inspector al abrir la página.",
+                b("mostrar navegador") + ": especifica si se debe mostrar, o no, el diálogo Navegador al abrir la página."
             )
             + a("bookmark-cambiarPassword")
             + h3("Cambiar contraseña")
@@ -93,6 +102,28 @@ public class Personalizacion extends AbstractHelpWriter {
             + "escriba su contraseña actual en el campo " + b("contraseña") + ", "
             + "y luego escriba un nombre descriptivo para identificar este dispositivo, en el campo " + b("nombre del dispositivo") + ". "
             + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            + a("bookmark-cambiarMetodo2fa")
+            + h3("Cambiar 2FA")
+            + "Para cambiar su método de autenticación de dos factores (2FA), "
+            //"escriba su contraseña actual en el campo " + b("contraseña") + ", y luego "
+            + "seleccione una opción en el campo " + b("método 2FA") + ". "
+            + "Las opciones posibles son: "
+            + b("Ninguno") + ", " + b("Correo Electrónico") + ", " + b("Mensaje de Texto") + " y " + b("Autenticador de Google") + ". "
+            + "Dependiendo de la configuración de la aplicación, solo algunas de las opciones estarán disponibles. "
+            + "Además, para seleccionar " + b("Correo Electrónico") + ", el usuario debe tener una cuenta de correo electrónico registrada en la aplicación; "
+            + "para " + b("Mensaje de Texto") + ", un número de teléfono móvil. capaz de recibir mensajes SMS, registrado en la aplicación; "
+            + "y para " + b("Autenticador de Google") + ", un dispositivo en el cual tenga instalada la aplicación Google Authenticator. "
+            + "Después de seleccionar el método, toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + ". "
+            + "Ocasionalmente se exigirá una prueba de presencia (verificación de usuario) usando una passkey; "
+            + "en esas ocasiones, si no dispone de una passkey no podrá ejecutar la operación. "
+            + "Al seleccionar Autenticador de Google, si la cuenta del usuario aún no está inscrita en el Autenticador de Google, "
+            + "la aplicación mostrará un código QR en la pantalla. "
+            + "Debe escanear ese código con Google Authenticator en su dispositivo, lo que inscribe su cuenta mediante una clave secreta. "
+            + "Luego, debe ingresar el código de 6 dígitos que aparece en Google Authenticator para confirmar que la inscripción fue exitosa. "
+            + "En caso de que sea necesario anular una inscripción previa, "
+            + "por ejemplo, por pérdida de un dispositivo que no tenía la sincronización con su Cuenta de Google activada, "
+            + "debe cambiar el método de autenticación a " + b("Ninguno") + ". "
+            + "Solo después de anular la anterior podrá realizar una nueva inscripción. "
             + a("bookmark-cambiarCalendario")
             + h3("Cambiar calendario")
             + "Para cambiar el calendario que tiene registrado en la aplicación, clique el botón " + b("Buscar")
@@ -108,15 +139,27 @@ public class Personalizacion extends AbstractHelpWriter {
             + a("bookmark-cambiarCorreo")
             + h3("Cambiar correo")
             + "Para cambiar la cuenta de correo electrónico que tiene registrada en la aplicación, "
-            + "escriba su contraseña actual en el campo " + b("contraseña") + ", "
-            + "y luego escriba su nuevo correo dos veces, en los campos " + b("nuevo correo") + " y " + b("confirmación del correo") + ". "
-            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            //"escriba su contraseña actual en el campo " + b("contraseña") + ", y luego "
+            + "escriba su nuevo correo dos veces, en los campos " + b("nuevo correo") + " y " + b("confirmación del correo") + ". "
+            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + ". "
+            + "Ocasionalmente se exigirá una prueba de presencia (verificación de usuario) usando una passkey; "
+            + "en esas ocasiones, si no dispone de una passkey no podrá ejecutar la operación. "
+            + a("bookmark-cambiarCuentaGoogle")
+            + h3("Cambiar correo cuenta google")
+            + "Para cambiar el correo electrónico de la cuenta Google que tiene registrado en la aplicación, "
+            //"escriba su contraseña actual en el campo " + b("contraseña") + ", y luego "
+            + "escriba su nuevo correo dos veces, en los campos " + b("nuevo correo") + " y " + b("confirmación del correo") + ". "
+            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + ". "
+            + "Ocasionalmente se exigirá una prueba de presencia (verificación de usuario) usando una passkey; "
+            + "en esas ocasiones, si no dispone de una passkey no podrá ejecutar la operación. "
             + a("bookmark-cambiarTelefonos")
             + h3("Cambiar teléfonos")
             + "Para cambiar los números telefónicos que tiene registrados en la aplicación, "
-            + "escriba su contraseña actual en el campo " + b("contraseña") + ", "
-            + "y luego sus números telefónicos, en los campos " + b("número WhatsApp") + " y " + b("número SMS") + ". "
-            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
+            //"escriba su contraseña actual en el campo " + b("contraseña") + ", y luego "
+            + "escriba sus números telefónicos, en los campos " + b("número WhatsApp") + " y " + b("número SMS") + ". "
+            + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + ". "
+            + "Ocasionalmente se exigirá una prueba de presencia (verificación de usuario) usando una passkey; "
+            + "en esas ocasiones, si no dispone de una passkey no podrá ejecutar la operación. "
             + a("bookmark-cargarRetrato")
             + h3("Cargar retrato")
             + "Para cambiar el retrato que tiene registrado en la aplicación, "
@@ -134,8 +177,8 @@ public class Personalizacion extends AbstractHelpWriter {
             + "espere hasta que la cámara logre enfocar y la imagen se vea nítida; luego toque o clique el botón " + b("Fotografiar") + ". "
             + "Finalmente toque o clique el botón " + b("Procesar") + " de la " + i("Barra de Botones de Acción") + "."
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

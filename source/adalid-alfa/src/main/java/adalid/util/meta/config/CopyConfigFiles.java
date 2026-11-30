@@ -19,7 +19,8 @@ import java.io.IOException;
 import javax.swing.JOptionPane;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -30,7 +31,7 @@ public class CopyConfigFiles extends Utility {
 
     static final String TARGET_DIR = USER_DIR;
 
-    private static final Logger logger = Logger.getLogger(CopyConfigFiles.class);
+    private static final Logger logger = LogManager.getLogger(CopyConfigFiles.class);
 
     private static final String COPY_MESSAGE = "¿Desea copiar el archivo?";
 

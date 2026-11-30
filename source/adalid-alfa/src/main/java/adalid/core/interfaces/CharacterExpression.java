@@ -1217,6 +1217,14 @@ public interface CharacterExpression extends Expression {
     CharacterScalarX capitalize();
 
     /**
+     * El método <b>capitalizeName</b> construye una expresión que genera el valor de esta expresión con formato de nombre propio, poniendo en
+     * mayúscula la inicial de cada palabra y preservando en minúscula las partículas preposicionales.
+     *
+     * @return expresión que retorna el valor de la expresión con formato de nombre propio.
+     */
+    CharacterScalarX capitalizeName();
+
+    /**
      * El método <b>uncapitalize</b> contruye una expresión que genera el valor de esta expresión con el primer caracter en minúscula.
      *
      * @return expresión que retorna el valor de la expresión con el primer caracter en minúscula.

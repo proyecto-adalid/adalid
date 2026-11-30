@@ -29,7 +29,7 @@ public interface OracleConnection extends DatabaseConnection {
 
     @Override
     default String getDriverModule() {
-        return "com.oracle.ojdbc11";
+        return "com.oracle.ojdbc17";
     }
 
 }

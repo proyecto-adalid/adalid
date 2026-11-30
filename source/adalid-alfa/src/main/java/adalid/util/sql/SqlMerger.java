@@ -23,14 +23,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class SqlMerger extends SqlUtil {
 
-    private static final Logger logger = Logger.getLogger(SqlMerger.class);
+    private static final Logger logger = LogManager.getLogger(SqlMerger.class);
 
     private static final String FILE_SEPARATOR = System.getProperty("file.separator");
 
@@ -854,13 +855,18 @@ public class SqlMerger extends SqlUtil {
     private void mergePrimaryKeys(SqlTable table1, SqlTable table2) {
         SqlColumn pk1 = table1.getPrimaryKey();
         SqlColumn pk2 = table2.getPrimaryKey();
+        String string = table1.getName() + ": pk1=" + pk1 + ", pk2=" + pk2;
         if (pk1 == null && pk2 == null) {
-            logger.warn("pk1=" + pk1 + ", pk2=" + pk2);
+            if (SqlTable.isNoPkTable(table1.getName())) {
+                logger.debug(string);
+            } else {
+                logger.warn(string);
+            }
         } else if (pk1 == null) {
-            logger.warn("pk1=" + pk1 + ", pk2=" + pk2);
+            logger.warn(string);
             _droppedPrimaryKeyConstraints.addAll(table2.getPKConstraintsMap().values());
         } else if (pk2 == null) {
-            logger.warn("pk1=" + pk1 + ", pk2=" + pk2);
+            logger.warn(string);
             _addedPrimaryKeyConstraints.addAll(table1.getPKConstraintsMap().values());
         } else if (StringUtils.equals(pk1.getName(), pk2.getName()) && StringUtils.equals(pk1.getSqlDataType(), pk2.getSqlDataType())) {
         } else {

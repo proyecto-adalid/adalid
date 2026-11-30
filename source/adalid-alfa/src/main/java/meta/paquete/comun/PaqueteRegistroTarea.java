@@ -28,7 +28,7 @@ public class PaqueteRegistroTarea extends PaqueteRegistroBase {
     protected void settleAttributes() {
         super.settleAttributes();
         setAlias("RecursosBasicosTarea");
-        setFragmentoCabezaBotonAbrirTareasEnabled(false);
+//      setFragmentoCabezaBotonAbrirTareasEnabled(false);
         setFragmentoCabezaBotonAgregarFavoritosEnabled(false);
         setFragmentoCabezaBotonCambiarPasswordEnabled(false);
         // <editor-fold defaultstate="collapsed" desc="localization of PaqueteRegistroTarea's attributes">

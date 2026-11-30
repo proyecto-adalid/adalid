@@ -75,27 +75,27 @@ public class CasoPrueba extends PersistentEntityBase {
     public StringProperty descripcion;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty comentarios;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty precondiciones;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty validaciones;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty acciones;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty poscondiciones;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty invariantes;
 
     @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)

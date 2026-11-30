@@ -22,7 +22,7 @@ import java.util.List;
 public class Step extends AbstractArtifact {
 
     /* commented on 21/03/2021
-    private static final Logger logger = Logger.getLogger(Step.class);
+    private static final Logger logger = LogManager.getLogger(Step.class);
 
     private static final String EOL = "\n";
 

@@ -19,14 +19,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class MetaCheckConstraint extends SqlArtifact {
 
-    private static final Logger logger = Logger.getLogger(SqlUtil.class);
+    private static final Logger logger = LogManager.getLogger(SqlUtil.class);
 
     private final SqlCheckConstraint _check;
 

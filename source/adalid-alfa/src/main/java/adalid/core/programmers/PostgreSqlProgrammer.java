@@ -789,6 +789,10 @@ public class PostgreSqlProgrammer extends AbstractSqlProgrammer {
                 arg1 = StrUtils.discloseSqlExpression(arg1);
                 pattern = "initcap({0})";
             }
+            case CAPITALIZE_NAME -> {
+                arg1 = StrUtils.discloseSqlExpression(arg1);
+                pattern = "capitalize_name({0})";
+            }
             case UNCAPITALIZE -> {
                 arg1 = StrUtils.discloseSqlExpression(arg1);
                 pattern = "uncap({0})";

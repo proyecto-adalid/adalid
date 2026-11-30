@@ -22,12 +22,14 @@ import adalid.core.data.types.*;
 import adalid.core.enums.*;
 import adalid.core.exceptions.*;
 import adalid.core.expressions.*;
+import adalid.core.importers.*;
 import adalid.core.interfaces.*;
 import adalid.core.jee.JavaWebProject;
 import adalid.core.operations.*;
 import adalid.core.predicates.*;
 import adalid.core.primitives.*;
 import adalid.core.properties.*;
+import adalid.core.properties.ext.*;
 import adalid.core.sql.*;
 import adalid.core.wrappers.*;
 import java.lang.annotation.Annotation;
@@ -52,8 +54,9 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -299,7 +302,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     /**
      *
      */
-    private static final Logger logger = Logger.getLogger(Entity.class);
+    private static final Logger logger = LogManager.getLogger(Entity.class);
 
     private static final String EOL = "\n";
 
@@ -644,13 +647,6 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     private Property _businessKeyProperty;
 
     /**
-     * businessKeyType: character key, numeric key or unspecified
-     */
-    /* until 21/05/2025
-    private final BusinessKeyType _businessKeyType = BusinessKeyType.UNSPECIFIED;
-
-    /**/
-    /**
      *
      */
     private String _stateFieldName;
@@ -768,6 +764,11 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     /**
      *
      */
+    private boolean _facadeServiceLenientCriteriaAllowed;
+
+    /**
+     *
+     */
     private OperationAccess _selectOperationAccess = OperationAccess.UNSPECIFIED;
 
     /**
@@ -798,6 +799,11 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     /**
      *
      */
+    private boolean _insertProofOfPresenceRequired;
+
+    /**
+     *
+     */
     private OperationAccess _insertOperationAccess = OperationAccess.UNSPECIFIED;
 
     /**
@@ -818,6 +824,11 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     /**
      *
      */
+    private boolean _updateProofOfPresenceRequired;
+
+    /**
+     *
+     */
     private OperationAccess _updateOperationAccess = OperationAccess.UNSPECIFIED;
 
     /**
@@ -834,6 +845,11 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
      *
      */
     private boolean _deleteConfirmationRequired = getDatabaseOperationConfirmationRequired(true);
+
+    /**
+     *
+     */
+    private boolean _deleteProofOfPresenceRequired;
 
     /**
      *
@@ -958,6 +974,11 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     /**
      *
      */
+    private EntityViewMode _tableViewMode = EntityViewMode.BOTH;
+
+    /**
+     *
+     */
     private ViewMenuOption _tableViewMenuOption = ViewMenuOption.ALL;
 
     /**
@@ -1063,6 +1084,11 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     /**
      *
      */
+    private EntityViewMode _detailViewMode = EntityViewMode.BOTH;
+
+    /**
+     *
+     */
     private ViewMenuOption _detailViewMenuOption = ViewMenuOption.NONE;
 
     /**
@@ -1134,6 +1160,11 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
      *
      */
     private boolean _treeViewEnabled;
+
+    /**
+     *
+     */
+    private EntityViewMode _treeViewMode = EntityViewMode.BOTH;
 
     /**
      *
@@ -1353,11 +1384,6 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     /**
      *
      */
-    private boolean _csvCodeGenEnabled = Project.getDefaultEntityCodeGenCSV() && !isEnumerationEntity();
-
-    /**
-     *
-     */
     private boolean _daoCodeGenEnabled = Project.getDefaultEntityCodeGenDAO();
 
     /**
@@ -1388,7 +1414,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     /**
      *
      */
-    private String _importerOperationName = null;
+    private final List<ImporterOperation> _importerOperations = new ArrayList<>();
 
     /**
      *
@@ -1504,6 +1530,11 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
      * annotated with EntityReferenceSearch
      */
     private Kleenean _descendingOrder = Kleenean.UNSPECIFIED;
+
+    /**
+     * annotated with EntityReferenceSearch
+     */
+    private Kleenean _returnUponCommit = Kleenean.UNSPECIFIED;
 
     /**
      * annotated with EntityReferenceSearch
@@ -1667,6 +1698,21 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     private Tab _defaultTab;
 
     /**
+     *
+     */
+    private LongitudeProperty _longitude;
+
+    /**
+     *
+     */
+    private LatitudeProperty _latitude;
+
+    /**
+     *
+     */
+    private ElevationProperty _elevation;
+
+    /**
      * annotated with AbstractClass
      */
     private boolean _annotatedWithAbstractClass;
@@ -1813,6 +1859,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="field getters and setters">
+    // <editor-fold defaultstate="collapsed" desc="Lifecycle & State Indicators">
     /**
      * @return the initialised indicator
      */
@@ -1868,7 +1915,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public boolean isImplicitlyDeclared() {
         return _implicitlyDeclared;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Entity Labels & Localization">
     /**
      * @return the reference index
      */
@@ -2190,7 +2239,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public int getReferencePropertiesCount() {
         return _atlas.referencePropertiesCount();
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Structural Component Lists">
     @Override
     public List<Property> getPropertiesList() {
         return _atlas.getPropertiesList();
@@ -2480,7 +2531,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         }
         return map;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Query Mappers">
     private void mapQueryProperty(Map<String, Property> map, Property property) {
         String key = property.getPathString();
         if (map.containsKey(key)) {
@@ -2535,7 +2588,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             }
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Class Structure & Hierarchy">
     /**
      * @param type an entity class
      * @return the main entity reference from another entity class
@@ -2547,7 +2602,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         }
         Project project = TLC.getProject();
         Entity entity = project == null ? null : project.getEntity(type);
-        if (entity == null) { // || entity.isAbstractClass()
+        if (entity == null) {
             return null;
         }
         Class<?> dataClass = getDataClass();
@@ -2614,7 +2669,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public List<AllocationOverride> getAllocationOverridesList() {
         return new ArrayList<>(getAllocationOverridesMap().values());
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="View Names">
     /**
      * @return the allocation overrides map
      */
@@ -2660,7 +2717,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public void setSupraViewName(String viewName) {
         _supraViewName = viewName;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Core Schema Properties">
     /**
      * @return the primaryKeyFieldName
      */
@@ -3085,16 +3144,6 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     }
 
     /**
-     * @return the businessKeyType
-     */
-    /* until 21/05/2025
-    @Override
-    public BusinessKeyType getBusinessKeyType() {
-        return _businessKeyType;
-    }
-
-    /**/
-    /**
      * @return the basic operation entity indicator
      */
     @Override
@@ -3208,7 +3257,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     protected void setCollectionName(String collectionName) {
         _collectionName = StringUtils.trimToEmpty(collectionName);
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Help & Documentation">
     /**
      * @return the help document
      */
@@ -3369,7 +3420,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public boolean isDataGenEnabled() {
         return _annotatedWithEntityDataGen && validStartStopStep(_seriesStart, _seriesStop, _seriesStep);
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="CRUD Database Operations">
     /**
      * @return the select enabled indicator
      */
@@ -3385,6 +3438,36 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public void setSelectEnabled(boolean enabled) {
         checkScope();
         _selectEnabled = enabled;
+    }
+
+    /**
+     * @return the facade web service lenient criteria allowed indicator
+     */
+    public boolean isFacadeServiceLenientCriteriaAllowed() {
+        return _facadeServiceLenientCriteriaAllowed;
+    }
+
+    /**
+     * El método setFacadeServiceLenientCriteriaAllowed se utiliza para especificar si el servicio web de fachada (FWS, por las siglas en inglés de
+     * Façade Web Service) generado para la entidad permite, o no, que los criterios de búsqueda (el parámetro <i>criteria</i>) hagan referencia a
+     * columnas cuyo acceso esté restringido para el usuario.
+     *
+     * El valor predeterminado de este atributo es <code>false</code> (modo estricto): cuando la función select de la entidad tiene parámetros con
+     * acceso restringido, cualquier criterio de búsqueda que mencione una columna no autorizada para el usuario es rechazado por el analizador SQL
+     * (HTTP 400), evitando que se puedan inferir valores ocultos mediante consultas de sondeo.
+     *
+     * Establezca este atributo en <code>true</code> (modo permisivo) únicamente cuando necesite mantener compatibilidad hacia atrás con clientes
+     * existentes (por ejemplo, aplicaciones móviles desplegadas) cuyos criterios de búsqueda filtren por columnas ocultas al rol del usuario. Aun en
+     * modo permisivo, las columnas no autorizadas continúan enmascarándose como <code>NULL</code> en la cláusula SELECT de la consulta y el control
+     * de acceso a nivel de filas (propietario y segmentos) sigue aplicándose normalmente.
+     *
+     * El método setFacadeServiceLenientCriteriaAllowed debe ejecutarse en el método settleAttributes de la entidad.
+     *
+     * @param allowed true o false para permitir, o no, criterios de búsqueda con columnas restringidas en el servicio web de fachada de la entidad
+     */
+    public void setFacadeServiceLenientCriteriaAllowed(boolean allowed) {
+        checkScope();
+        _facadeServiceLenientCriteriaAllowed = allowed;
     }
 
     /**
@@ -3446,6 +3529,14 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     }
 
     /**
+     * @return the insert proof-of-presence required indicator
+     */
+//  @Override
+    public boolean isInsertProofOfPresenceRequired() {
+        return _insertProofOfPresenceRequired;
+    }
+
+    /**
      * @return the insert operation access mode
      */
     @Override
@@ -3487,6 +3578,14 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     }
 
     /**
+     * @return the update proof-of-presence required indicator
+     */
+//  @Override
+    public boolean isUpdateProofOfPresenceRequired() {
+        return _updateProofOfPresenceRequired;
+    }
+
+    /**
      * @return the update operation access mode
      */
     @Override
@@ -3525,6 +3624,14 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     @Override
     public boolean isDeleteConfirmationRequired() {
         return _deleteConfirmationRequired;
+    }
+
+    /**
+     * @return the delete proof-of-presence required indicator
+     */
+//  @Override
+    public boolean isDeleteProofOfPresenceRequired() {
+        return _deleteProofOfPresenceRequired;
     }
 
     /**
@@ -3726,7 +3833,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     protected void setLinkOuterSiblings(boolean b) {
         _linkOuterSiblings = b;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Table View Settings">
     /**
      * @return the table-view enabled indicator
      */
@@ -3742,6 +3851,15 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public void setTableViewEnabled(boolean enabled) {
         checkScope();
         _tableViewEnabled = enabled;
+    }
+
+    @Override
+    public boolean isTableViewEnabledFor(EntityViewMode mode) {
+        return isTableViewEnabled() && (mode == null || _tableViewMode == mode || _tableViewMode == EntityViewMode.BOTH);
+    }
+
+    public EntityViewMode getTableViewMode() {
+        return _tableViewMode;
     }
 
     /**
@@ -3871,7 +3989,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public ViewMenuOption getTableViewMenuOption() {
         return _tableViewMenuOption;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Help & Documentation">
     /**
      * @return the table view help document
      */
@@ -3916,7 +4036,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             Project.increaseParserErrorCount();
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Table View Settings">
     /**
      * @return the reading table view head snippet file name
      */
@@ -4236,7 +4358,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             Project.increaseParserErrorCount();
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Detail View Settings">
     /**
      * @return the detail-view enabled indicator
      */
@@ -4252,6 +4376,15 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public void setDetailViewEnabled(boolean enabled) {
         checkScope();
         _detailViewEnabled = enabled;
+    }
+
+    @Override
+    public boolean isDetailViewEnabledFor(EntityViewMode mode) {
+        return isDetailViewEnabled() && (mode == null || _detailViewMode == mode || _detailViewMode == EntityViewMode.BOTH);
+    }
+
+    public EntityViewMode getDetailViewMode() {
+        return _detailViewMode;
     }
 
     /**
@@ -4277,7 +4410,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public ViewMenuOptionOpenAction getDetailViewMenuOptionOpenAction() {
         return _detailViewMenuOptionOpenAction;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Help & Documentation">
     /**
      * @return the detail view help document
      */
@@ -4322,7 +4457,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             Project.increaseParserErrorCount();
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Detail View Settings">
     /**
      * @return the reading detail view head snippet file name
      */
@@ -4522,7 +4659,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             Project.increaseParserErrorCount();
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Tree View Settings">
     /**
      * @return the tree-view enabled indicator
      */
@@ -4541,6 +4680,15 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public void setTreeViewEnabled(boolean enabled) {
         checkScope();
         _treeViewEnabled = enabled;
+    }
+
+    @Override
+    public boolean isTreeViewEnabledFor(EntityViewMode mode) {
+        return isTreeViewEnabled() && (mode == null || _treeViewMode == mode || _treeViewMode == EntityViewMode.BOTH);
+    }
+
+    public EntityViewMode getTreeViewMode() {
+        return _treeViewMode;
     }
 
     /**
@@ -4566,7 +4714,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public int getTreeViewBranchLimit() {
         return _treeViewBranchLimit;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Help & Documentation">
     /**
      * @return the tree view help document
      */
@@ -4611,7 +4761,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             Project.increaseParserErrorCount();
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Tree View Settings">
     /**
      * @return the reading tree view head snippet file name
      */
@@ -4811,7 +4963,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             Project.increaseParserErrorCount();
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Console View Settings">
     /**
      * @return the console-view enabled indicator
      */
@@ -4836,7 +4990,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public boolean getConsoleViewMenuOption() {
         return _consoleViewMenuOption;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Help & Documentation">
     /**
      * @return the console view help document
      */
@@ -4881,7 +5037,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             Project.increaseParserErrorCount();
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Console View Settings">
     /**
      * @return the console view head snippet file name
      */
@@ -4981,7 +5139,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             Project.increaseParserErrorCount();
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Master Heading Snippets">
     /**
      * @return the above master heading snippet file name
      */
@@ -5041,7 +5201,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             Project.increaseParserErrorCount();
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Serialization Config">
     /**
      * @return the custom JSON serializer class name
      */
@@ -5081,7 +5243,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             Project.increaseParserErrorCount();
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Warnings Configuration">
     /**
      * @return the warnings enabled indicator
      */
@@ -5112,7 +5276,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public boolean isDubiousKeyFieldsWarningsEnabled() {
         return _dubiousKeyFieldsWarningsEnabled;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Code Generation Flags">
     /**
      * @return the business process logic code generation enabled indicator
      */
@@ -5139,7 +5305,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
      */
     @Override
     public boolean isBplImplGenEnabled() {
-        return _bplImplGenEnabled || isCsvCodeGenEnabled();
+        return _bplImplGenEnabled; // until 17/08/2026: || isImportableEntity();
     }
 
     /**
@@ -5182,39 +5348,41 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
      */
     @Override
     public boolean isCsvCodeGenEnabled() {
-        return csvCodeGenEnabled() && !isAbstractClass() && entityWithImporterOperation();
+        return csvCodeGenEnabled() && !isAbstractClass() && containsImporter(ImportFileType.CSV);
     }
+
+    private static final boolean _csvCodeGenEnabled = Project.getDefaultEntityCodeGenCSV();
 
     boolean csvCodeGenEnabled() {
         return _csvCodeGenEnabled && isPersistentNonEnumerationEntity();
     }
 
-    private boolean entityWithImporterOperation() {
-        return getOperationsMap().containsKey(importerOperationName());
+    /**
+     * @return the import JSON files code generation enabled indicator
+     */
+    @Override
+    public boolean isJsonCodeGenEnabled() {
+        return jsonCodeGenEnabled() && !isAbstractClass() && containsImporter(ImportFileType.JSON);
+    }
+
+    private static final boolean _jsonCodeGenEnabled = Project.getDefaultEntityCodeGenJSON();
+
+    boolean jsonCodeGenEnabled() {
+        return _jsonCodeGenEnabled && isPersistentNonEnumerationEntity();
     }
 
     /**
-     * El método setCsvCodeGenEnabled se utiliza para especificar si se debe, o no, generar código de importación de archivos CSV para la entidad.
-     *
-     * El método setCsvCodeGenEnabled debe ejecutarse en el método settleAttributes de la entidad.
-     *
-     * @param enabled true o false para generar, o no, código de importación de archivos CSV para la entidad
+     * @return the import ZIP files code generation enabled indicator
      */
     @Override
-    public void setCsvCodeGenEnabled(boolean enabled) {
-        checkScope();
-        if (isEnumerationEntity()) {
-            _csvCodeGenEnabled = false;
-            if (enabled && depth() == 0) {
-                logger.error(getFullName() + " is an enumeration entity and therefore its CSV file import code generation is disabled");
-                Project.increaseParserErrorCount();
-            }
-        } else {
-            _csvCodeGenEnabled = enabled;
-            if (enabled && depth() == 0) {
-                TLC.getProject().addCsvImportEntity(this);
-            }
-        }
+    public boolean isZipCodeGenEnabled() {
+        return zipCodeGenEnabled() && !isAbstractClass() && containsImporter(ImportFileType.ZIP);
+    }
+
+    private static final boolean _zipCodeGenEnabled = Project.getDefaultEntityCodeGenZIP();
+
+    boolean zipCodeGenEnabled() {
+        return _zipCodeGenEnabled && isPersistentNonEnumerationEntity();
     }
 
     /**
@@ -5324,27 +5492,25 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         _sqlCodeGenEnabled = enabled;
     }
 
-    /**
-     * @return the importer operation name
-     */
-    public String getImporterOperationName() {
-        return isCsvCodeGenEnabled() ? importerOperationName() : null;
+    public List<ImporterOperation> getImporterOperations() {
+        return _importerOperations;
     }
 
-    String importerOperationName() {
-        return StringUtils.defaultIfBlank(_importerOperationName, "importar");
+    /*
+    private List<String> getImporterOperationNames(ImportFileType type) {
+        return type == null ? null : _fileImporterOperations.stream()
+            .filter(importer -> type.equals(importer.getType())).map(FileImporter::getName).collect(Collectors.toCollection(ArrayList::new));
     }
 
-    /**
-     * El método setImporterOperationName se utiliza para especificar el nombre de la operación de importación de archivos CSV de la entidad.
-     *
-     * El método setImporterOperationName debe ejecutarse en el método settleAttributes de la entidad.
-     *
-     * @param name nombre de la operación de importación de archivos CSV.
-     */
-    public void setImporterOperationName(String name) {
-        checkScope();
-        _importerOperationName = StringUtils.trimToNull(name);
+    /**/
+    private boolean containsImporter(ImportFileType type) {
+        return type != null && _importerOperations.stream()
+            .anyMatch(importer -> type == importer.getType());
+    }
+
+    boolean isImporterOperation(ImportFileType type, String name) {
+        return type != null && name != null && _importerOperations.stream()
+            .anyMatch(importer -> type == importer.getType() && name.equals(importer.getName()));
     }
 
     /**
@@ -5449,7 +5615,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public Property getProperty(String name) {
         return name == null ? null : getPropertiesMap().get(name);
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Entity Reference Settings">
     /**
      * @return the reference avatar indicator
      */
@@ -5702,11 +5870,15 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     private EntityReferenceProperty nameOrCodeProperty(Property code, Property name, EntityReferenceProperty defaultProperty) {
         return name != null ? EntityReferenceProperty.NAME : code != null ? EntityReferenceProperty.CHARACTER_KEY : defaultProperty;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Core Schema Properties">
     private EntityReferenceProperty codeOrNameProperty(Property code, Property name, EntityReferenceProperty defaultProperty) {
         return code != null ? EntityReferenceProperty.CHARACTER_KEY : name != null ? EntityReferenceProperty.NAME : defaultProperty;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Search & Application Context">
     /**
      * @return the search type
      */
@@ -5835,6 +6007,18 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public void setDescendingOrder(Kleenean descendingOrder) {
         checkScope();
         _descendingOrder = descendingOrder == null ? Kleenean.UNSPECIFIED : descendingOrder;
+    }
+
+    /**
+     * @return the return-upon-commit indicator
+     */
+    public boolean isReturnUponCommit() {
+        return _returnUponCommit != null && _returnUponCommit.toBoolean(false);
+    }
+
+    public void setReturnUponCommit(Kleenean returnUponCommit) {
+        checkScope();
+        _returnUponCommit = returnUponCommit == null ? Kleenean.UNSPECIFIED : returnUponCommit;
     }
 
     /**
@@ -6001,7 +6185,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         JavaWebProject jwp = getJavaWebProject();
         return jwp != null && jwp.isRoleWebAppDissociationAllowed();
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Search Query Filters">
     /**
      * @return the search query filter
      */
@@ -6133,8 +6319,21 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
      * como valor de la propiedad o parámetro
      */
     public void setSearchQueryFilter(BooleanExpression filter) {
+        setSearchQueryFilter(filter, null);
+    }
+
+    /**
+     * El método setSearchQueryFilter se utiliza para establecer el filtro de búsqueda del valor de la referencia (propiedad o parámetro que hace
+     * referencia a otra entidad) en vistas (páginas) de registro o de ejecución de operaciones de negocio de la entidad.
+     *
+     * @param filter expresión booleana que se utiliza como filtro; solo las instancias que satisfacen los criterios del filtro se pueden utilizar
+     * como valor de la propiedad o parámetro
+     * @param event evento en el que se chequea el filtro
+     */
+    public void setSearchQueryFilter(BooleanExpression filter, CheckEvent event) {
         checkScope();
         String message = "failed to set search query filter of " + getFullName();
+        _searchQueryFilter = null;
         if (filter == null) {
             message += "; supplied expression is null";
             logger.error(message);
@@ -6144,8 +6343,26 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         } else {
             _searchQueryFilter = filter;
         }
+        setSearchQueryFilterCheck(filter, event);
     }
 
+    private Check _searchQueryFilterCheck;
+
+    public Check getSearchQueryFilterCheck() {
+        return _searchQueryFilterCheck;
+    }
+
+    private void setSearchQueryFilterCheck(BooleanExpression filter, CheckEvent event) {
+        _searchQueryFilterCheck = null;
+        if (filter != null && event != null) {
+            _searchQueryFilterCheck = this.isNull().or(filter.isTrue());
+            _searchQueryFilterCheck.setCheckEvent(event);
+            _searchQueryFilterCheck.setCheckpoint(Checkpoint.USER_INTERFACE);
+        }
+    }
+    // </editor-fold>
+
+    // <editor-fold defaultstate="collapsed" desc="Search Value Filters">
     /**
      * @return the search value filter
      */
@@ -6963,7 +7180,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     private String objectFullName(Object object) {
         return object instanceof Artifact ? ((Artifact) object).getFullName() : object + "";
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Search Query Filters">
     /**
      * @return the build the search value filter from the search query filter indicator
      */
@@ -6996,7 +7215,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         _searchValueFilterFromSearchQueryFilter = build;
         _searchValueFilterFromSearchQueryFilterExplicitlySet = build;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Select Segments & Native Queries">
     /**
      * the initial select segment
      */
@@ -7111,7 +7332,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             }
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Relationship Filters (Master/Detail)">
     /**
      * @return the select filter
      */
@@ -7377,7 +7600,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             _masterDetailFilterByReferenceMap.put(reference, filter);
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Core Schema Properties">
     /**
      * @return the master/detail filter by reference map
      */
@@ -7414,22 +7639,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         /**/
         return _filterSegmentProperty;
     }
+    // </editor-fold>
 
-    /* until 29/06/2022
-    private boolean filterable() {
-        if (isHiddenField()) {
-            return false;
-        }
-        if (isProperty()) {
-            if (isReadOnly()) {
-                return false;
-            }
-            Entity root = getDeclaringEntityRoot();
-            return root.isInsertEnabled() || root.isUpdateEnabled(); // Why?
-        }
-        return isParameter();
-    }
-
+    // <editor-fold defaultstate="collapsed" desc="Relationships & Fetching">
     /**
      * @return true if the entity defines a one-to-one relationship
      */
@@ -7512,7 +7724,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         checkScope();
         _mappedCollection = collection;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Detail View Settings">
     /**
      * @return the one-to-one detail view indicator
      */
@@ -7581,7 +7795,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     private boolean aggregateless() {
         return _mappedCollection == null || _mappedCollection.getAggregatesList().isEmpty();
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Master Detail View Settings">
     /**
      * @return the master sequence master field indicator
      */
@@ -7669,7 +7885,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public boolean isKeyPropertiesQueryMappingEnabled() {
         return _keyPropertiesQueryMappingEnabled;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Value Initializers & Defaults">
     /**
      * @return the calculable value
      */
@@ -7940,7 +8158,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         Project.increaseParserErrorCount();
         return false;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Ordering Settings">
     /**
      * @return the order by object
      */
@@ -8065,6 +8285,37 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         return tab == null ? 0 : tab.getSequenceNumber();
     }
 
+    @Override
+    public BigDecimalProperty[] getGeoJsonCoordinates() {
+        return new BigDecimalProperty[]{_longitude, _latitude, _elevation};
+    }
+
+    @Override
+
+    public void setGeoJsonCoordinates(LongitudeProperty longitude, LatitudeProperty latitude, ElevationProperty elevation) {
+        String message = "failed to set the GeoJSON coordinates of " + getFullName();
+        checkScope();
+        boolean log = depth() == 0;
+        if (longitude != null && this.equals(longitude.getDeclaringEntity())) {
+            _longitude = longitude;
+        } else if (log) {
+            logger.error(message + "; parameter longitude is null or is not a property of this entity");
+            Project.increaseParserErrorCount();
+        }
+        if (latitude != null && this.equals(latitude.getDeclaringEntity())) {
+            _latitude = latitude;
+        } else if (log) {
+            logger.error(message + "; parameter latitude is null or is not a property of this entity");
+            Project.increaseParserErrorCount();
+        }
+        if (elevation == null || this.equals(elevation.getDeclaringEntity())) {
+            _elevation = elevation;
+        } else if (log) {
+            logger.error(message + "; parameter elevation is not a property of this entity");
+            Project.increaseParserErrorCount();
+        }
+    }
+
     /**
      * @return true if the entity has at least one display
      */
@@ -8137,14 +8388,18 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         }
         return false;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Class Structure & Hierarchy">
     /**
      * @return the AbstractClass annotation indicator
      */
     public boolean isAnnotatedWithAbstractClass() {
         return _annotatedWithAbstractClass;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Annotation Checks">
     /**
      * @return the AllocationOverride annotation indicator
      */
@@ -8214,35 +8469,45 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public boolean isAnnotatedWithEntityExportOperation() {
         return _annotatedWithEntityExportOperation;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Table View Settings">
     /**
      * @return the EntityTableView annotation indicator
      */
     public boolean isAnnotatedWithEntityTableView() {
         return _annotatedWithEntityTableView;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Detail View Settings">
     /**
      * @return the EntityDetailView annotation indicator
      */
     public boolean isAnnotatedWithEntityDetailView() {
         return _annotatedWithEntityDetailView;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Tree View Settings">
     /**
      * @return the EntityTreeView annotation indicator
      */
     public boolean isAnnotatedWithEntityTreeView() {
         return _annotatedWithEntityTreeView;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Console View Settings">
     /**
      * @return the EntityConsoleView annotation indicator
      */
     public boolean isAnnotatedWithEntityConsoleView() {
         return _annotatedWithEntityConsoleView;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Annotation Checks">
     /**
      * @return the EntityMasterView annotation indicator
      */
@@ -8312,7 +8577,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public boolean isAnnotatedWithFilter() {
         return _annotatedWithFilter;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Relationships & Fetching">
     /**
      * @return the OneToOne annotation indicator
      */
@@ -8326,7 +8593,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public boolean isAnnotatedWithManyToOne() {
         return _annotatedWithManyToOne;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Annotation Checks">
     /**
      * @return the QueryMapping annotation indicator
      */
@@ -8340,6 +8609,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     public boolean isAnnotatedWithEntityReferenceDataGen() {
         return _annotatedWithEntityReferenceDataGen;
     }
+    // </editor-fold>
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="CRUD operations">
@@ -8812,6 +9082,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         init(declaringArtifact, declaringField);
     }
 
+    // <editor-fold defaultstate="collapsed" desc="Initialization & Bootstrapping">
     private void init(Artifact declaringArtifact, Field declaringField) {
         if (declaringArtifact == null) {
             throw new IllegalArgumentException("null declaring artifact");
@@ -8884,6 +9155,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         _explicitlyDeclared = reference.isExplicit();
         _implicitlyDeclared = reference.isImplicit();
     }
+    // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="check">
 //  private void check(Artifact declaringArtifact) {
@@ -8912,6 +9184,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
 //  }
     // </editor-fold>
 //
+    // <editor-fold defaultstate="collapsed" desc="Initialization & Bootstrapping">
     @Override
     public final void initialise() {
         XS1.checkAccess();
@@ -8989,7 +9262,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             }
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Serializability & Dependency">
     @Override
     public boolean isSerializableField() {
         return super.isSerializableField() && !unserializableReference();
@@ -9088,7 +9363,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         _settler = '?';
         localize();
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Verifications">
     private void verifyProperties() {
         List<Property> list = getPropertiesList();
         for (Property property : list) {
@@ -9142,7 +9419,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             }
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Serializability & Dependency">
     private boolean isLinkedParameter() {
         Field field = getDeclaringField();
         if (field != null) {
@@ -9153,6 +9432,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         }
         return false;
     }
+    // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="settle">
     protected void settleAttributes() {
@@ -9334,6 +9614,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
 
     private final Map<String, Property> _foreignQueryProperties = new LinkedHashMap<>();
 
+    // <editor-fold defaultstate="collapsed" desc="Foreign Property Linking">
     public List<Property> getForeignQueryPropertiesList() {
         return new ArrayList<>(_foreignQueryProperties.values());
     }
@@ -9508,7 +9789,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         int modifiers = field.getModifiers();
         return !(Modifier.isPrivate(modifiers) || Modifier.isStatic(modifiers) || Modifier.isFinal(modifiers));
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Finalization">
     @Override
     public boolean finalise() {
         boolean ok = super.finalise();
@@ -9555,6 +9838,41 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         setResponsivePriorities();
         for (Property property : getPropertiesList()) {
             property.finish();
+            if (property instanceof JasperExpressionEditorProperty) {
+                TLC.getProject().addJasperExpressionEditorEntity(this);
+            }
+        }
+        putImporterOperation();
+    }
+
+    private void putImporterOperation() {
+        for (Operation operation : getOperationsList()) {
+            if (operation instanceof ProcessOperation po && operation instanceof ImportOperation io && !operation.isInstanceOperation()) {
+                _importerOperations.add(new ImporterOperation(po));
+                ImportSettings settings = io.getSettings();
+                if (settings == null) {
+                    logger.error(operation.getFullName() + " import settings is null");
+                    Project.increaseParserErrorCount();
+                    continue;
+                }
+                ImportFileType fileType = settings.getImportFileType();
+                switch (fileType) {
+                    case null -> {
+                        logger.error(operation.getFullName() + " import file type is null");
+                        Project.increaseParserErrorCount();
+                    }
+                    case CSV ->
+                        TLC.getProject().addCsvImportEntity(this);
+                    case JSON ->
+                        TLC.getProject().addJsonImportEntity(this);
+                    case ZIP ->
+                        TLC.getProject().addZipImportEntity(this);
+                    default -> {
+                        logger.error(operation.getFullName() + " import file type is " + fileType + "; that type is not supported yet");
+                        Project.increaseParserErrorCount();
+                    }
+                }
+            }
         }
     }
 
@@ -9635,7 +9953,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             }
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Priority Attributes">
     private boolean containsColumnsWithZeroPriority() {
         for (Property p : getPropertiesList()) {
             if (p.getResponsivePriority() == 0) {
@@ -9990,7 +10310,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         }
         return null;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Foreign Key & Display Sort Setup">
     private void setForeignKeyFields() {
         setForeignInactiveIndicatorProperty();
         setForeignOwnerProperty();
@@ -10197,7 +10519,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             }
         }
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Entity Integrity & Validation Checks">
     @Override
     protected boolean checkName() {
         if (super.checkName()) {
@@ -11202,6 +11526,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             }
         }
     }
+    // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="annotate">
     @Override
@@ -11391,36 +11716,10 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
 
     private void setBusinessKey() {
         if (_businessKeyFieldName == null || _businessKeyField == null) {
-            /* until 21/05/2025
-            switch (_businessKeyType) {
-                case CHARACTER_KEY_PROPERTY -> {
-                    if (_characterKeyField != null) {
-                        _businessKeyFieldName = _characterKeyFieldName;
-                        _businessKeyField = _characterKeyField;
-                    }
-                }
-                case NUMERIC_KEY_PROPERTY -> {
-                    if (_numericKeyField != null) {
-                        _businessKeyFieldName = _numericKeyFieldName;
-                        _businessKeyField = _numericKeyField;
-                    }
-                }
-                case UNSPECIFIED -> {
-                    if (_characterKeyField != null) {
-                        _businessKeyFieldName = _characterKeyFieldName;
-                        _businessKeyField = _characterKeyField;
-                    } else if (_numericKeyField != null) {
-                        _businessKeyFieldName = _numericKeyFieldName;
-                        _businessKeyField = _numericKeyField;
-                    }
-                }
-            }
-            /**/
             if (_characterKeyField != null) {
                 _businessKeyFieldName = _characterKeyFieldName;
                 _businessKeyField = _characterKeyField;
             }
-            /**/
         }
     }
 
@@ -11504,6 +11803,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             if (annotation != null) {
                 _insertEnabled = annotation.enabled().toBoolean(_insertEnabled);
                 _insertConfirmationRequired = annotation.confirmation().toBoolean(_insertConfirmationRequired);
+                _insertProofOfPresenceRequired = annotation.proofOfPresence().toBoolean(_insertProofOfPresenceRequired);
                 _insertOperationAccess = annotation.access();
                 _insertLogging = annotation.logging();
                 _annotatedWithEntityInsertOperation = true;
@@ -11518,6 +11818,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             if (annotation != null) {
                 _updateEnabled = annotation.enabled().toBoolean(_updateEnabled);
                 _updateConfirmationRequired = annotation.confirmation().toBoolean(_updateConfirmationRequired);
+                _updateProofOfPresenceRequired = annotation.proofOfPresence().toBoolean(_updateProofOfPresenceRequired);
                 _updateOperationAccess = annotation.access();
                 _updateLogging = annotation.logging();
                 _annotatedWithEntityUpdateOperation = true;
@@ -11532,6 +11833,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             if (annotation != null) {
                 _deleteEnabled = annotation.enabled().toBoolean(_deleteEnabled);
                 _deleteConfirmationRequired = annotation.confirmation().toBoolean(_deleteConfirmationRequired);
+                _deleteProofOfPresenceRequired = annotation.proofOfPresence().toBoolean(_deleteProofOfPresenceRequired);
                 _deleteOperationAccess = annotation.access();
                 _deleteLogging = annotation.logging();
                 _annotatedWithEntityDeleteOperation = true;
@@ -11588,6 +11890,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
                 _tableViewRows = Math.min(_tableViewRowsLimit, Math.max(1, annotation.rows()));
                 _tableViewRows = (_tableViewRows + 4) / 5 * 5;
                 _tableResponsiveMode = specified(annotation.responsiveMode(), _tableResponsiveMode);
+                _tableViewMode = annotation.mode();
                 _tableViewMenuOption = annotation.menu();
                 _annotatedWithEntityTableView = true;
                 /**/
@@ -11692,6 +11995,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             if (annotation != null) {
                 _detailViewEnabled = annotation.enabled().toBoolean(_detailViewEnabled);
                 _detailViewWithMasterHeading = annotation.heading().toBoolean(_detailViewWithMasterHeading);
+                _detailViewMode = annotation.mode();
                 _detailViewMenuOption = annotation.menu();
                 _detailViewMenuOptionOpenAction = Kleenean.TRUE.equals(annotation.inserting()) ? ViewMenuOptionOpenAction.INSERT : ViewMenuOptionOpenAction.DEFAULT;
                 _annotatedWithEntityDetailView = true;
@@ -11768,6 +12072,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             EntityTreeView annotation = annotatedClass.getAnnotation(EntityTreeView.class);
             if (annotation != null) {
                 _treeViewEnabled = annotation.enabled().toBoolean(_treeViewEnabled);
+                _treeViewMode = annotation.mode();
                 _treeViewMenuOption = annotation.menu();
                 _treeViewRootLimit = Math.min(MAX, Math.max(MIN, annotation.rootLimit()));
                 _treeViewBranchLimit = Math.min(MAX, Math.max(MIN, annotation.branchLimit()));
@@ -11966,20 +12271,17 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
                 _bplImplGenEnabled = annotation.bpi().toBoolean(_bplImplGenEnabled);
                 _bplCodeGenEnabled = annotation.bpl().toBoolean(_bplCodeGenEnabled);
                 _bwsCodeGenEnabled = annotation.bws().toBoolean(_bwsCodeGenEnabled);
-                boolean csvEnabled = annotation.csv().toBoolean(_csvCodeGenEnabled);
                 _daoCodeGenEnabled = annotation.dao().toBoolean(_daoCodeGenEnabled);
                 _dafCodeGenEnabled = annotation.daf().toBoolean(_dafCodeGenEnabled);
                 _fwsCodeGenEnabled = annotation.fws().toBoolean(_fwsCodeGenEnabled);
                 _guiCodeGenEnabled = annotation.gui().toBoolean(_guiCodeGenEnabled);
                 _sqlCodeGenEnabled = annotation.sql().toBoolean(_sqlCodeGenEnabled);
                 _smcCodeGenEnabled = annotation.state().toBoolean(_smcCodeGenEnabled);
-                _importerOperationName = StringUtils.trimToNull(annotation.importer());
-                DisplayClass[] classes = annotation.assistants();
-                _annotatedWithEntityCodeGen = true;
                 /**/
-                setCsvCodeGenEnabled(csvEnabled);
+                DisplayClass[] classes = annotation.assistants();
                 setDisplayAssistants(classes);
                 /**/
+                _annotatedWithEntityCodeGen = true;
             }
         }
     }
@@ -12081,6 +12383,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
                 _radioColumns = Math.min(12, Math.max(0, annotation.radioColumns()));
                 _listOptionsSortField = specified(annotation.sortField(), _listOptionsSortField);
                 _descendingOrder = specified(annotation.descending(), _descendingOrder);
+                _returnUponCommit = specified(annotation.returnUponCommit(), _returnUponCommit);
                 _searchDisplayFormat = specified(annotation.displayFormat(), _searchDisplayFormat);
                 _searchDisplayMode = specified(annotation.displayMode(), _searchDisplayMode);
                 _annotatedWithEntityReferenceSearch = true;
@@ -12097,6 +12400,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             _radioColumns = Math.min(12, Math.max(0, annotation.radioColumns()));
             _listOptionsSortField = specified(annotation.sortField(), _listOptionsSortField);
             _descendingOrder = specified(annotation.descending(), _descendingOrder);
+            _returnUponCommit = specified(annotation.returnUponCommit(), _returnUponCommit);
             _searchDisplayFormat = specified(annotation.displayFormat(), _searchDisplayFormat);
             _searchDisplayMode = specified(annotation.displayMode(), _searchDisplayMode);
         }
@@ -12199,6 +12503,16 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         }
     }
 
+    @Override
+    boolean implicitSearchField() {
+        return coded() && super.implicitSearchField();
+    }
+
+    private boolean coded() {
+        return getBusinessKeyProperty() != null;
+    }
+
+    // <editor-fold defaultstate="collapsed" desc="Hierarchy, Ancestors & Extensions">
     @Override
     public Project getDeclaringProject() {
         return _project;
@@ -12327,13 +12641,17 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         }
         return entities;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="State Machine">
     public List<State> getStatesList() {
         List<State> list = new ArrayList<>();
         list.addAll(getStatesMap().values());
         return list;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Initialization & Bootstrapping">
     public List<State> getInitialStatesList() {
         List<State> list = new ArrayList<>();
         List<State> states = getStatesList();
@@ -12363,7 +12681,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         }
         return list;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="State Machine">
     public List<State> getFinalStatesList() {
         List<State> list = new ArrayList<>();
         List<State> states = getStatesList();
@@ -12393,7 +12713,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         }
         return list;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Initialization & Bootstrapping">
     public List<State> getImplicitInitialStatesList() {
         List<State> list = new ArrayList<>();
         List<State> states = getStatesList();
@@ -12421,7 +12743,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         }
         return list;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="State Machine">
     public List<State> getImplicitFinalStatesList() {
         List<State> list = new ArrayList<>();
         List<State> states = getStatesList();
@@ -12485,7 +12809,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     }
 
     private final List<State> _happyPath = new ArrayList<>();
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Happy Path Navigation">
     public List<State> getHappyPath() {
         return _happyPath;
     }
@@ -12570,7 +12896,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         checkScope();
         _happyPathDisplaySpots = spots == null ? HappyPathDisplaySpots.UNSPECIFIED : spots;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Overlay Entities & Main Instances">
     private Entity getClassMainInstance() {
         if (_rootInstance) {
             return this;
@@ -12686,7 +13014,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         }
         return map;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Operations & Expressions Evaluation">
     /**
      * @return the operation keys
      */
@@ -12719,6 +13049,88 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     }
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isUsedByExpressions(Property property) {
+        return !isUnusedByExpressions(property);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isUsedByExpressions(Property property, Class<? extends Expression> clazz) {
+        return !isUnusedByExpressions(property, clazz);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isUnusedByExpressions(Property property) {
+        return getContainingExpressions(property).isEmpty();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isUnusedByExpressions(Property property, Class<? extends Expression> clazz) {
+        return getContainingExpressions(property, clazz).isEmpty();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<Expression> getContainingExpressions(Property property) {
+        return getContainingExpressions(property, Expression.class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public <T extends Expression> List<T> getContainingExpressions(Property property, Class<T> clazz) {
+        if (property == null || clazz == null || !(this.equals(property.getDeclaringEntity()))) {
+            return List.of();
+        }
+        List<T> list = new ArrayList<>();
+        for (Expression expression : getExpressionsList()) {
+            if (isExpressionOfClass(expression, clazz) && expression.containsArtifact(property)) {
+                list.add(clazz.cast(expression));
+            }
+        }
+        if (Check.class.equals(clazz)) {
+            for (Expression expression : getSearchQueryFilterChecks()) {
+                if (expression.containsArtifact(property)) {
+                    list.add(clazz.cast(expression));
+                }
+            }
+        }
+        return list;
+    }
+    // </editor-fold>
+
+    // <editor-fold defaultstate="collapsed" desc="Entity Integrity & Validation Checks">
+    private List<Expression> getSearchQueryFilterChecks() {
+        List<Expression> list = new ArrayList<>();
+        for (Property property : getPropertiesList()) {
+            if (property instanceof AbstractEntity absent && absent.getSearchQueryFilterCheck() instanceof Check check) {
+                list.add(check);
+            }
+        }
+        return list;
+    }
+    // </editor-fold>
+
+    // <editor-fold defaultstate="collapsed" desc="Operations & Expressions Evaluation">
+    private boolean isExpressionOfClass(Expression expression, Class<?> clazz) {
+        return expression.getDeclaringField() instanceof Field field && clazz.equals(field.getType());
+    }
+
+    /**
      * @param <T> generic operation type
      * @param type operation type
      * @return the operation of the specified class
@@ -12729,6 +13141,32 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         for (Operation operation : getOperationsList()) {
             if (operation.getClass().isAssignableFrom(type)) {
                 return (T) operation;
+            }
+        }
+        return null;
+    }
+
+    public boolean hasOperationType(String type) {
+        return hasOperationType(operationType(type));
+    }
+
+    public boolean hasOperationType(OperationType type) {
+        if (type != null) {
+            for (Operation operation : getOperationsList()) {
+                if (operation.getOperationType() == type) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static OperationType operationType(String type) {
+        if (type != null) {
+            for (OperationType constant : OperationType.values()) {
+                if (constant.name().equalsIgnoreCase(type)) {
+                    return constant;
+                }
             }
         }
         return null;
@@ -12761,10 +13199,36 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     @Override
     public List<Operation> getBusinessOperationsList() {
         ArrayList<Operation> list = new ArrayList<>();
-        OperationType operationType;
+        boolean abstractClass = isAbstractClass();
+        boolean csvCodeGenDisabled = !csvCodeGenEnabled();
+        boolean jsonCodeGenDisabled = !jsonCodeGenEnabled();
         for (Operation operation : getOperationsList()) {
-            operationType = operation.getOperationType();
-            switch (operationType) {
+            switch (operation.getOperationType()) {
+                case EXPORT, REPORT, PROCEDURE ->
+                    list.add(operation);
+                case PROCESS -> {
+                    if (operation instanceof FileImportOperation) {
+                        if (abstractClass || operation.isInstanceOperation()) {
+                            continue;
+                        }
+                        if (csvCodeGenDisabled && operation instanceof CsvImportOperation) {
+                            continue;
+                        }
+                        if (jsonCodeGenDisabled && operation instanceof JsonImportOperation) {
+                            continue;
+                        }
+                    }
+                    list.add(operation);
+                }
+            }
+        }
+        return list;
+    }
+
+    public List<Operation> getBusinessOperationsWithMessageList() {
+        ArrayList<Operation> list = new ArrayList<>();
+        for (Operation operation : getOperationsList()) {
+            switch (operation.getOperationType()) {
                 case EXPORT, REPORT, PROCEDURE, PROCESS ->
                     list.add(operation);
             }
@@ -12786,6 +13250,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         }
         return new ArrayList<>();
     }
+    // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="getAccesibleConstructionOperationsList">
     /*
@@ -12830,6 +13295,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     /**/
     // </editor-fold>
 //
+    // <editor-fold defaultstate="collapsed" desc="Operations & Expressions Evaluation">
     public List<ProcessOperation> getConstructionOperationsList() {
         Class<?> thisClass = getNamedClass();
         String thisClassSimpleName = thisClass.getSimpleName();
@@ -12868,7 +13334,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         }
         return set;
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Miscellaneous Configurations">
     /**
      * @return the default wrapper class
      */
@@ -12923,6 +13391,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         _removeHeadingPropertyArray = properties;
         _removePropertiesInRemoveHeadingPropertyArray = false;
     }
+    // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="EntityExpression">
     @Override
@@ -13132,9 +13601,15 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="Special Converters and Validators">
+    /* until 18/09/2026
     protected static final String PHONE_NUMBER_VALIDATOR = PhoneConstants.PHONE_NUMBER_VALIDATOR;
 
     protected static final String LOCAL_PHONE_NUMBER_VALIDATOR = PhoneConstants.LOCAL_PHONE_NUMBER_VALIDATOR;
+
+    /**/
+    public static final String PHONE_NUMBER_CONVERTER = PhoneConstants.PHONE_NUMBER_CONVERTER;
+
+    public static final String LOCAL_PHONE_NUMBER_CONVERTER = PhoneConstants.LOCAL_PHONE_NUMBER_CONVERTER;
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="Special Converters and Validators">
@@ -13231,6 +13706,10 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     protected static final CharacterScalarX SEMICOLON = XB.SEMICOLON;
 
     protected static final CharacterScalarX UNDERSCORE = XB.UNDERSCORE;
+
+    protected static final CharacterScalarX DOLLAR = XB.DOLLAR;
+
+    protected static final CharacterScalarX POUND = XB.POUND;
 
     protected static final CharacterScalarX VBAR = XB.VBAR;
 
@@ -13664,6 +14143,7 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
     }
     // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Core Schema Field Extractors">
     private Field getPrimaryKeyField(String name, Class<?> type) {
         /*
         Class<?>[] validTypes = new Class<?>[]{
@@ -13855,7 +14335,9 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
         String role = keyProperty.name().replace('_', ' ');
         return XS1.getField(depth() == 0, role, name, type, Entity.class, validTypes);
     }
+    // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="Tracking">
     private void track(String method) {
         track(method, this);
     }
@@ -13866,5 +14348,6 @@ public abstract class AbstractEntity extends AbstractDataArtifact implements Ent
             project.getParser().track(depth(), round(), getClassPath(), method, parameters);
         }
     }
+    // </editor-fold>
 
 }

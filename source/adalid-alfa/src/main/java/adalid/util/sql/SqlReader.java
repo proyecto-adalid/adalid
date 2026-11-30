@@ -29,7 +29,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.apache.velocity.VelocityContext;
 
 /**
@@ -37,7 +38,7 @@ import org.apache.velocity.VelocityContext;
  */
 public class SqlReader extends SqlUtil {
 
-    private static final Logger logger = Logger.getLogger(SqlReader.class);
+    private static final Logger logger = LogManager.getLogger(SqlReader.class);
 
     private static final boolean INFO = true;
 
@@ -1278,7 +1279,7 @@ public class SqlReader extends SqlUtil {
         protected PreparedStatementWrapper getSelectRowsStatement(SqlTable sqlTable) {
             String name = sqlTable.getName();
             String pk = sqlTable.getPrimaryKey().getName();
-            String sql = "select * from " + _schema + "." + name + " where ROWNUM<=" + ROW_LIMIT + " order by " + pk;
+            String sql = "select * from " + _schema + "." + name + " order by " + pk + " fetch first " + ROW_LIMIT + " rows only";
             logger.debug(sql);
             return prepareSelectStatement(sql);
         }
@@ -1338,6 +1339,10 @@ public class SqlReader extends SqlUtil {
             sqlColumn.setSqlType(data_type);
             sqlColumn.setType(data_type);
             switch (data_type) {
+                case "boolean" -> {
+                    sqlColumn.setCategory(SqlDataCategory.BOOLEAN);
+                    sqlColumn.setType("boolean");
+                }
                 case "number" -> {
                     sqlColumn.setCategory(SqlDataCategory.NUMERIC);
                     if (numeric_precision > 0) {

@@ -23,6 +23,8 @@ import meta.entidad.comun.operacion.basica.FiltroFuncionPar;
 import meta.entidad.comun.operacion.basica.FormatoPaginaInforme;
 import meta.entidad.comun.operacion.basica.OperadorCom;
 import meta.entidad.comun.operacion.basica.PaginaUsuario;
+import meta.entidad.comun.operacion.basica.PorUltimaVez;
+import meta.entidad.comun.operacion.basica.RecursoUsuario;
 import meta.entidad.comun.operacion.basica.RecursoValor;
 import meta.entidad.comun.operacion.basica.TareaUsuario;
 import meta.entidad.comun.operacion.basica.TareaUsuarioCorreo;
@@ -68,6 +70,10 @@ public class OperacionBasica extends Project {
     protected OperadorCom OperadorCom;
 
     protected PaginaUsuario Favoritos;
+
+    protected PorUltimaVez PorUltimaVez;
+
+    protected RecursoUsuario RecursoUsuario;
 
     protected RecursoValor RecursoValor;
 

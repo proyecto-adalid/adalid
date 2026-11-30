@@ -17,6 +17,16 @@ package adalid.core.enums;
  */
 public enum LetterCase {
 
-    UNSPECIFIED, LOWER, UPPER, CAPITALIZED;
+    UNSPECIFIED(false), LOWER(true), UPPER(true), CAPITALIZED(true), CAPITALIZED_NAME(false);
+
+    private final boolean _styled;
+
+    LetterCase(boolean styled) {
+        _styled = styled;
+    }
+
+    public boolean isStyled() {
+        return _styled;
+    }
 
 }

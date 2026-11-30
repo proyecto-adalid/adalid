@@ -15,19 +15,24 @@ package adalid.jee2.help.es;
 import adalid.core.Project;
 import adalid.jee2.help.AbstractHelpWriter;
 
-import static adalid.commons.util.MarkupUtils.*;
-
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
+@Deprecated(since = "7.0", forRemoval = false)
 public class Favoritos extends AbstractHelpWriter {
+
+    public Favoritos() {
+        this(null);
+    }
 
     public Favoritos(Project project) {
         super(project);
     }
 
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
     @Override
-    public String getHelpPageText() {
+    public String getLegacyText() {
         String url = "/" + getWebProjectName() + directory + "entity/PaginaUsuario." + getWebPageFileExtension();
         String bid = b("Favoritos");
         String str = ""
@@ -44,8 +49,8 @@ public class Favoritos extends AbstractHelpWriter {
             + "Para agregar páginas a su lista de páginas favoritas, utilice el botón "
             + ic("fa fa-star-o") + " de la " + i("Barra de Botones de Acción") + " cuando se encuentre en la página que desea agregar."
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

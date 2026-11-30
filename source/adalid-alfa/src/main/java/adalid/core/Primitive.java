@@ -24,7 +24,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -34,7 +35,7 @@ public abstract class Primitive extends AbstractDataArtifact implements Expressi
     /**
      *
      */
-    private static final Logger logger = Logger.getLogger(Primitive.class);
+    private static final Logger logger = LogManager.getLogger(Primitive.class);
 
     private Check _rangeCheck;
 
@@ -239,6 +240,11 @@ public abstract class Primitive extends AbstractDataArtifact implements Expressi
 
     public PredicateX evaluate(String y) {
         return XB.evaluate(this, y);
+    }
+
+    @Override
+    public boolean containsArtifact(Artifact artifact) {
+        return artifact == this;
     }
 
     @Override

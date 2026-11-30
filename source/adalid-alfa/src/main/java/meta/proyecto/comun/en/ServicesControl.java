@@ -28,7 +28,7 @@ public class ServicesControl extends Project {
     protected void settleAttributes() {
         super.settleAttributes();
         setImmutableModule(true);
-        // <editor-fold defaultstate="collapsed" desc="localization of ControlServicios's attributes">
+        // <editor-fold defaultstate="collapsed" desc="localization of ServicesControl's attributes">
         setLocalizedLabel(ENGLISH, "Supplementary Services Control");
         setLocalizedLabel(SPANISH, "Control de Servicios Complementarios");
         setLocalizedShortDescription(ENGLISH, "Supplementary Services Control Module");

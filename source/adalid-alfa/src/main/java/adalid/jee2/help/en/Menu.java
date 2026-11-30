@@ -15,19 +15,24 @@ package adalid.jee2.help.en;
 import adalid.core.Project;
 import adalid.jee2.help.AbstractHelpWriter;
 
-import static adalid.commons.util.MarkupUtils.*;
-
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
+@Deprecated(since = "7.0", forRemoval = false)
 public class Menu extends AbstractHelpWriter {
+
+    public Menu() {
+        this(null);
+    }
 
     public Menu(Project project) {
         super(project);
     }
 
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
     @Override
-    public String getHelpPageText() {
+    public String getLegacyText() {
         String url = "/" + getWebProjectName() + directory + getAlias() + "." + getWebPageFileExtension();
         String bid = b("Start Menu");
         String str = ""
@@ -45,8 +50,8 @@ public class Menu extends AbstractHelpWriter {
             + BR + BR
             + "The page " + bid + " only shows the hyperlinks of pages authorized to the user. "
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

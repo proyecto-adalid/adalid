@@ -28,6 +28,7 @@
         <properties>
             <exec.args>-Xms2g -Xmx8g -classpath %classpath ${package}.meta.Runner</exec.args>
             <exec.executable>java</exec.executable>
+            <maven.test.skip>true</maven.test.skip>
             <Env.MAVEN_OPTS>
                 -Djansi.passthrough=true -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dorg.slf4j.simpleLogger.log.org.netbeans.modules.maven.event=off
             </Env.MAVEN_OPTS>
@@ -46,6 +47,7 @@
             <exec.args>-Xms2g -Xmx8g -classpath %classpath ${dollar}{packageClassName}</exec.args>
             <exec.executable>java</exec.executable>
             <exec.classpathScope>${dollar}{classPathScope}</exec.classpathScope>
+            <maven.test.skip>true</maven.test.skip>
             <Env.MAVEN_OPTS>
                 -Djansi.passthrough=true -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dorg.slf4j.simpleLogger.log.org.netbeans.modules.maven.event=off
             </Env.MAVEN_OPTS>
@@ -64,6 +66,7 @@
             <exec.args>-Xms2g -Xmx8g -agentlib:jdwp=transport=dt_socket,server=n,address=${dollar}{jpda.address} -classpath %classpath ${dollar}{packageClassName}</exec.args>
             <exec.executable>java</exec.executable>
             <jpda.listen>true</jpda.listen>
+            <maven.test.skip>true</maven.test.skip>
             <Env.MAVEN_OPTS>
                 -Djansi.passthrough=true -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dorg.slf4j.simpleLogger.log.org.netbeans.modules.maven.event=off
             </Env.MAVEN_OPTS>
@@ -83,6 +86,7 @@
             <exec.executable>java</exec.executable>
             <exec.classpathScope>${dollar}{classPathScope}</exec.classpathScope>
             <jpda.listen>true</jpda.listen>
+            <maven.test.skip>true</maven.test.skip>
             <Env.MAVEN_OPTS>
                 -Djansi.passthrough=true -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dorg.slf4j.simpleLogger.log.org.netbeans.modules.maven.event=off
             </Env.MAVEN_OPTS>

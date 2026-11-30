@@ -138,6 +138,56 @@ public class OperationWrapper extends ArtifactWrapper {
     }
     // </editor-fold>
 
+    // <editor-fold defaultstate="collapsed" desc="metodos para obtener la etiqueta de comando">
+    public String getValidDefaultActionLabel() {
+        return StringUtils.trimToEmpty(getDefaultActionLabel());
+    }
+
+    protected String getDefaultActionLabel() {
+        return _operation.getDefaultActionLabel();
+    }
+
+    public String getBundleDefaultActionLabel() {
+        return getBundleValueString(getDefaultActionLabel());
+    }
+
+    public String getBundleValidDefaultActionLabel() {
+        return getBundleValueString(getValidDefaultActionLabel());
+    }
+
+    public String getJavaDefaultActionLabel() {
+        return getJavaString(getDefaultActionLabel());
+    }
+
+    public String getJavaValidDefaultActionLabel() {
+        return getJavaString(getValidDefaultActionLabel());
+    }
+
+    public String getHtmlDefaultActionLabel() {
+        return getHtmlString(getDefaultActionLabel());
+    }
+
+    public String getHtmlValidDefaultActionLabel() {
+        return getHtmlString(getValidDefaultActionLabel());
+    }
+
+    public String getXmlDefaultActionLabel() {
+        return getXmlString(getDefaultActionLabel());
+    }
+
+    public String getXmlValidDefaultActionLabel() {
+        return getXmlString(getValidDefaultActionLabel());
+    }
+
+    public String getSqlDefaultActionLabel() {
+        return getSqlString(getDefaultActionLabel());
+    }
+
+    public String getSqlValidDefaultActionLabel() {
+        return getSqlString(getValidDefaultActionLabel());
+    }
+    // </editor-fold>
+
     public String getBundleExportReportOperationLabel() {
         return getBundleValueString(getExportReportOperationLabel());
     }

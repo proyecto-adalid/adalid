@@ -30,14 +30,15 @@ import org.apache.commons.io.filefilter.FileFilterUtils;
 import org.apache.commons.io.filefilter.IOFileFilter;
 import org.apache.commons.io.filefilter.RegexFileFilter;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class FolderBrowser extends Utility {
 
-    private static final Logger logger = Logger.getLogger(FolderBrowser.class);
+    private static final Logger logger = LogManager.getLogger(FolderBrowser.class);
 
     private static final String B = "^";
 
@@ -309,7 +310,7 @@ public class FolderBrowser extends Utility {
     }
 
     protected final IOFileFilter selectedTextFilesFilter() {
-        String group = "(?i)(bat|bpmn|conf|css|csv|html|java|jrtx|jrxml|js|jsp|jspf|properties|psql|sh|sql|tsv|txt|vm|xhtml|xml)";
+        String group = "(?i)(bat|bpmn|conf|css|csv|html|java|jrtx|jrxml|js|json|jsp|jspf|properties|psql|sh|sql|tsv|txt|vm|xhtml|xml)";
         String regex = B + "(" + X + ")" + "(" + D + ")" + group + E;
         logger.info("selectedTextFilesFilter=" + regex);
         IOFileFilter fileFileFilter = FileFilterUtils.fileFileFilter();

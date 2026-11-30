@@ -31,16 +31,18 @@ public class CodigoCaracteres extends PersistentEnumerationEntityBase {
     protected void settleAttributes() {
         super.settleAttributes();
         /**/
-        setLocalizedLabel(ENGLISH, "character code");
-        setLocalizedLabel(SPANISH, "código de caracteres");
-        setLocalizedCollectionLabel(ENGLISH, "Character Codes");
-        setLocalizedCollectionLabel(SPANISH, "Códigos de Caracteres");
+        setLocalizedLabel(ENGLISH, "character set");
+        setLocalizedLabel(SPANISH, "conjunto de caracteres");
+        setLocalizedCollectionLabel(ENGLISH, "Character Sets");
+        setLocalizedCollectionLabel(SPANISH, "Conjuntos de Caracteres");
+        setLocalizedDescription(ENGLISH, "character set used to encode text files");
+        setLocalizedDescription(SPANISH, "conjunto de caracteres utilizado para codificar archivos de texto");
         /**/
     }
 
     @DescriptionProperty
     @PropertyField(update = Kleenean.FALSE, responsivePriority = 6, table = Kleenean.TRUE, search = Kleenean.FALSE, overlay = Kleenean.FALSE)
-    @StringField(maxLength = Constants.MAX_STRING_LENGTH)
+    @StringField(maxLength = Project.STRING_FIELD_MAX_LENGTH)
     public StringProperty definicion;
 
     @Override
@@ -54,12 +56,12 @@ public class CodigoCaracteres extends PersistentEnumerationEntityBase {
     protected void settleInstances() {
         super.settleInstances();
         /**/
-        ISO_8859_1.newInstanceField(codigo, "ISO 8859-1", ENGLISH);
-        ISO_8859_1.newInstanceField(codigo, "ISO 8859-1", SPANISH);
-        ISO_8859_1.newInstanceField(definicion, "ISO 8859-1 is an ISO standard defining the encoding of the Spanish alphabet, "
+        ISO_8859_1.newInstanceField(codigo, "ISO-8859-1", ENGLISH);
+        ISO_8859_1.newInstanceField(codigo, "ISO-8859-1", SPANISH);
+        ISO_8859_1.newInstanceField(definicion, "ISO-8859-1 is an ISO standard defining the encoding of the Spanish alphabet, "
             + "including diacritics (accented letters, ñ, ç) and special letters (ß, Ø), "
             + "necessary for writing many Western European languages.", ENGLISH);
-        ISO_8859_1.newInstanceField(definicion, "ISO 8859-1 es una norma de la ISO que define la codificación del alfabeto español, "
+        ISO_8859_1.newInstanceField(definicion, "ISO-8859-1 es una norma de la ISO que define la codificación del alfabeto español, "
             + "incluyendo los diacríticos (como letras acentuadas, ñ, ç), y letras especiales (como ß, Ø), "
             + "necesarios para la escritura de muchas de las lenguas originarias de Europa occidental.", SPANISH);
         /**/

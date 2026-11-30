@@ -16,8 +16,9 @@ import adalid.commons.util.*;
 import meta.psm.PrimeFacesThemes;
 import org.apache.commons.collections.ExtendedProperties;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.apache.maven.artifact.versioning.ArtifactVersion;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 
@@ -26,7 +27,7 @@ import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
  */
 public abstract class ProyectoMavenPrime extends ProyectoMaven {
 
-    private static final Logger logger = Logger.getLogger(ProyectoMavenPrime.class);
+    private static final Logger logger = LogManager.getLogger(ProyectoMavenPrime.class);
 
     protected static final String PRIMEFACES_THEME = "primefaces.theme";
 
@@ -40,31 +41,95 @@ public abstract class ProyectoMavenPrime extends ProyectoMaven {
 
     protected static final String PRIMEFACES_VERSION = "primefaces.version";
 
-    /* Since version 5.1, generated web page layouts no longer use Primefaces Extensions, so those dependencies are no longer added automatically
-    protected static final String PRIMEFACES_EXTENSIONS_VERSION = "primefaces.extensions.version";
+    protected static final String VERSION_PRIMEFACES = PRIMEFACES_VERSION;
 
-    protected static final String PRIMEFACES_EXTENSIONS_RESOURCES_CKEDITOR_VERSION = "primefaces.extensions.resources.ckeditor.version";
-
-    protected static final String PRIMEFACES_EXTENSIONS_RESOURCES_MONACOEDITOR_VERSION = "primefaces.extensions.resources.monacoeditor.version";
-
-    /**/
     protected static final String GOOGLE_CLOUD_VERSION = "google.cloud.version";
+
+    protected static final String VERSION_GOOGLE_CLOUD = GOOGLE_CLOUD_VERSION;
 
     protected static final String GOOGLE_GSON_VERSION = "google.gson.version";
 
-    protected static final String VERSION_PRIMEFACES = PRIMEFACES_VERSION;
-
-    /* Since version 5.1, generated web page layouts no longer use Primefaces Extensions, so those dependencies are no longer added automatically
-    protected static final String VERSION_PRIMEFACES_EXTENSIONS = PRIMEFACES_EXTENSIONS_VERSION;
-
-    protected static final String VERSION_PRIMEFACES_EXTENSIONS_RESOURCES_CKEDITOR = PRIMEFACES_EXTENSIONS_RESOURCES_CKEDITOR_VERSION;
-
-    protected static final String VERSION_PRIMEFACES_EXTENSIONS_RESOURCES_MONACOEDITOR = PRIMEFACES_EXTENSIONS_RESOURCES_MONACOEDITOR_VERSION;
-
-    /**/
-    protected static final String VERSION_GOOGLE_CLOUD = GOOGLE_CLOUD_VERSION;
-
     protected static final String VERSION_GOOGLE_GSON = GOOGLE_GSON_VERSION;
+
+    protected static final String APACHE_COMMONS_CODEC_VERSION = "apache.commons.codec.version";
+
+    protected static final String VERSION_APACHE_COMMONS_CODEC = APACHE_COMMONS_CODEC_VERSION;
+
+    protected static final String APACHE_PDFBOX_VERSION = "apache.pdfbox.version";
+
+    protected static final String VERSION_APACHE_PDFBOX = APACHE_PDFBOX_VERSION;
+
+    protected static final String APACHE_TIKA_VERSION = "apache.tika.version";
+
+    protected static final String VERSION_APACHE_TIKA = APACHE_TIKA_VERSION;
+
+    protected static final String APACHE_VELOCITY_VERSION = "apache.velocity.version";
+
+    protected static final String VERSION_APACHE_VELOCITY = APACHE_VELOCITY_VERSION;
+
+    protected static final String BOUNCYCASTLE_PKIX_VERSION = "bouncycastle.pkix.version";
+
+    protected static final String VERSION_BOUNCYCASTLE_PKIX = BOUNCYCASTLE_PKIX_VERSION;
+
+    protected static final String BOUNCYCASTLE_PROV_VERSION = "bouncycastle.prov.version";
+
+    protected static final String VERSION_BOUNCYCASTLE_PROV = BOUNCYCASTLE_PROV_VERSION;
+
+    protected static final String CHARTJS_JAVA_MODEL_VERSION = "chartjs.java.model.version";
+
+    protected static final String VERSION_CHARTJS_JAVA_MODEL = CHARTJS_JAVA_MODEL_VERSION;
+
+    protected static final String GOOGLE_ZXING_VERSION = "com.google.zxing.version";
+
+    protected static final String VERSION_GOOGLE_ZXING = GOOGLE_ZXING_VERSION;
+
+    protected static final String GOOGLE_GUAVA_VERSION = "google.guava.version";
+
+    protected static final String VERSION_GOOGLE_GUAVA = GOOGLE_GUAVA_VERSION;
+
+    protected static final String JACKSON_BOM_VERSION = "jackson.bom.version";
+
+    protected static final String VERSION_JACKSON_BOM = JACKSON_BOM_VERSION;
+
+    protected static final String GOOGLE_AUTHENTICATOR_VERSION = "warrenstrange.googleauth.version";
+
+    protected static final String VERSION_GOOGLE_AUTHENTICATOR = GOOGLE_AUTHENTICATOR_VERSION;
+
+    protected static final String JSQLPARSER_VERSION = "jsqlparser.version";
+
+    protected static final String VERSION_JSQLPARSER = JSQLPARSER_VERSION;
+
+    protected static final String LOG4J_VERSION = "log4j.version";
+
+    protected static final String VERSION_LOG4J = LOG4J_VERSION;
+
+    protected static final String LOG4J1_COMPATIBILITY = "log4j1.compatibility";
+
+    protected static final String COMPATIBILIDAD_LOG4J1 = LOG4J1_COMPATIBILITY;
+
+    protected static final String CRYPTACULAR_VERSION = "cryptacular.version";
+
+    protected static final String VERSION_CRYPTACULAR = CRYPTACULAR_VERSION;
+
+    protected static final String PASSAY_VERSION = "passay.version";
+
+    protected static final String VERSION_PASSAY = PASSAY_VERSION;
+
+    protected static final String PLANTUML_VERSION = "plantuml.version";
+
+    protected static final String VERSION_PLANTUML = PLANTUML_VERSION;
+
+    protected static final String TWILIO_VERSION = "twilio.version";
+
+    protected static final String VERSION_TWILIO = TWILIO_VERSION;
+
+    protected static final String WEBAUTHN4J_VERSION = "webauthn4j.version";
+
+    protected static final String VERSION_WEBAUTHN4J = WEBAUTHN4J_VERSION;
+
+    protected static final String ECLIPSELINK_VERSION = "eclipselink.version";
+
+    protected static final String VERSION_ECLIPSELINK = ECLIPSELINK_VERSION;
 
     protected static final String DEFAULT_THEME = PrimeFacesThemes.SAGA;
 

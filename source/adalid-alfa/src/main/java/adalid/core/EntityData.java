@@ -17,7 +17,8 @@ import adalid.core.sql.*;
 import java.util.List;
 import java.util.Map;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -25,7 +26,7 @@ import org.apache.log4j.Logger;
 class EntityData {
 
     // <editor-fold defaultstate="collapsed" desc="static members">
-    private static final Logger logger = Logger.getLogger(EntityData.class);
+    private static final Logger logger = LogManager.getLogger(EntityData.class);
 
     static void log(Map<String, EntityData> entities) {
         if (entities != null && !entities.isEmpty()) {

@@ -31,7 +31,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -39,7 +40,7 @@ import org.apache.log4j.Logger;
 class XS1 {
 
     // <editor-fold defaultstate="collapsed" desc="static field declarations">
-    private static final Logger logger = Logger.getLogger(XS1.class);
+    private static final Logger logger = LogManager.getLogger(XS1.class);
 
     private static final String TAB = "\t";
 
@@ -250,7 +251,8 @@ class XS1 {
 //      List<File> dirs = new ArrayList<File>();
 //      while (resources.hasMoreElements()) {
 //          URL resource = resources.nextElement();
-////        String fileName = resource.getFile();
+
+    ////        String fileName = resource.getFile();
 ////        String fileNameDecoded = URLDecoder.decode(fileName, "UTF-8");
 ////        dirs.add(new File(fileNameDecoded));
 //          dirs.add(new File(resource.toURI()));

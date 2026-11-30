@@ -200,6 +200,16 @@ public interface Property extends DataArtifact, ValuedArtifact {
     String getDefaultFunction();
 
     /**
+     * @return the default JSON Pointer
+     */
+    String getDefaultJsonPointer();
+
+    /**
+     * @return the default JSON Pointer type
+     */
+    JsonPointerType getDefaultJsonPointerType();
+
+    /**
      * @return the anchor field name
      */
     String getAnchorFieldName();

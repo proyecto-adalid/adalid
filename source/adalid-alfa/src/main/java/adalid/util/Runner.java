@@ -24,14 +24,15 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import javax.swing.JOptionPane;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class Runner extends Utility {
 
-    private static final Logger logger = Logger.getLogger(Runner.class);
+    private static final Logger logger = LogManager.getLogger(Runner.class);
 
     private static final ResourceBundle RB = ResourceBundle.getBundle(Runner.class.getCanonicalName());
 

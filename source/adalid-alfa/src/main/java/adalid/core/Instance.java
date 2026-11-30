@@ -30,14 +30,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class Instance extends AbstractArtifact {
 
-    private static final Logger logger = Logger.getLogger(Instance.class);
+    private static final Logger logger = LogManager.getLogger(Instance.class);
 
     // <editor-fold defaultstate="collapsed" desc="until 21/03/2021">
     /* commented on 21/03/2021

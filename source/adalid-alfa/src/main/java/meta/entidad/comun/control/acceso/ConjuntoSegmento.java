@@ -42,6 +42,12 @@ public class ConjuntoSegmento extends AbstractPersistentEntity {
     }
     // </editor-fold>
 
+    @Override
+    protected void addAllocationStrings() {
+        super.addAllocationStrings();
+        super.addAllocationStrings("usuario.grupo");
+    }
+
     @PrimaryKey
     public LongProperty id;
 
@@ -92,8 +98,14 @@ public class ConjuntoSegmento extends AbstractPersistentEntity {
     @PropertyField(overlay = Kleenean.TRUE)
     public BooleanProperty definicionExplicita;
 
+    @UserProperty
+    @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
+    @ManyToOne(navigability = Navigability.UNIDIRECTIONAL, view = MasterDetailView.NONE)
+    @PropertyField(hidden = Kleenean.TRUE)
+    public Usuario usuario;
+
     @SegmentProperty
-    @EntityReferenceSearch(searchType = SearchType.LIST, listStyle = ListStyle.CHARACTER_KEY_AND_NAME, displayMode = DisplayMode.WRITING)
+    @EntityReferenceSearch(searchType = SearchType.LIST, listStyle = ListStyle.CHARACTER_KEY_AND_NAME, displayMode = DisplayMode.WRITING, returnUponCommit = Kleenean.TRUE)
     @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
     @ManyToOne(view = MasterDetailView.TABLE_AND_DETAIL)
     @PropertyField(responsivePriority = 6, create = Kleenean.TRUE, update = Kleenean.TRUE, required = Kleenean.TRUE, table = Kleenean.TRUE, report = Kleenean.TRUE, heading = Kleenean.TRUE, overlay = Kleenean.TRUE)
@@ -150,6 +162,8 @@ public class ConjuntoSegmento extends AbstractPersistentEntity {
         /**/
 //      grupo.setInitialValue(esConjuntoEspecial.then(grupo.USUARIOS_ESPECIALES).otherwise(grupo.USUARIOS_ORDINARIOS));
 //      grupo.setDefaultValue(esConjuntoEspecial.then(grupo.USUARIOS_ESPECIALES).otherwise(grupo.USUARIOS_ORDINARIOS));
+        grupo.setInitialValue(usuario.grupo);
+        grupo.setDefaultValue(usuario.grupo);
         /**/
         // <editor-fold defaultstate="collapsed" desc="localization of ConjuntoSegmento's properties">
         /**/
@@ -214,6 +228,11 @@ public class ConjuntoSegmento extends AbstractPersistentEntity {
         definicionExplicita.setLocalizedLabel(SPANISH, "definición explícita");
         definicionExplicita.setLocalizedShortLabel(ENGLISH, "explicit");
         definicionExplicita.setLocalizedShortLabel(SPANISH, "explícito");
+        /**/
+        usuario.setLocalizedLabel(ENGLISH, "user");
+        usuario.setLocalizedLabel(SPANISH, "usuario");
+        usuario.setLocalizedDescription(ENGLISH, "user who added or last modified the set");
+        usuario.setLocalizedDescription(SPANISH, "usuario que agregó el conjunto o lo modificó por última vez");
         /**/
         grupo.setLocalizedLabel(ENGLISH, "user group");
         grupo.setLocalizedLabel(SPANISH, "grupo de usuarios");

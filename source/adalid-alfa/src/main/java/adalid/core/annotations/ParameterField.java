@@ -38,18 +38,6 @@ public @interface ParameterField {
     Kleenean auditable() default Kleenean.UNSPECIFIED; // TRUE
 
     /**
-     * password indica si el parámetro es, o no, una contraseña. Su valor es uno de los elementos de la enumeración Kleenean. Seleccione TRUE si el
-     * parámetro es una contraseña; en caso contrario, seleccione FALSE. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el
-     * valor predeterminado del atributo. El valor predeterminado del atributo es FALSE.
-     *
-     * @deprecated Desde la versión 6.3. Utilice la anotación {@link PasswordField} en su lugar.
-     *
-     * @return password
-     */
-    @Deprecated(since = "6.3", forRemoval = true)
-    Kleenean password() default Kleenean.UNSPECIFIED; // FALSE
-
-    /**
      * required indica si el parámetro es, o no, obligatoriamente requerido por las vistas (páginas) de ejecución de operaciones de negocio. Su valor
      * es uno de los elementos de la enumeración Kleenean. Seleccione TRUE si el parámetro es obligatoriamente requerido; en caso contrario,
      * seleccione FALSE. Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor

@@ -14,7 +14,7 @@ import adalid.util.*;
 /**
  * RunZipRelease sirve para ejecutar el script release.bat, el cual sirve para generar el zip de instalación.
  *
- * @author ADALID meta-jee2-archetype, version 6.4.0
+ * @author ADALID meta-jee2-archetype, version 7.0.0
  */
 @RunnableClass
 public class RunZipRelease extends adalid.util.io.SysCmdRunner {

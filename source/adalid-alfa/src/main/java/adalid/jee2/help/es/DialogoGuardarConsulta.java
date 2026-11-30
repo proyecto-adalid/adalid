@@ -15,19 +15,24 @@ package adalid.jee2.help.es;
 import adalid.core.Project;
 import adalid.jee2.help.AbstractHelpWriter;
 
-import static adalid.commons.util.MarkupUtils.*;
-
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
+@Deprecated(since = "7.0", forRemoval = false)
 public class DialogoGuardarConsulta extends AbstractHelpWriter {
+
+    public DialogoGuardarConsulta() {
+        this(null);
+    }
 
     public DialogoGuardarConsulta(Project project) {
         super(project);
     }
 
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
     @Override
-    public String getHelpPageText() {
+    public String getLegacyText() {
         String str = ""
             + "Este diálogo le permite guardar los resultados de sus consultas en varios formatos, utilizando vistas definidas por usted. "
             + "A continuación se describe cada uno de los campos del diálogo:"
@@ -54,9 +59,10 @@ public class DialogoGuardarConsulta extends AbstractHelpWriter {
                 + "seleccione DOCX para generar archivos que puedan ser abiertos con Microsoft Word u otro programa similar; "
                 + "seleccione PPTX para generar archivos que puedan ser abiertos con Microsoft PowerPoint u otro programa similar; "
                 + "seleccione XLSX para generar archivos que puedan ser abiertos con Microsoft Excel u otro programa similar. "
-                + "Los archivos se pueden guardar en los siguientes formatos: CSV y TSV; "
+                + "Los archivos se pueden guardar en los siguientes formatos: CSV, TSV y JSON; "
                 + "seleccione CSV para generar archivos de valores separados por coma o punto y coma, dependiendo de la configuración regional; "
-                + "seleccione TSV para generar archivos de valores separados por tabulaciones.",
+                + "seleccione TSV para generar archivos de valores separados por tabulaciones; "
+                + "seleccione JSON para generar archivos de valores en notación de objetos JavaScript.",
                 b("tipo") + ": lista desplegable que permite seleccionar el tipo de informe o archivo en el que desea guardar el resultado de la consulta. "
                 + "Seleccione " + b("Detalle") + " o " + b("Resumen") + ", para guardar el resultado de la consulta como un informe o archivo detallado o resumido, respectivamente. "
                 + "Si el resultado se guarda como informe, adicionalmente puede especificar el tipo " + b("Gráfico")
@@ -77,14 +83,14 @@ public class DialogoGuardarConsulta extends AbstractHelpWriter {
             + ul(
                 b("Guardar") + ": guardar el resultado de la consulta con el formato, tipo y vista especificados.",
                 b("Ver el archivo") + ": abrir la página para visualizar el informe o archivo generado al guardar el resultado de la consulta. "
-                + "Este botón solo está habilitado para formatos PDF, HTML, CSV y TSV.",
+                + "Este botón solo está habilitado para formatos PDF, HTML, CSV, TSV y JSON.",
                 b("Bitácora de Informes") + ": abrir la página " + b("Bitácora de Informes") + ".",
                 b("Ocultar") + ": ocultar el diálogo.",
                 b("Ayuda") + ": mostrar esta ayuda."
             )
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

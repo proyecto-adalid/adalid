@@ -30,6 +30,7 @@ public class PaqueteConsultaVista extends PaqueteConsultaBase {
         setFragmentoVisorEnabled(false);
         setFragmentoCabezaBotonAbrirFavoritosEnabled(false);
         setFragmentoCabezaBotonAgregarFavoritosEnabled(false);
+        setFragmentoCabezaBotonAbrirRutinasEnabled(false);
         setFragmentoCabezaBotonAbrirTareasEnabled(false);
         setFragmentoCabezaBotonCambiarPasswordEnabled(false);
         // <editor-fold defaultstate="collapsed" desc="localization of PaqueteConsultaVista's attributes">

@@ -30,14 +30,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public abstract class AbstractJavaProgrammer extends AbstractProgrammer implements JavaProgrammer {
 
-    protected static final Logger logger = Logger.getLogger(JavaProgrammer.class);
+    protected static final Logger logger = LogManager.getLogger(JavaProgrammer.class);
 
     protected static final String EMPTY = "";
 
@@ -1088,6 +1089,7 @@ public abstract class AbstractJavaProgrammer extends AbstractProgrammer implemen
             case LOWER:
             case UPPER:
             case CAPITALIZE:
+            case CAPITALIZE_NAME:
             case UNCAPITALIZE:
             case TRIM:
             case LTRIM:

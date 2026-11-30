@@ -12,14 +12,24 @@
  */
 package meta.proyecto.comun.help.es;
 
-import static adalid.commons.util.MarkupUtils.*;
+import adalid.jee2.help.AbstractHelpProvider;
 
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
-public class ControlAcceso {
+@Deprecated(since = "7.0", forRemoval = false)
+public class ControlAcceso extends AbstractHelpProvider {
+
+    private static final ControlAcceso instance = new ControlAcceso();
 
     public static String getHelpText() {
+        return instance.getHelpPageText();
+    }
+
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
+    @Override
+    public String getLegacyText() {
         String str = ""
             + "El módulo de control de acceso permite establecer los permisos de cada usuario para ejecutar las funciones de la aplicación. "
             + "El módulo de control de acceso se basa en el modelo de control de acceso por roles, donde se asignan funciones (operaciones) y "
@@ -62,8 +72,8 @@ public class ControlAcceso {
                 "Grupos de Usuarios"
             )
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

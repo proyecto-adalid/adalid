@@ -16,14 +16,15 @@ import adalid.core.interfaces.*;
 import adalid.core.primitives.*;
 import java.util.ArrayList;
 import java.util.List;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class Tab extends AbstractArtifact {
 
-    private static final Logger logger = Logger.getLogger(Tab.class);
+    private static final Logger logger = LogManager.getLogger(Tab.class);
 
     /* commented on 21/03/2021
     private static final String EOL = "\n";

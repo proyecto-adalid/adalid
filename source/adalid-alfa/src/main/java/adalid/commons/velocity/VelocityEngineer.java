@@ -37,7 +37,8 @@ import java.util.Set;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.apache.velocity.Template;
 import org.apache.velocity.VelocityContext;
 import org.apache.velocity.app.Velocity;
@@ -49,7 +50,7 @@ public class VelocityEngineer {
 
     private static final boolean V17 = true;
 
-    private static final Logger logger = Logger.getLogger(VelocityEngineer.class);
+    private static final Logger logger = LogManager.getLogger(VelocityEngineer.class);
 
     /*
     configuration key 'file.resource.loader.path' has been deprecated in favor of 'resource.loader.file.path'

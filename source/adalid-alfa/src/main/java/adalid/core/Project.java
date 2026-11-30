@@ -24,8 +24,11 @@ import adalid.core.comparators.*;
 import adalid.core.enums.*;
 import adalid.core.exceptions.*;
 import adalid.core.interfaces.*;
+import adalid.core.jasper.*;
+import adalid.core.jee.JavaWebProject;
 import adalid.core.programmers.*;
 import adalid.core.properties.*;
+import adalid.core.routines.UserRoutine;
 import adalid.core.sql.*;
 import adalid.core.wrappers.*;
 import java.lang.annotation.Annotation;
@@ -41,8 +44,9 @@ import java.util.stream.Collectors;
 import org.apache.commons.collections.ExtendedProperties;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import static adalid.core.enums.RoleType.*;
 
@@ -56,7 +60,7 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
     }
 
     // <editor-fold defaultstate="collapsed" desc="static fields">
-    private static final Logger logger = Logger.getLogger(Project.class);
+    private static final Logger logger = LogManager.getLogger(Project.class);
 
     private static final String EOL = "\n";
 
@@ -74,7 +78,11 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
 
     private static boolean _defaultEntityCodeGenBWS = false;
 
-    private static boolean _defaultEntityCodeGenCSV = false;
+    private static boolean _defaultEntityCodeGenCSV = true; // since 23/07/2026
+
+    private static boolean _defaultEntityCodeGenJSON = true; // since 23/07/2026
+
+    private static boolean _defaultEntityCodeGenZIP = true; // since 23/07/2026
 
     private static boolean _defaultEntityCodeGenDAO = true; // since 22/08/2024
 
@@ -698,8 +706,8 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
     }
 
     /**
-     * El método setDefaultEntityCodeGenCSV se utiliza para establecer el valor predeterminado del atributo csv de las meta-entidades. El atributo
-     * indica si se debe, o no, generar código de importación de archivos CSV para la entidad.
+     * El método setDefaultEntityCodeGenCSV se utiliza para establecer el valor predeterminado del atributo csvCodeGenEnabled de las meta-entidades.
+     * El atributo indica si se debe, o no, generar código de importación de archivos CSV para la entidad.
      *
      * El método setDefaultEntityCodeGenCSV es un método estático que debe ejecutarse en el método setStaticAttributes del proyecto maestro.
      *
@@ -707,6 +715,44 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
      */
     public static void setDefaultEntityCodeGenCSV(boolean b) {
         _defaultEntityCodeGenCSV = b;
+    }
+
+    /**
+     * @return the default @EntityCodeGen JSON (import JSON files) value
+     */
+    public static boolean getDefaultEntityCodeGenJSON() {
+        return _defaultEntityCodeGenJSON;
+    }
+
+    /**
+     * El método setDefaultEntityCodeGenJSON se utiliza para establecer el valor predeterminado del atributo jsonCodeGenEnabled de las meta-entidades.
+     * El atributo indica si se debe, o no, generar código de importación de archivos JSON para la entidad.
+     *
+     * El método setDefaultEntityCodeGenJSON es un método estático que debe ejecutarse en el método setStaticAttributes del proyecto maestro.
+     *
+     * @param b valor predeterminado del atributo json
+     */
+    public static void setDefaultEntityCodeGenJSON(boolean b) {
+        _defaultEntityCodeGenJSON = b;
+    }
+
+    /**
+     * @return the default @EntityCodeGen ZIP (import ZIP files) value
+     */
+    public static boolean getDefaultEntityCodeGenZIP() {
+        return _defaultEntityCodeGenZIP;
+    }
+
+    /**
+     * El método setDefaultEntityCodeGenZIP se utiliza para establecer el valor predeterminado del atributo zipCodeGenEnabled de las meta-entidades.
+     * El atributo indica si se debe, o no, generar código de importación de archivos ZIP para la entidad.
+     *
+     * El método setDefaultEntityCodeGenZIP es un método estático que debe ejecutarse en el método setStaticAttributes del proyecto maestro.
+     *
+     * @param b valor predeterminado del atributo zip
+     */
+    public static void setDefaultEntityCodeGenZIP(boolean b) {
+        _defaultEntityCodeGenZIP = b;
     }
 
     /**
@@ -1243,17 +1289,25 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
 
     private final Map<Class<? extends Entity>, List<ProcessOperation>> _constructors = new LinkedHashMap<>();
 
+    private final Map<String, Class<? extends UserRoutine>> _routineReferences = new LinkedHashMap<>();
+
+    private final Map<String, UserRoutine> _routines = new LinkedHashMap<>();
+
+    private final Map<String, Class<? extends JasperReportClass>> _jasperReportClassReferences = new LinkedHashMap<>();
+
+    private final Map<String, JasperReportClass> _jasperReportClasses = new LinkedHashMap<>();
+
     private final Set<Artifact> _artifacts = new LinkedHashSet<>();
 
     private final Set<Method> _addAttributesMethods = new LinkedHashSet<>();
 
     private final Set<String> _processingGroups = new TreeSet<>();
 
-    private final Set<UserFlow> _userFlows = new TreeSet<>();
-
     private final List<Pattern> _fileExclusionPatterns = new ArrayList<>();
 
     private final List<Pattern> _filePreservationPatterns = new ArrayList<>();
+
+    private final List<Pattern> _fileNoPreservationPatterns = new ArrayList<>();
 
     private ProjectKeyFeatures _keyFeaturesDictionary;
 
@@ -1805,6 +1859,22 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
             list.add(operation);
             _constructors.put(entityClass, list);
         }
+    }
+
+    public Map<String, UserRoutine> getRoutines() {
+        return _routines;
+    }
+
+    public boolean hasNoRoutines() {
+        return _routines.isEmpty();
+    }
+
+    public Map<String, JasperReportClass> getJasperReportClasses() {
+        return _jasperReportClasses;
+    }
+
+    public boolean hasNoJasperReportClasses() {
+        return _jasperReportClasses.isEmpty();
     }
 
     Set<String> crossReferencedExpressionsSet;
@@ -3392,13 +3462,6 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
     public Set<String> getProcessingGroups() {
         return _processingGroups;
     }
-
-    /**
-     * @return the user flows set
-     */
-    public Set<UserFlow> getUserFlows() {
-        return _userFlows;
-    }
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="evaluate predicates">
@@ -3457,6 +3520,10 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
         Class<?> namedClass = getNamedClass();
         String className = namedClass.getSimpleName();
         setDeclared(className);
+    }
+
+    public boolean isMultiApplication() {
+        return this instanceof JavaWebProject jwp && jwp.isMultiApplication();
     }
 
     /**
@@ -3521,6 +3588,7 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
         track("clearDirectives");
         _fileExclusionPatterns.clear();
         _filePreservationPatterns.clear();
+        _fileNoPreservationPatterns.clear();
     }
 
     /**
@@ -3564,6 +3632,25 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
                 _filePreservationPatterns.add(Pattern.compile(regex));
             } catch (PatternSyntaxException ex) {
                 getParser().error(regex + " is an invalid regular expression; file preservation pattern cannot be added");
+            }
+        }
+    }
+
+    /**
+     * El método addFileNoPreservationPattern se utiliza para agregar una directriz de no preservación de archivos a la lista de directrices del
+     * proyecto. El método puede utilizarse repetidamente para agregar varias directrices.
+     *
+     * Al ejecutar el proyecto Maestro, no se preservarán aquellos archivos que ya existen y cuyos nombres satisfacen alguna de las directrices de no
+     * preservación del proyecto.
+     *
+     * @param regex expresión regular para evaluar el nombre de los archivos que no se deben preservar
+     */
+    public void addFileNoPreservationPattern(String regex) {
+        if (StringUtils.isNotBlank(regex)) {
+            try {
+                _fileNoPreservationPatterns.add(Pattern.compile(regex));
+            } catch (PatternSyntaxException ex) {
+                getParser().error(regex + " is an invalid regular expression; file no-preservation pattern cannot be added");
             }
         }
     }
@@ -3793,7 +3880,7 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
         addArtifact(this);
         annotate();
         configureBuilder();
-        _built = parse() && analyze();
+        _built = parse() && analyze() && resolve();
         _abort |= !_built;
         return _built;
     }
@@ -3812,10 +3899,14 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
         return timestamp.substring(0, 8);
     }
 
+    private String timestamp() {
+        return TimeUtils.simpleTimestampString(TimeUtils.actualTimestamp()); // yyyyMMdd-HHmmss-SSS;
+    }
+
     private final Set<String> _csvImportSet = new TreeSet<>();
 
     void addCsvImportEntity(Entity entity) {
-        if (entity != null && entity.depth() == 0) {
+        if (entity != null && entity.depth() == 0 && !entity.isAbstractClass()) {
             _csvImportSet.add(entity.getDataClass().getSimpleName());
         }
     }
@@ -3824,8 +3915,40 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
         return _csvImportSet;
     }
 
-    private String timestamp() {
-        return TimeUtils.simpleTimestampString(TimeUtils.actualTimestamp()); // yyyyMMdd-HHmmss-SSS;
+    private final Set<String> _jsonImportSet = new TreeSet<>();
+
+    void addJsonImportEntity(Entity entity) {
+        if (entity != null && entity.depth() == 0 && !entity.isAbstractClass()) {
+            _jsonImportSet.add(entity.getDataClass().getSimpleName());
+        }
+    }
+
+    protected Set<String> getJsonImportSet() {
+        return _jsonImportSet;
+    }
+
+    private final Set<String> _zipImportSet = new TreeSet<>();
+
+    void addZipImportEntity(Entity entity) {
+        if (entity != null && entity.depth() == 0 && !entity.isAbstractClass()) {
+            _zipImportSet.add(entity.getDataClass().getSimpleName());
+        }
+    }
+
+    protected Set<String> getZipImportSet() {
+        return _zipImportSet;
+    }
+
+    private final Set<String> _jasperEditorSet = new TreeSet<>();
+
+    void addJasperExpressionEditorEntity(Entity entity) {
+        if (entity != null && entity.depth() == 0) {
+            _jasperEditorSet.add(entity.getDataClass().getSimpleName());
+        }
+    }
+
+    protected Set<String> getJasperExpressionEditorSet() {
+        return _jasperEditorSet;
     }
 
     private final ProjectObjectModelReader pom = new adalid.core.ProjectObjectModel();
@@ -3853,6 +3976,10 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
         logger.trace(signature("parse", getClass().getName()));
 //      TLC.setProject(this);
         return getParser().parse();
+    }
+
+    protected void finalizeParsing() {
+        // no-op
     }
 
     protected boolean analyze() {
@@ -3886,6 +4013,58 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
         return true;
     }
 
+    protected boolean resolve() {
+        boolean ok = true;
+        for (Class<? extends UserRoutine> clazz : _routineReferences.values()) {
+            try {
+                UserRoutine routine = newInstance(clazz);
+                if (routine.isUnavailable()) {
+                    logger.debug(routine.getName() + " is unavailable");
+                } else if (routine.isValid()) {
+                    String code = routine.getCode();
+                    UserRoutine other = _routines.get(code);
+                    if (_routines.containsKey(code)) {
+                        logger.error("routine " + clazz + " has the same code as " + other.getClass());
+                        ok = false;
+                    } else {
+//                      logger.info("routine " + _routineReference + " was added");
+                        _routines.put(code, routine);
+                    }
+                } else {
+                    logger.error("routine " + clazz + " is invalid");
+                    ok = false;
+                }
+            } catch (Exception ex) {
+                logger.fatal("Unable to instantiate " + clazz, ex);
+                ok = false;
+            }
+        }
+        for (Class<? extends JasperReportClass> clazz : _jasperReportClassReferences.values()) {
+            try {
+                JasperReportClass reportClass = newInstance(clazz);
+                if (reportClass.isUnavailable()) {
+                    logger.debug(reportClass.getName() + " is unavailable");
+                } else if (reportClass.isValid()) {
+                    String code = reportClass.getCode();
+                    JasperReportClass other = _jasperReportClasses.get(code);
+                    if (_jasperReportClasses.containsKey(code)) {
+                        logger.error("jasper report class " + clazz + " has the same code as " + other.getClass());
+                        ok = false;
+                    } else {
+                        _jasperReportClasses.put(code, reportClass);
+                    }
+                } else {
+                    logger.error("jasper report class " + clazz + " is invalid");
+                    ok = false;
+                }
+            } catch (Exception ex) {
+                logger.fatal("Unable to instantiate " + clazz, ex);
+                ok = false;
+            }
+        }
+        return ok;
+    }
+
     public boolean generate(String platform) {
         if (StringUtils.isBlank(platform)) {
             logger.error("invalid platform argument");
@@ -3914,6 +4093,7 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
         Writer writer = getWriter();
         writer.setFileExclusionPatterns(_fileExclusionPatterns);
         writer.setFilePreservationPatterns(_filePreservationPatterns);
+        writer.setFileNoPreservationPatterns(_fileNoPreservationPatterns);
         writer.setAvailableResourceNames(getEntitiesMap().keySet());
         writer.setForeignResourceNames(foreignEntitySimpleNames());
         writer.setPrivateResourceNames(privateEntitySimpleNames());
@@ -4147,7 +4327,7 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
         return getDisplayOf(entity, DisplayMode.PROCESSING, DisplayFormat.CONSOLE);
     }
 
-    private Display getDisplayOf(Entity entity, DisplayMode mode, DisplayFormat format) {
+    public Display getDisplayOf(Entity entity, DisplayMode mode, DisplayFormat format) {
         if (entity == null) {
             return null;
         }
@@ -4188,7 +4368,7 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
         return getDisplayOf(detail, master, reference, DisplayMode.WRITING, DisplayFormat.DETAIL);
     }
 
-    private Display getDisplayOf(Entity detail, Entity master, EntityReference reference, DisplayMode mode, DisplayFormat format) {
+    public Display getDisplayOf(Entity detail, Entity master, EntityReference reference, DisplayMode mode, DisplayFormat format) {
         if (detail == null || master == null || reference == null) {
             return null;
         }
@@ -4731,7 +4911,7 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
     // <editor-fold defaultstate="collapsed" desc="Parser">
     class Parser {
 
-        private final Logger logger = Logger.getLogger(Project.Parser.class);
+        private final Logger logger = LogManager.getLogger(Project.Parser.class);
 
         private int maxDepthReached = 0;
 
@@ -4788,6 +4968,7 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
                     settleProjectReferences();
                 }
                 setMasterFields();
+                Project.this.finalizeParsing();
                 printSummary();
                 if (_verbose) {
                     printProjectReferencesDetail(_detailLevel);
@@ -4871,6 +5052,23 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
                         putProjectReference(clazz, declaringType, declaringArtifact, declaringField);
                     }
                 }
+            } else if (UserRoutine.class.isAssignableFrom(clazz)) {
+                String name = clazz.getSimpleName();
+                if (_routineReferences.containsKey(name)) {
+                    logger.warn("routine " + clazz + " was already added to this project");
+                    increaseWarningCount();
+                } else {
+//                  logger.info("routine " + clazz + " was added");
+                    _routineReferences.put(name, clazz.asSubclass(UserRoutine.class));
+                }
+            } else if (JasperReportClass.class.isAssignableFrom(clazz)) {
+                String name = clazz.getSimpleName();
+                if (_jasperReportClassReferences.containsKey(name)) {
+                    logger.warn("jasper report class " + clazz + " was already added to this project");
+                    increaseWarningCount();
+                } else {
+                    _jasperReportClassReferences.put(name, clazz.asSubclass(JasperReportClass.class));
+                }
             }
         }
 
@@ -4883,13 +5081,13 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
             if (LogUtils.foul(logger, level)) {
                 return;
             }
-            String pattern = level.isGreaterOrEqual(Level.ERROR) ? "failed to override" : "overriding";
+            String pattern = level.isMoreSpecificThan(Level.ERROR) ? "failed to override" : "overriding";
             pattern += " reference to entity {0} at {1}";
             String name = riding.getSimpleName();
             String message = MessageFormat.format(pattern, name, typeTitleAndName(declaring));
             logger.log(level, message);
             //
-            Level detailLevel = level.isGreaterOrEqual(Level.WARN) ? level : _detailLevel;
+            Level detailLevel = level.isMoreSpecificThan(Level.WARN) ? level : _detailLevel;
             if (LogUtils.foul(logger, detailLevel)) {
                 return;
             }
@@ -5459,9 +5657,6 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
             }
         }
 
-        /**
-         *
-         */
         void addEntity(Entity entity, String fullName, int depth, int round, int maxDepth, int maxRound) {
             addEntity(entity);
             addAllocation(fullName, depth, round, maxDepth, maxRound);
@@ -5488,22 +5683,14 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
             }
         }
 
-        /*
-        void increaseAlertCount() {
-            alerts++;
-        }
-
-        /**/
         void increaseWarningCount() {
             warnings++;
         }
 
-        /**/
         void increaseErrorCount() {
             errors++;
         }
 
-        /**/
         void increaseTransitionCount() {
             Level level = Project.getTransitionLevel();
             if (level.equals(Level.WARN)) {
@@ -5520,16 +5707,6 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
             logger.log(level, message);
         }
 
-        /*
-        private void log(Level level, String method, Object... parameters) {
-            if (LogUtils.foul(logger, level)) {
-                return;
-            }
-            String message = signature(method, parameters);
-            logger.log(level, message);
-        }
-
-        /**/
         void info(Object message) {
             logger.info(message);
         }
@@ -5544,36 +5721,16 @@ public abstract class Project extends AbstractArtifact implements ProjectBuilder
             errors++;
         }
 
-        /**
-         * @see AbstractEntity
-         * @see EntityFolderAtlas
-         * @see Operation
-         */
         void track(int depth, int round, String path, String method, Object... parameters) {
             track(_trackingLevel, depth, round, path, signature(method, parameters), null);
         }
 
-        /**
-         * @see XS1
-         */
         void track(int depth, int round, String path, Class<?> type, String name, String method, String remarks) {
             String tipo = type == null ? "" : type.getSimpleName();
             String note = tipo + "[" + name + "]" + "." + method;
             track(_trackingLevel, depth, round, path, note, remarks);
         }
 
-        /**
-         * @see XS1
-         */
-        /*
-        void alert(int depth, int round, String path, Class<?> type, String name, String method, String remarks) {
-            String tipo = type == null ? "" : type.getSimpleName();
-            String note = tipo + "[" + name + "]" + "." + method;
-            track(_alertLevel, depth, round, path, note, remarks);
-            alerts++;
-        }
-
-        /**/
         private void track(Level level, int depth, int round, String path, String note, String remarks) {
             if (LogUtils.foul(logger, level)) {
                 return;

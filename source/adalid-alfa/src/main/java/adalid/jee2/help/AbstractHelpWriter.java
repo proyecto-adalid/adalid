@@ -19,8 +19,10 @@ import static adalid.commons.util.MarkupUtils.*;
 
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
-public abstract class AbstractHelpWriter implements JavaWebProject {
+@Deprecated(since = "7.0", forRemoval = false)
+public abstract class AbstractHelpWriter extends AbstractHelpProvider implements JavaWebProject {
 
     protected static final String directory = "/faces/resources/help/base/";
 
@@ -30,15 +32,17 @@ public abstract class AbstractHelpWriter implements JavaWebProject {
 
     private final JavaWebProject javaWebProject;
 
+    public AbstractHelpWriter() {
+        this(null);
+    }
+
     public AbstractHelpWriter(Project project) {
         currentProject = project;
         javaWebProject = project instanceof JavaWebProject ? (JavaWebProject) project : null;
     }
 
-    public abstract String getHelpPageText();
-
     protected String getAlias() {
-        return currentProject.getAlias();
+        return currentProject == null ? "${project.alias}" : currentProject.getAlias();
     }
 
     // <editor-fold defaultstate="collapsed" desc="JavaWebProject">
@@ -54,37 +58,37 @@ public abstract class AbstractHelpWriter implements JavaWebProject {
 
     @Override
     public String getEarProjectName() {
-        return javaWebProject == null ? "?" : javaWebProject.getEarProjectName();
+        return javaWebProject == null ? "${project.earProjectName}" : javaWebProject.getEarProjectName();
     }
 
     @Override
     public String getEjbProjectName() {
-        return javaWebProject == null ? "?" : javaWebProject.getEjbProjectName();
+        return javaWebProject == null ? "${project.ejbProjectName}" : javaWebProject.getEjbProjectName();
     }
 
     @Override
     public String getWebProjectName() {
-        return javaWebProject == null ? "?" : javaWebProject.getWebProjectName();
+        return javaWebProject == null ? "${project.webProjectName}" : javaWebProject.getWebProjectName();
     }
 
     @Override
     public String getWebApiProjectName() {
-        return javaWebProject == null ? "?" : javaWebProject.getWebApiProjectName();
+        return javaWebProject == null ? "${project.webApiProjectName}" : javaWebProject.getWebApiProjectName();
     }
 
     @Override
     public String getWebPageFileDirectory() {
-        return javaWebProject == null ? "?" : javaWebProject.getWebPageFileDirectory();
+        return javaWebProject == null ? "${project.webPageFileDirectory}" : javaWebProject.getWebPageFileDirectory();
     }
 
     @Override
     public String getWebPageFileExtension() {
-        return javaWebProject == null ? "?" : javaWebProject.getWebPageFileExtension();
+        return javaWebProject == null ? "${project.webPageFileExtension}" : javaWebProject.getWebPageFileExtension();
     }
 
     @Override
     public String getWebRequestServletPath() {
-        return javaWebProject == null ? "?" : javaWebProject.getWebRequestServletPath();
+        return javaWebProject == null ? "${project.webRequestServletPath}" : javaWebProject.getWebRequestServletPath();
     }
     // </editor-fold>
 

@@ -25,14 +25,15 @@ import net.sourceforge.plantuml.GeneratedImage;
 import net.sourceforge.plantuml.SourceFileReader;
 import net.sourceforge.plantuml.SourceStringReader;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class PlantUML {
 
-    private static final Logger logger = Logger.getLogger(PlantUML.class);
+    private static final Logger logger = LogManager.getLogger(PlantUML.class);
 
     public static File generateImage(File file) {
         return generateImage(file, null);

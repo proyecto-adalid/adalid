@@ -25,14 +25,15 @@ import java.util.Map;
 import java.util.Set;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public abstract class Display extends AbstractArtifact implements Comparable<Display> {
 
-    private static final Logger logger = Logger.getLogger(Display.class);
+    private static final Logger logger = LogManager.getLogger(Display.class);
 
     private static final String EOL = "\n";
 
@@ -727,12 +728,23 @@ public abstract class Display extends AbstractArtifact implements Comparable<Dis
         if (_entity != null) {
             if (DisplayFormat.TREE.equals(_displayFormat)) {
                 if (_entity.isOverlayableEntity()) {
+                    /* until 22/09/2026
                     List<Entity> list = new ArrayList<>();
                     list.add(_entity);
                     return list;
+                    /**/
+                    List<Property> properties = _entity.getRoot().getPropertiesList();
+                    for (Property property : properties) {
+                        if (isTreeOverlayProperty(property)) {
+                            return List.of(_entity);
+                        }
+                    }
                 }
             } else {
                 Map<String, Entity> map = _entity.getOverlayEntitiesMap();
+                if (isTableOverlayEntity() || isDetailOverlayEntity()) {
+                    map.put(_entity.getRoot().getName(), _entity);
+                }
                 List<? extends DisplayField> rootMasterHeadingFields = getRootMasterHeadingFields();
                 if (_master != null && rootMasterHeadingFields != null) {
                     Property property;
@@ -751,6 +763,74 @@ public abstract class Display extends AbstractArtifact implements Comparable<Dis
         return new ArrayList<>();
     }
     // </editor-fold>
+
+    public boolean isMasterOverlayEntity() {
+        if (_master != null) {
+            if (_master.isOverlayableEntity()) {
+                List<Property> properties = _master.getRoot().getPropertiesList();
+                for (Property property : properties) {
+                    if (isMasterOverlayProperty(property)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean isTableOverlayEntity() {
+        if (DisplayFormat.TABLE.equals(_displayFormat)) {
+            if (_entity.isOverlayableEntity()) {
+                List<Property> properties = _entity.getRoot().getPropertiesList();
+                for (Property property : properties) {
+                    if (isTableOverlayProperty(property)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean isDetailOverlayEntity() {
+        if (DisplayFormat.DETAIL.equals(_displayFormat)) {
+            if (_entity.isOverlayableEntity()) {
+                List<Property> properties = _entity.getRoot().getPropertiesList();
+                for (Property property : properties) {
+                    if (isTreeOverlayProperty(property)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean isTreeOverlayEntity() {
+        if (DisplayFormat.TREE.equals(_displayFormat)) {
+            if (_entity.isOverlayableEntity()) {
+                List<Property> properties = _entity.getRoot().getPropertiesList();
+                for (Property property : properties) {
+                    if (isTreeOverlayProperty(property)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean isMasterOverlayProperty(Property property) {
+        return property.isOverlayField() && !(property.isHeadingField());
+    }
+
+    private boolean isTableOverlayProperty(Property property) {
+        return property.isOverlayField() && !(property.isTableField() && property.getResponsivePriority() == 0);
+    }
+
+    private boolean isTreeOverlayProperty(Property property) {
+        return property.isOverlayField() && !(property.isBusinessKeyProperty() || property.isNameProperty());
+    }
 
     // <editor-fold defaultstate="collapsed" desc="predicates">
     public boolean isApplicationDefaultLocation() {

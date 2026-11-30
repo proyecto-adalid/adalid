@@ -20,6 +20,7 @@ import adalid.core.interfaces.*;
 import adalid.core.jee.JavaWebProject;
 import adalid.core.programmers.*;
 import adalid.jee2.*;
+import com.google.i18n.phonenumbers.PhoneNumberUtil;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -45,16 +46,19 @@ import meta.paquete.comun.PaqueteRegistroRecursosBasicos;
 import meta.psm.ProjectAttributeKeys;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProject {
 
-    private static final Logger logger = Logger.getLogger(Project.class);
+    private static final Logger logger = LogManager.getLogger(Project.class);
 
     private static final long globalApplicationID = 10101L;
+
+    private static final PhoneNumberUtil PHONE_UTIL = PhoneNumberUtil.getInstance();
 
     protected static final boolean TYPELESS_REALM_NAME = true;
 
@@ -113,6 +117,16 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
     protected static final String PLATAFORMA_JAVA = JAVA_PLATFORM;
 
     /**
+     * Versión de Jakarta EE
+     */
+    protected static final String JAKARTA_VERSION = "jakarta.version";
+
+    /**
+     * Versión de Jakarta EE
+     */
+    protected static final String VERSION_JAKARTA = JAKARTA_VERSION;
+
+    /**
      * Versión de Java
      */
     protected static final String JAVA_VERSION = "java.version";
@@ -136,6 +150,14 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * Adaptador de Datos predeterminado en Jaspersoft Studio
      */
     protected static final String JASPERREPORTS_DATA_ADAPTER = "jasperreports.data.adapter";
+
+    protected static final String BARCODE4J_VERSION = "net.sf.barcode4j.version";
+
+    protected static final String VERSION_BARCODE4J = BARCODE4J_VERSION;
+
+    protected static final String BATIK_BRIDGE_VERSION = "org.apache.xmlgraphics.batik-bridge.version";
+
+    protected static final String VERSION_BATIK_BRIDGE = BATIK_BRIDGE_VERSION;
 
     /**
      * quick filter snippet path
@@ -229,6 +251,8 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
     private final List<String> _predefinedHeaderBannerNames = new ArrayList<>();
 
     protected final AutoPreserve autoPreserve = new AutoPreserve();
+
+    protected final XlintSettings xlintSettings = new XlintSettings();
 
     protected final StrongPasswordValidatorRules strongPasswordValidatorRules = new StrongPasswordValidatorRules();
 
@@ -467,6 +491,16 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
     }
 
     @Override
+    protected void finalizeParsing() {
+        if (_e164RegionCode == null) {
+            logger.error("E.164 region code was not specified; call setE164RegionCode(region code) inside configureBuilder()");
+            increaseErrorCount();
+        } else {
+            logger.info("project E.164 region set to {} (country calling code +{})", _e164RegionCode, _e164CountryCallingCode);
+        }
+    }
+
+    @Override
     public boolean analyze() {
         boolean analyzed = super.analyze();
         analyzed &= analyzePackages();
@@ -501,13 +535,21 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     private String _projectFilterSnippetPath;
 
+    private String _e164RegionCode;
+
+    int _e164CountryCallingCode;
+
     private int _projectChangeForgottenPasswordTimeout = 2;
 
     private int _twoFactorVerificationTimeout = 2;
 
-    private boolean _showDeprecation, _showWarnings;
+    /* deprecated in favor of XlintSettings on 04/06/2024
+    private boolean _showDeprecation;
 
     private boolean _lintDeprecation, _lintUnchecked;
+
+    /**/
+    private boolean _showWarnings = true;
 
     private boolean _multiApplication;
 
@@ -563,6 +605,8 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     private boolean _projectChangeOwnCalendarEnabled = true;
 
+    private boolean _projectChangeOwn2FAMethodEnabled = true;
+
     private boolean _projectChangeOwnPasskeyEnabled = true;
 
     private boolean _projectPasskeyLoginEnabled = true;
@@ -591,14 +635,18 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     private boolean _clientCertificateLoggingEnabled;
 
+    private AutoComplete _loginPasswordAutoComplete = AutoComplete.CURRENT_PASSWORD;
+
     private GoogleSignInAccess _webGoogleSignIn = GoogleSignInAccess.GOOGLE_AND_LOCAL_USERS;
 
     private GoogleSignInAccess _webApiGoogleSignIn = GoogleSignInAccess.GOOGLE_AND_LOCAL_USERS;
 
+    /* until 06/09/2026
     private WebLoginAuthMethod _webAuthMethod;
 
     private WebLoginAuthMethod _webApiAuthMethod;
 
+    /**/
     private WebTokenAuthMethod _webTokenAuthMethod;
 
     private WebTokenAuthMethod _webApiTokenAuthMethod;
@@ -615,9 +663,9 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
 
     private String _webSecurityPrefix;
 
-    private boolean _authenticatedUserAutomaticRegistrationEnabled = true; // enable by default for LDAP and CIAM
+    private boolean _authenticatedUserAutomaticRegistrationEnabled = true; // enable by default for LDAP
 
-    private boolean _authenticatedUserAutomaticSynchronizationEnabled = true; // enable by default for LDAP and CIAM
+    private boolean _authenticatedUserAutomaticSynchronizationEnabled = true; // enable by default for LDAP
 
     private boolean analyzePackages() {
         boolean ok = true;
@@ -927,12 +975,38 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
         _projectFilterSnippetPath = StringUtils.trimToNull(path);
     }
 
-    public boolean isShowDeprecation() {
-        return _showDeprecation;
+    public String getE164RegionCode() {
+        return _e164RegionCode;
     }
 
-    public void setShowDeprecation(boolean show) {
-        _showDeprecation = show;
+    /**
+     * El método setE164RegionCode se utiliza para especificar la región que determina el plan nacional de numeración telefónica (E.164)
+     * predeterminado del proyecto. En otras palabras, define la región predeterminada para validar, normalizar y formatear números telefónicos
+     * internacionales y locales.
+     *
+     * @param region código de país de dos letras (ISO 3166-1 alfa-2) que represente una región telefónica válida conforme a la norma E.164.
+     */
+    public void setE164RegionCode(String region) {
+        _e164RegionCode = StringUtils.trimToEmpty(region).toUpperCase(); // using empty to avoid the error at finalizeParsing()
+        _e164CountryCallingCode = 0;
+        if (_e164RegionCode.isEmpty()) {
+            logger.error("setE164RegionCode: the region argument is null or blank");
+            increaseErrorCount();
+        } else {
+            _e164CountryCallingCode = getE164CountryCallingCode(_e164RegionCode);
+            if (_e164CountryCallingCode == 0) {
+                logger.error("setE164RegionCode: the region argument ({}) is not E.164 compliant", region);
+                increaseErrorCount();
+            }
+        }
+    }
+
+    private int getE164CountryCallingCode(String region) {
+        return PHONE_UTIL.getSupportedRegions().contains(region) ? PHONE_UTIL.getCountryCodeForRegion(region) : 0;
+    }
+
+    public XlintSettings getXlintSettings() {
+        return xlintSettings;
     }
 
     public boolean isShowWarnings() {
@@ -943,20 +1017,34 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
         _showWarnings = show;
     }
 
+    @Deprecated(since = "7.0", forRemoval = true)
+    public boolean isShowDeprecation() {
+        return xlintSettings.deprecation;
+    }
+
+    @Deprecated(since = "7.0", forRemoval = true)
+    public void setShowDeprecation(boolean show) {
+        xlintSettings.deprecation(show);
+    }
+
+    @Deprecated(since = "7.0", forRemoval = true)
     public boolean isLintDeprecation() {
-        return _lintDeprecation;
+        return xlintSettings.deprecation;
     }
 
+    @Deprecated(since = "7.0", forRemoval = true)
     public void setLintDeprecation(boolean lint) {
-        _lintDeprecation = lint;
+        xlintSettings.deprecation(lint);
     }
 
+    @Deprecated(since = "7.0", forRemoval = true)
     public boolean isLintUnchecked() {
-        return _lintUnchecked;
+        return xlintSettings.unchecked;
     }
 
+    @Deprecated(since = "7.0", forRemoval = true)
     public void setLintUnchecked(boolean lint) {
-        _lintUnchecked = lint;
+        xlintSettings.unchecked(lint);
     }
 
     /**
@@ -1217,7 +1305,7 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * @return true if Google Sign-In should be enabled; false otherwise
      */
     public boolean isGoogleSignInEnabled() {
-        return _internetAccessAllowed && _googleSignInEnabled && SecurityRealmType.JDBC.equals(getSecurityRealmType());
+        return _internetAccessAllowed && _googleSignInEnabled; // until 03/09/2026: && SecurityRealmType.JDBC.equals(getSecurityRealmType());
     }
 
     /**
@@ -1619,6 +1707,25 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
     }
 
     /**
+     * @return true if project change own 2FA Method feature should be enabled; false otherwise
+     */
+    public boolean isProjectChangeOwn2FAMethodEnabled() {
+        return _projectChangeOwn2FAMethodEnabled;
+    }
+
+    /**
+     * El método setProjectChangeOwn2FAMethodEnabled se utiliza para especificar si el proyecto generado debe tener habilitada, o no, la función de
+     * registro del método de autenticación de dos factores (2FA) del propio usuario. Esa función permite a cada usuario cambiar su método 2FA. Su
+     * valor predeterminado es true (función habilitada).
+     *
+     * @param enabled true, si el proyecto generado debe tener habilitada la función de registro del método 2FA del propio usuario; de lo contrario
+     * false.
+     */
+    public void setProjectChangeOwn2FAMethodEnabled(boolean enabled) {
+        _projectChangeOwn2FAMethodEnabled = enabled;
+    }
+
+    /**
      * @return true if project change own passkey feature should be enabled; false otherwise
      */
     public boolean isProjectChangeOwnPasskeyEnabled() {
@@ -1641,7 +1748,7 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * @return true if project login with passkey feature should be enabled; false otherwise
      */
     public boolean isProjectPasskeyLoginEnabled() {
-        return _projectPasskeyLoginEnabled && SecurityRealmType.JDBC.equals(getSecurityRealmType());
+        return _projectPasskeyLoginEnabled; // until 03/09/2026: && SecurityRealmType.JDBC.equals(getSecurityRealmType());
     }
 
     /**
@@ -1892,6 +1999,25 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
     }
 
     /**
+     * @return the login password autocomplete attribute
+     */
+    public AutoComplete getLoginPasswordAutoComplete() {
+        return _loginPasswordAutoComplete;
+    }
+
+    /**
+     * El método setLoginPasswordAutoComplete se utiliza para especificar el valor del atributo autocomplete del password en la página de login.
+     *
+     * @param autoComplete elemento de la enumeración AutoComplete. Puede ser: OFF, ON, CURRENT_PASSWORD, NEW_PASSWORD o ONE_TIME_CODE. Su valor
+     * predeterminado es CURRENT_PASSWORD.
+     */
+    public void setLoginPasswordAutoComplete(AutoComplete autoComplete) {
+        if (autoComplete != null && autoComplete != AutoComplete.UNSPECIFIED && autoComplete.isForPassword()) {
+            _loginPasswordAutoComplete = autoComplete;
+        }
+    }
+
+    /**
      * @return the Web module Google Sign-In access policy
      */
     public GoogleSignInAccess getWebGoogleSignIn() {
@@ -1938,12 +2064,6 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * @return the Web module authentication mechanism
      */
     public String getWebAuthMethod(String server) {
-        /* until 05/11/2025
-        boolean adaptado = StringUtils.equalsIgnoreCase(server, "JBoss") || StringUtils.equalsIgnoreCase(server, "WildFly");
-        WebLoginAuthMethod method = getWebAuthMethod();
-        WebLoginAuthMethod metodo = WebLoginAuthMethod.KEYCLOAK.equals(method) ? adaptado ? method : getDefaultWebAuthMethod() : method;
-        return metodo.getMethod();
-        /**/
         return getWebAuthMethod().getMethod();
     }
 
@@ -1951,8 +2071,11 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * @return the Web module authentication mechanism
      */
     public WebLoginAuthMethod getWebAuthMethod() {
+        /* until 06/09/2026
         return _webAuthMethod != null && ArrayUtils.contains(SUPPORTED_WEB_AUTH_METHODS, _webAuthMethod) ? _webAuthMethod
             : getDefaultWebAuthMethod();
+        /**/
+        return getDefaultWebAuthMethod();
     }
 
     /**
@@ -1962,8 +2085,11 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * @param method elemento de la enumeración WebAppAuthMethod que corresponde al mecanismo de autenticación del módulo Web del proyecto.
      * @see <a href="https://javaee.github.io/tutorial/security-webtier002.html#specifying-authentication-mechanisms">Authentication Mechanisms</a>
      */
+    @Deprecated(since = "7.0", forRemoval = true)
     public void setWebAuthMethod(WebLoginAuthMethod method) {
+        /* until 06/09/2026
         _webAuthMethod = method;
+        /**/
     }
 
     /**
@@ -1971,12 +2097,6 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * @return the Web module authentication mechanism
      */
     public String getWebApiAuthMethod(String server) {
-        /* until 05/11/2025
-        boolean adaptado = StringUtils.equalsIgnoreCase(server, "JBoss") || StringUtils.equalsIgnoreCase(server, "WildFly");
-        WebLoginAuthMethod method = getWebApiAuthMethod();
-        WebLoginAuthMethod metodo = WebLoginAuthMethod.KEYCLOAK.equals(method) ? adaptado ? method : getDefaultWebApiAuthMethod() : method;
-        return metodo.getMethod();
-        /**/
         return getWebApiAuthMethod().getMethod();
     }
 
@@ -1984,8 +2104,11 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * @return the Web API module authentication mechanism
      */
     public WebLoginAuthMethod getWebApiAuthMethod() {
+        /* until 06/09/2026
         return _webApiAuthMethod != null && ArrayUtils.contains(SUPPORTED_WEB_API_AUTH_METHODS, _webApiAuthMethod) ? _webApiAuthMethod
             : getDefaultWebApiAuthMethod();
+        /**/
+        return getDefaultWebApiAuthMethod();
     }
 
     /**
@@ -1995,8 +2118,11 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * @param method elemento de la enumeración WebAppAuthMethod que corresponde al mecanismo de autenticación del módulo Web API del proyecto.
      * @see <a href="https://javaee.github.io/tutorial/security-webtier002.html#specifying-authentication-mechanisms">Authentication Mechanisms</a>
      */
+    @Deprecated(since = "7.0", forRemoval = true)
     public void setWebApiAuthMethod(WebLoginAuthMethod method) {
+        /* until 06/09/2026
         _webApiAuthMethod = method;
+        /**/
     }
 
     /**
@@ -2088,7 +2214,7 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      *
      * @param securityRealmType elemento de la enumeración SecurityRealmType que corresponde al tipo de dominio de seguridad del proyecto. Especifique
      * JDBC si el controlador de seguridad del proyecto es un controlador de base de datos. Especifique LDAP si el controlador de seguridad del
-     * proyecto cumple el protocolo LDAP. Especifique CIAM si el controlador es un gestor de CIAM.
+     * proyecto cumple el protocolo LDAP.
      */
     public void setSecurityRealmType(SecurityRealmType securityRealmType) {
         _securityRealmType = securityRealmType;
@@ -2124,10 +2250,10 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * El método setRoleBasedAccessControllerName se utiliza para establecer el nombre del controlador de seguridad del proyecto. El valor
      * predeterminado de esta propiedad es el alias del proyecto.
      *
-     * @param roleBasedAccessControllerName nombre del controlador de seguridad del proyecto. Especifique LDAP o CIAM si el controlador de seguridad
-     * del proyecto es LDAP o CIAM y desea que el controlador, además de la autenticación, también controle la asignación de los roles de los
-     * usuarios; si desea que el controlador solo controle la autenticación y la aplicación controle la asignación de los roles de los usuarios,
-     * entonces especifique el alias del proyecto.
+     * @param roleBasedAccessControllerName nombre del controlador de seguridad del proyecto. Especifique LDAP si el controlador de seguridad del
+     * proyecto es LDAP y desea que el controlador, además de la autenticación, también controle la asignación de los roles de los usuarios; si desea
+     * que el controlador solo controle la autenticación y la aplicación controle la asignación de los roles de los usuarios, entonces especifique el
+     * alias del proyecto.
      */
     public void setRoleBasedAccessControllerName(String roleBasedAccessControllerName) {
         _roleBasedAccessControllerName = StrUtils.getIdentifier(roleBasedAccessControllerName);
@@ -2138,9 +2264,9 @@ public abstract class ProyectoJava1 extends ProyectoBase implements JavaWebProje
      * predeterminado de esta propiedad es el alias del proyecto.
      *
      * @param securityRealmType elemento de la enumeración SecurityRealmType que corresponde al tipo de dominio de seguridad del proyecto. Especifique
-     * LDAP o CIAM si el controlador de seguridad del proyecto es LDAP o CIAM y desea que el controlador, además de la autenticación, también controle
-     * la asignación de los roles de los usuarios; si desea que el controlador solo controle la autenticación y la aplicación controle la asignación
-     * de los roles de los usuarios, entonces especifique JDBC.
+     * LDAP si el controlador de seguridad del proyecto es LDAP y desea que el controlador, además de la autenticación, también controle la asignación
+     * de los roles de los usuarios; si desea que el controlador solo controle la autenticación y la aplicación controle la asignación de los roles de
+     * los usuarios, entonces especifique JDBC.
      */
     public void setRoleBasedAccessControllerName(SecurityRealmType securityRealmType) {
         String name = SecurityRealmType.JDBC.equals(securityRealmType) ? getAlias() : securityRealmType.name();

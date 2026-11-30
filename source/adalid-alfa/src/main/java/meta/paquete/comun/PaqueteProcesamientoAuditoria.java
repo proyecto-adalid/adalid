@@ -30,7 +30,6 @@ public class PaqueteProcesamientoAuditoria extends PaqueteProcesamientoBase {
     protected void settleAttributes() {
         super.settleAttributes();
         setAlias("RecursosAuditoria");
-//      setFragmentoCabezaBotonAgregarFavoritosEnabled(false);
         // <editor-fold defaultstate="collapsed" desc="localization of PaqueteProcesamientoAuditoria's attributes">
         setLocalizedLabel(ENGLISH, "Audit Trails Processing");
         setLocalizedLabel(SPANISH, "Procesamiento de Rastros de Auditoría");

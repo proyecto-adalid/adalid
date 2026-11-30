@@ -45,8 +45,9 @@ import java.util.Set;
 import javax.security.auth.x500.X500Principal;
 import javax.swing.JOptionPane;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
 import org.bouncycastle.asn1.ASN1Primitive;
 import org.bouncycastle.asn1.pkcs.Attribute;
@@ -92,7 +93,7 @@ public class KeyTools {
         }
     }
 
-    private static final Logger logger = Logger.getLogger(KeyTools.class);
+    private static final Logger logger = LogManager.getLogger(KeyTools.class);
 
     /**
      * Construye el TrustStore de la aplicación incluyendo la entidad certificadora (CA).

@@ -33,11 +33,9 @@ public @interface PasswordField {
      * autoComplete especifica si los campos de entrada de la propiedad o parámetro deben tener habilitado, o no, el autocompletado. Cuando el usuario
      * comienza a escribir en un campo que tiene habilitado el autocompletado, el navegador debe mostrar y permitir seleccionar alguna de las
      * contraseñas escritas anteriormente. El valor de autoComplete es uno de los elementos de la enumeración AutoComplete. Seleccione ON u OFF para
-     * habilitar o inhabilitar el autocompletado, respectivamente. Seleccione NEW_PASSWORD en lugar de ON para que, además de contraseñas escritas
-     * anteriormente, el navegador ofrezca a los usuarios contraseñas generadas automáticamente. Alternativamente, omita el atributo o seleccione
-     * UNSPECIFIED para utilizar el valor predeterminado. El valor predeterminado es OFF. El valor de este atributo también se puede especificar
-     * mediante el método setAutoComplete de la propiedad o parámetro. ADVERTENCIA: el navegador podría ignorar la opción de autocompletado dada por
-     * la aplicación.
+     * habilitar o inhabilitar el autocompletado, respectivamente. También puede seleccionar: CURRENT_PASSWORD, NEW_PASSWORD o ONE_TIME_CODE.
+     * Alternativamente, omita el elemento o seleccione UNSPECIFIED para utilizar el valor predeterminado del navegador. ADVERTENCIA: el navegador
+     * podría ignorar la opción de autocompletado dada por la aplicación.
      *
      * @return autoComplete
      */

@@ -16,14 +16,15 @@ import java.io.File;
 import java.util.Map;
 import java.util.TreeMap;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class PlatformBean {
 
-    private static final Logger logger = Logger.getLogger(PlatformBean.class);
+    private static final Logger logger = LogManager.getLogger(PlatformBean.class);
 
     // <editor-fold defaultstate="collapsed" desc="instance fields">
     private final String _name;

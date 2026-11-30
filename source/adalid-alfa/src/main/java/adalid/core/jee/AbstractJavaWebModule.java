@@ -26,14 +26,15 @@ import java.util.List;
 import java.util.Map;
 import org.apache.commons.collections.Predicate;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public abstract class AbstractJavaWebModule extends AbstractJavaModule implements JavaWebModule {
 
-    private static final Logger logger = Logger.getLogger(JavaWebModule.class);
+    private static final Logger logger = LogManager.getLogger(JavaWebModule.class);
 
 //  private static final String BY = Bundle.getString("java.web.page_name_connective");
     private static final String BY = "Por"; // part of class names, cannot be localized, must be final!
@@ -224,13 +225,13 @@ public abstract class AbstractJavaWebModule extends AbstractJavaModule implement
         if (entity.isSelectEnabled()) {
             EntityViewType entityViewType = entity.getEntityViewType();
             if (EntityViewType.INDEPENDENT.equals(entityViewType) || EntityViewType.BOTH.equals(entityViewType)) {
-                if (entity.isTableViewEnabled()) {
+                if (entity.isTableViewEnabledFor(EntityViewMode.READING)) {
                     put |= putPage(entity, DisplayMode.READING, DisplayFormat.TABLE);
                 }
-                if (entity.isDetailViewEnabled()) {
+                if (entity.isDetailViewEnabledFor(EntityViewMode.READING)) {
                     put |= putPage(entity, DisplayMode.READING, DisplayFormat.DETAIL);
                 }
-                if (entity.isTreeViewEnabled() && entity.getParentProperty() != null) {
+                if (entity.isTreeViewEnabledFor(EntityViewMode.READING) && entity.getParentProperty() != null) {
                     put |= putPage(entity, DisplayMode.READING, DisplayFormat.TREE);
                 }
             }
@@ -243,13 +244,13 @@ public abstract class AbstractJavaWebModule extends AbstractJavaModule implement
         if (entity.isInsertEnabled() || entity.isUpdateEnabled() || entity.isDeleteEnabled() || entity.isWritingPageMaster()) {
             EntityViewType entityViewType = entity.getEntityViewType();
             if (EntityViewType.INDEPENDENT.equals(entityViewType) || EntityViewType.BOTH.equals(entityViewType)) {
-                if (entity.isTableViewEnabled()) {
+                if (entity.isTableViewEnabledFor(EntityViewMode.WRITING)) {
                     put |= putPage(entity, DisplayMode.WRITING, DisplayFormat.TABLE);
                 }
-                if (entity.isDetailViewEnabled()) {
+                if (entity.isDetailViewEnabledFor(EntityViewMode.WRITING)) {
                     put |= putPage(entity, DisplayMode.WRITING, DisplayFormat.DETAIL);
                 }
-                if (entity.isTreeViewEnabled() && entity.getParentProperty() != null) {
+                if (entity.isTreeViewEnabledFor(EntityViewMode.WRITING) && entity.getParentProperty() != null) {
                     put |= putPage(entity, DisplayMode.WRITING, DisplayFormat.TREE);
                 }
             }
@@ -281,35 +282,45 @@ public abstract class AbstractJavaWebModule extends AbstractJavaModule implement
     private boolean putMasterDetailPages(Entity detail, EntityReference reference, Entity master) {
         boolean put = false;
         if (detail.isGuiCodeGenEnabled()) {
+            boolean masterReading = isAnyViewEnabledFor(master, EntityViewMode.READING);
+            boolean masterWriting = isAnyViewEnabledFor(master, EntityViewMode.WRITING);
             EntityViewType entityViewType = detail.getEntityViewType();
             if (EntityViewType.MASTER_DETAIL.equals(entityViewType) || EntityViewType.BOTH.equals(entityViewType)) {
                 if (reference.isOneToOne() && reference.isOneToOneDetailView()) {
-                    if (detail.isSelectEnabled()) {
-                        put |= putPage(detail, reference, master, DisplayMode.READING, DisplayFormat.DETAIL);
+                    if (masterReading) {
+                        if (detail.isSelectEnabled()) {
+                            put |= putPage(detail, reference, master, DisplayMode.READING, DisplayFormat.DETAIL);
+                        }
                     }
-                    if (detail.isInsertEnabled() || detail.isUpdateEnabled() || detail.isDeleteEnabled()) {
-                        put |= putPage(detail, reference, master, DisplayMode.WRITING, DisplayFormat.DETAIL);
+                    if (masterWriting) {
+                        if (detail.isInsertEnabled() || detail.isUpdateEnabled() || detail.isDeleteEnabled()) {
+                            put |= putPage(detail, reference, master, DisplayMode.WRITING, DisplayFormat.DETAIL);
+                        }
                     }
                 }
                 if (reference.isManyToOne()) {
                     MasterDetailView masterDetailView = reference.getMasterDetailView();
-                    if (detail.isSelectEnabled()) {
-                        switch (masterDetailView) {
-                            case TABLE ->
-                                put |= putPage(detail, reference, master, DisplayMode.READING, DisplayFormat.TABLE);
-                            case TABLE_AND_DETAIL -> {
-                                put |= putPage(detail, reference, master, DisplayMode.READING, DisplayFormat.TABLE);
-                                put |= putPage(detail, reference, master, DisplayMode.READING, DisplayFormat.DETAIL);
+                    if (masterReading) {
+                        if (detail.isSelectEnabled()) {
+                            switch (masterDetailView) {
+                                case TABLE ->
+                                    put |= putPage(detail, reference, master, DisplayMode.READING, DisplayFormat.TABLE);
+                                case TABLE_AND_DETAIL -> {
+                                    put |= putPage(detail, reference, master, DisplayMode.READING, DisplayFormat.TABLE);
+                                    put |= putPage(detail, reference, master, DisplayMode.READING, DisplayFormat.DETAIL);
+                                }
                             }
                         }
                     }
-                    if (detail.isInsertEnabled() || detail.isUpdateEnabled() || detail.isDeleteEnabled()) {
-                        switch (masterDetailView) {
-                            case TABLE ->
-                                put |= putPage(detail, reference, master, DisplayMode.WRITING, DisplayFormat.TABLE);
-                            case TABLE_AND_DETAIL -> {
-                                put |= putPage(detail, reference, master, DisplayMode.WRITING, DisplayFormat.TABLE);
-                                put |= putPage(detail, reference, master, DisplayMode.WRITING, DisplayFormat.DETAIL);
+                    if (masterWriting) {
+                        if (detail.isInsertEnabled() || detail.isUpdateEnabled() || detail.isDeleteEnabled()) {
+                            switch (masterDetailView) {
+                                case TABLE ->
+                                    put |= putPage(detail, reference, master, DisplayMode.WRITING, DisplayFormat.TABLE);
+                                case TABLE_AND_DETAIL -> {
+                                    put |= putPage(detail, reference, master, DisplayMode.WRITING, DisplayFormat.TABLE);
+                                    put |= putPage(detail, reference, master, DisplayMode.WRITING, DisplayFormat.DETAIL);
+                                }
                             }
                         }
                     }
@@ -317,6 +328,12 @@ public abstract class AbstractJavaWebModule extends AbstractJavaModule implement
             }
         }
         return put;
+    }
+
+    private boolean isAnyViewEnabledFor(Entity entity, EntityViewMode mode) {
+        return entity.isTableViewEnabledFor(mode)
+            || entity.isDetailViewEnabledFor(mode)
+            || entity.isTreeViewEnabledFor(mode);
     }
 
     private boolean putPage(Entity entity, DisplayMode mode, DisplayFormat format) {

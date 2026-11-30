@@ -16,7 +16,8 @@ import adalid.util.*;
 import adalid.util.sql.*;
 import meta.proyecto.comun.EntidadesComunes;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * SQLMerger2nd genera los archivos utilizados por el método para la actualización incremental de la base de datos. Para obtener información sobre
@@ -34,16 +35,16 @@ import org.apache.log4j.Logger;
  * <p>
  * meta.util.SQLMerger2nd.args=postgresql, localhost, 5432, postgres, postgres, jee2ap101, public, second, , , , ,
  * <p>
- * O, para Oracle XE:
+ * O, para Oracle XE o FREE:
  * <p>
- * meta.util.SQLMerger2nd.args=oracle, localhost, 1521, JEE2AP112, oracle, XE, jee2ap112, jee2ap112_2nd, , , JEE2AP112_2ND, oracle,
+ * meta.util.SQLMerger2nd.args=oracle, localhost, 1521, JEE2AP112, oracle, XE o FREE, jee2ap112, jee2ap112_2nd, , , JEE2AP112_2ND, oracle,
  * <p>
  * Alternativamente, si se utiliza más de un manejador de base de datos con frecuencia, podría escribir una propiedad para cada manejador, de la
  * siguiente manera:
  * <p>
  * adalid.util.sql.SqlMerger2nd.postgresql.args=localhost, 5432, postgres, postgres, jee2ap101, public, second, , , , ,
  * <p>
- * adalid.util.sql.SqlMerger2nd.oracle.args=localhost, 1521, JEE2AP112, oracle, XE, jee2ap112, jee2ap112_2nd, , , JEE2AP112_2ND, oracle,
+ * adalid.util.sql.SqlMerger2nd.oracle.args=localhost, 1521, JEE2AP112, oracle, XE o FREE, jee2ap112, jee2ap112_2nd, , , JEE2AP112_2ND, oracle,
  * <p>
  * En este caso, se le pedirá que elija el manejador en tiempo de ejecución para determinar la lista de argumentos a utilizar.
  * <p>
@@ -55,7 +56,7 @@ import org.apache.log4j.Logger;
  */
 public class SQLMerger2nd extends Utility {
 
-    private static final Logger logger = Logger.getLogger(SqlMerger2nd.class);
+    private static final Logger logger = LogManager.getLogger(SqlMerger2nd.class);
 
     private static String _projectAlias;
 

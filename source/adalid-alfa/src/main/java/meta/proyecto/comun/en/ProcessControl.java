@@ -24,7 +24,7 @@ public class ProcessControl extends Project {
     protected void settleAttributes() {
         super.settleAttributes();
         setImmutableModule(true);
-        // <editor-fold defaultstate="collapsed" desc="localization of ControlProcesos's attributes">
+        // <editor-fold defaultstate="collapsed" desc="localization of ProcessControl's attributes">
         setLocalizedLabel(ENGLISH, "Process Control");
         setLocalizedLabel(SPANISH, "Control de Procesos");
 //      setLocalizedShortDescription(ENGLISH, "Process Control Module");

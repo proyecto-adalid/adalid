@@ -104,7 +104,7 @@ public class RolAplicacion extends AbstractPersistentEntity {
     protected void settleAttributes() {
         super.settleAttributes();
 //      setSchema(ProyectoBase.getEsquemaEntidadesComunes());
-        // <editor-fold defaultstate="collapsed" desc="localization of RolPagina's attributes">
+        // <editor-fold defaultstate="collapsed" desc="localization of RolAplicacion's attributes">
         /**/
         setLocalizedLabel(ENGLISH, "role/application dissociation");
         setLocalizedLabel(SPANISH, "disociación Rol/Aplicación");
@@ -144,7 +144,7 @@ public class RolAplicacion extends AbstractPersistentEntity {
         simple.setDefaultValue(false);
         simple.setInitialValue(false);
         /**/
-        // <editor-fold defaultstate="collapsed" desc="localization of RolPagina's properties">
+        // <editor-fold defaultstate="collapsed" desc="localization of RolAplicacion's properties">
         /**/
         rol.setLocalizedLabel(ENGLISH, "role");
         rol.setLocalizedLabel(SPANISH, "rol");

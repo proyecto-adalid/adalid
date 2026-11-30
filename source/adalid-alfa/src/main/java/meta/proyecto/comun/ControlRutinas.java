@@ -13,12 +13,19 @@
 package meta.proyecto.comun;
 
 import adalid.core.*;
-import meta.entidad.comun.operacion.compleja.PasoRutina;
-import meta.entidad.comun.operacion.compleja.RutinaUsuario;
-import meta.entidad.comun.operacion.compleja.VariableRutina;
-import meta.paquete.comun.PaqueteConsultaControlRutinas;
-import meta.paquete.comun.PaqueteProcesamientoControlRutinas;
-import meta.paquete.comun.PaqueteRegistroControlRutinas;
+import meta.entidad.comun.configuracion.rutinas.PasoRutina;
+import meta.entidad.comun.configuracion.rutinas.RutinaAplicacion;
+import meta.entidad.comun.configuracion.rutinas.RutinaUsuario;
+import meta.entidad.comun.configuracion.rutinas.VariableRutina;
+import meta.entidad.comun.operacion.rutinas.EjecucionPasoRutina;
+import meta.entidad.comun.operacion.rutinas.EjecucionRutinaUsuario;
+import meta.entidad.comun.operacion.rutinas.EjecucionVariableRutina;
+import meta.paquete.comun.PaqueteConsultaControlRutinas1;
+import meta.paquete.comun.PaqueteConsultaControlRutinas2;
+import meta.paquete.comun.PaqueteProcesamientoControlRutinas1;
+import meta.paquete.comun.PaqueteProcesamientoControlRutinas2;
+import meta.paquete.comun.PaqueteRegistroControlRutinas1;
+import meta.paquete.comun.PaqueteRegistroControlRutinas2;
 
 /**
  * @author Jorge Campins
@@ -30,30 +37,39 @@ public class ControlRutinas extends Project {
         super.settleAttributes();
         setImmutableModule(true);
         // <editor-fold defaultstate="collapsed" desc="localization of ControlRutinas's attributes">
-        setLocalizedLabel(ENGLISH, "Routine Control");
-        setLocalizedLabel(SPANISH, "Control de Rutinas");
-//      setLocalizedShortDescription(ENGLISH, "Routine Control Module");
-//      setLocalizedShortDescription(SPANISH, "Módulo de Control de Rutinas");
-        setLocalizedDescription(ENGLISH, "Routine Control Module");
-        setLocalizedDescription(SPANISH, "Módulo de Control de Rutinas");
+        setLocalizedLabel(ENGLISH, "User Routines");
+        setLocalizedLabel(SPANISH, "Rutinas de Usuario");
+        setLocalizedShortDescription(ENGLISH, "User Routines Module");
+        setLocalizedShortDescription(SPANISH, "Módulo de Rutinas de Usuario");
+        setLocalizedDescription(ENGLISH, "User Routines Module");
+        setLocalizedDescription(SPANISH, "Módulo de Rutinas de Usuario");
         // </editor-fold>
     }
 
-    @Override
-    public boolean isMenuModule() {
-        return super.isMenuModule() && !TLC.getProject().getUserFlows().isEmpty();
-    }
+    protected EjecucionRutinaUsuario x010;
 
-    protected RutinaUsuario x010;
+    protected EjecucionPasoRutina x01010;
 
-    protected VariableRutina x01010;
+    protected EjecucionVariableRutina x01020;
 
-    protected PasoRutina x01020;
+    protected RutinaUsuario y010;
 
-    protected PaqueteConsultaControlRutinas consulta;
+    protected PasoRutina y01010;
 
-    protected PaqueteProcesamientoControlRutinas procesamiento;
+    protected VariableRutina y01020;
 
-    protected PaqueteRegistroControlRutinas registro;
+    protected RutinaAplicacion y01030;
+
+    protected PaqueteConsultaControlRutinas1 consulta1;
+
+    protected PaqueteConsultaControlRutinas2 consulta2;
+
+    protected PaqueteProcesamientoControlRutinas1 procesamiento1;
+
+    protected PaqueteProcesamientoControlRutinas2 procesamiento2;
+
+    protected PaqueteRegistroControlRutinas1 registro1;
+
+    protected PaqueteRegistroControlRutinas2 registro2;
 
 }

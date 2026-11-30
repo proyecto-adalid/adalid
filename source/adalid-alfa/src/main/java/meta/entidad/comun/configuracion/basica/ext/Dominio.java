@@ -23,12 +23,12 @@ import meta.entidad.comun.configuracion.basica.TipoDominio;
  */
 @EntityClass(catalog = Kleenean.TRUE, independent = Kleenean.TRUE, resourceType = ResourceType.CONFIGURATION, resourceGender = ResourceGender.MASCULINE)
 @EntityCodeGen(bws = Kleenean.FALSE, fws = Kleenean.FALSE)
-@EntitySelectOperation(enabled = Kleenean.TRUE, access = OperationAccess.PUBLIC)
+@EntitySelectOperation(enabled = Kleenean.TRUE, access = OperationAccess.PUBLIC, onload = SelectOnloadOption.EXECUTE, rowsLimit = 500)
 @EntityInsertOperation(enabled = Kleenean.FALSE)
 @EntityUpdateOperation(enabled = Kleenean.FALSE)
 @EntityDeleteOperation(enabled = Kleenean.FALSE)
-@EntityTableView(enabled = Kleenean.FALSE)
-@EntityDetailView(enabled = Kleenean.FALSE)
+@EntityTableView(enabled = Kleenean.TRUE, responsiveMode = TableResponsiveMode.PRIORITY, quickFilter = Kleenean.TRUE)
+@EntityDetailView(enabled = Kleenean.TRUE)
 @EntityTreeView(enabled = Kleenean.FALSE)
 @EntityConsoleView(enabled = Kleenean.FALSE)
 public class Dominio extends meta.entidad.comun.configuracion.basica.Dominio {
@@ -48,13 +48,13 @@ public class Dominio extends meta.entidad.comun.configuracion.basica.Dominio {
     @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.CASCADE)
     @ManyToOne(navigability = Navigability.UNIDIRECTIONAL, view = MasterDetailView.NONE)
     @ColumnField(nullable = Kleenean.FALSE)
-    @PropertyField(search = Kleenean.TRUE, overlay = Kleenean.TRUE)
+    @PropertyField(search = Kleenean.TRUE, responsivePriority = 6)
     public TipoDominio tipoDominio;
 
     @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
     @ManyToOne(navigability = Navigability.UNIDIRECTIONAL, view = MasterDetailView.NONE)
     @ColumnField(nullable = Kleenean.FALSE)
-    @PropertyField(search = Kleenean.TRUE, overlay = Kleenean.TRUE)
+    @PropertyField(search = Kleenean.TRUE, responsivePriority = 5, overlay = Kleenean.TRUE)
     public ClaseRecurso claseRecurso;
 
     @ColumnField(calculable = Kleenean.TRUE)

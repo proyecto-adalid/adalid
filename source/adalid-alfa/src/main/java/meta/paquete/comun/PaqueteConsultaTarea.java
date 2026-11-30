@@ -28,7 +28,7 @@ public class PaqueteConsultaTarea extends PaqueteConsultaBase {
     protected void settleAttributes() {
         super.settleAttributes();
         setAlias("RecursosBasicosTarea");
-        setFragmentoCabezaBotonAbrirTareasEnabled(false);
+//      setFragmentoCabezaBotonAbrirTareasEnabled(false);
         setFragmentoCabezaBotonAgregarFavoritosEnabled(false);
         setFragmentoCabezaBotonCambiarPasswordEnabled(false);
         // <editor-fold defaultstate="collapsed" desc="localization of PaqueteConsultaTarea's attributes">

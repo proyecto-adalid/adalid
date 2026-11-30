@@ -668,7 +668,7 @@ public class TareaUsuario extends AbstractPersistentEntity {
         cancelada.setLocalizedCollectionShortLabel(ENGLISH, "Cancelled tasks");
         cancelada.setLocalizedCollectionShortLabel(SPANISH, "Tareas canceladas");
         cancelada.setLocalizedDescription(ENGLISH, "the task was cancelled; this state is not reached as a consequence of an error; "
-            + "a task can be canceled by an authorized user or automatically by the system, "
+            + "a task can be cancelled by an authorized user or automatically by the system, "
             + "if the resource is deleted or modified in such a way that this task should no longer be executed");
         cancelada.setLocalizedDescription(SPANISH, "la tarea fue cancelada; este estado no se alcanza como consecuencia de un error; "
             + "una tarea puede ser cancelada por un usuario autorizado o automáticamente por el sistema, "
@@ -798,6 +798,8 @@ public class TareaUsuario extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "notify users");
             setLocalizedLabel(SPANISH, "notificar usuarios");
+            setLocalizedActionLabel(ENGLISH, "send task notifications to users");
+            setLocalizedActionLabel(SPANISH, "enviar notificaciones de tareas a los usuarios");
             /**/
             setLocalizedDescription(ENGLISH, "send task notifications to corresponding users");
             setLocalizedDescription(SPANISH, "enviar notificaciones de tareas a los usuarios correspondientes");
@@ -1056,7 +1058,7 @@ public class TareaUsuario extends AbstractPersistentEntity {
             super.settleAttributes();
             // <editor-fold defaultstate="collapsed" desc="localization of Ejecutar's attributes">
             /**/
-            setLocalizedLabel(ENGLISH, "cancel");
+            setLocalizedLabel(ENGLISH, "execute");
             setLocalizedLabel(SPANISH, "ejecutar");
             /**/
             // </editor-fold>

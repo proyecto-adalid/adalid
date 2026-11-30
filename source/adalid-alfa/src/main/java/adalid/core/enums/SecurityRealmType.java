@@ -20,6 +20,6 @@ public enum SecurityRealmType {
     /**
      * Java Database Connectivity (JDBC), Lightweight Directory Access Protocol (LDAP), Customer (or consumer) Identity and Access Management (CIAM)
      */
-    JDBC, LDAP, CIAM
+    JDBC, LDAP/*, CIAM*/
 
 }

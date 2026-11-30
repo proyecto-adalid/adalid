@@ -12,14 +12,24 @@
  */
 package meta.proyecto.comun.help.en;
 
-import static adalid.commons.util.MarkupUtils.*;
+import adalid.jee2.help.AbstractHelpProvider;
 
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
-public class Auditoria {
+@Deprecated(since = "7.0", forRemoval = false)
+public class Auditoria extends AbstractHelpProvider {
+
+    private static final Auditoria instance = new Auditoria();
 
     public static String getHelpText() {
+        return instance.getHelpPageText();
+    }
+
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
+    @Override
+    public String getLegacyText() {
         String str = ""
             + "The Audit module keeps a record of the execution of all functions, processes and reports of the application and of all "
             + "the files uploaded to the server. "
@@ -36,8 +46,8 @@ public class Auditoria {
             + "Access to audit logs is personalized and, at the same time, segmented by performing user. "
             + "This means that unless you receive another authorization, you will only be able to see the audit trails of yourself and your supervisees. "
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

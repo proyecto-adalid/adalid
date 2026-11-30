@@ -120,6 +120,8 @@ import meta.entidad.comun.operacion.basica.FiltroFuncionPar;
 import meta.entidad.comun.operacion.basica.FormatoPaginaInforme;
 import meta.entidad.comun.operacion.basica.OperadorCom;
 import meta.entidad.comun.operacion.basica.PaginaUsuario;
+import meta.entidad.comun.operacion.basica.PorUltimaVez;
+import meta.entidad.comun.operacion.basica.RecursoUsuario;
 import meta.entidad.comun.operacion.basica.RecursoValor;
 import meta.entidad.comun.operacion.basica.TareaUsuario;
 import meta.entidad.comun.operacion.basica.TareaUsuarioCorreo;
@@ -241,8 +243,6 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
 
     protected AccesoAnomalo AccesoAnomalo;
 
-    protected AtributoAplicacionAjustable AtributoAplicacionAjustable;
-
     protected AccionArchivoCargado AccionArchivoCargado;
 
     protected AmbientePrueba AmbientePrueba;
@@ -253,16 +253,16 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
 
     protected AtributoAplicacion AtributoAplicacion;
 
+    protected AtributoAplicacionAjustable AtributoAplicacionAjustable;
+
     protected CampoValorTemporal CampoValorTemporal;
 
     protected CasoPrueba CasoPrueba;
 
-    protected ClaseJava ClaseJava;
-
     protected ClaseFabricador ClaseFabricador;
 
-//  protected ClienteServicioWeb ClienteServicioWeb;
-//
+    protected ClaseJava ClaseJava;
+
     protected ClaseRecurso ClaseRecurso;
 
     protected ColumnasOcultas ColumnasOcultas;
@@ -272,6 +272,8 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
     protected CondicionTarea CondicionTarea;
 
     protected ConjuntoSegmento ConjuntoSegmento;
+
+    protected DialogoDinamicoRemoto DialogoDinamicoRemoto;
 
     protected DocumentoPrueba DocumentoPrueba;
 
@@ -286,8 +288,6 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
     protected DocumentoPruebaX5 DocumentoPruebaX5;
 
     protected DocumentoPruebaX6 DocumentoPruebaX6;
-
-    protected DialogoDinamicoRemoto DialogoDinamicoRemoto;
 
     protected Dominio Dominio;
 
@@ -321,10 +321,6 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
 
     protected ModuloAplicacion ModuloAplicacion;
 
-//  protected NivelOpcionMenu NivelOpcionMenu;
-//
-//  protected OpcionMenu OpcionMenu;
-//
     protected OperadorCom OperadorCom;
 
     protected Pagina Pagina;
@@ -338,6 +334,8 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
     protected PaquetePrueba PaquetePrueba;
 
     protected Parametro Parametro;
+
+    protected PorUltimaVez PorUltimaVez;
 
     protected ParametroLineaPrueba ParametroLineaPrueba;
 
@@ -360,6 +358,8 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
     protected RastroProceso RastroProceso;
 
     protected RastroProcesoNativo RastroProcesoNativo;
+
+    protected RecursoUsuario RecursoUsuario;
 
     protected RecursoValor RecursoValor;
 
@@ -425,9 +425,9 @@ public class EntidadesComunes extends Project implements SpecialEntityPack {
 
     protected TipoPiezaPrueba TipoPiezaPrueba;
 
-    protected TipoRastroFun TipoRastroFun;
-
     protected TipoRastroAuditoria TipoRastroAuditoria;
+
+    protected TipoRastroFun TipoRastroFun;
 
     protected TipoRecurso TipoRecurso;
 

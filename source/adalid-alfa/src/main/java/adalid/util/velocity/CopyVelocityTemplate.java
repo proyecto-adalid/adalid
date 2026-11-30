@@ -24,7 +24,8 @@ import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * CopyVelocityTemplate copia plantillas Velocity de Adalid al directorio de plantillas personalizadas del proyecto meta.
@@ -45,7 +46,7 @@ import org.apache.log4j.Logger;
  */
 public class CopyVelocityTemplate extends Utility {
 
-    private static final Logger logger = Logger.getLogger(CopyVelocityTemplate.class);
+    private static final Logger logger = LogManager.getLogger(CopyVelocityTemplate.class);
 
     public static void copy() {
         String workspaceFolder = FilUtils.getWorkspaceFolderPath();

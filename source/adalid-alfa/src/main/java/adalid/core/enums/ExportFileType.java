@@ -17,6 +17,6 @@ package adalid.core.enums;
  */
 public enum ExportFileType {
 
-    CSV, TSV;
+    CSV, TSV, JSON;
 
 }

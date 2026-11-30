@@ -28,7 +28,7 @@ public class PaqueteProcesamientoTarea extends PaqueteProcesamientoBase {
     protected void settleAttributes() {
         super.settleAttributes();
         setAlias("RecursosBasicosTarea");
-        setFragmentoCabezaBotonAbrirTareasEnabled(false);
+//      setFragmentoCabezaBotonAbrirTareasEnabled(false);
         setFragmentoCabezaBotonAgregarFavoritosEnabled(false);
         setFragmentoCabezaBotonCambiarPasswordEnabled(false);
         // <editor-fold defaultstate="collapsed" desc="localization of PaqueteProcesamientoTarea's attributes">

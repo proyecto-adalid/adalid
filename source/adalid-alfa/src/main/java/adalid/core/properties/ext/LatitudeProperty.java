@@ -1,0 +1,42 @@
+/*
+ * Copyright 2017 Jorge Campins y David Uzcategui
+ *
+ * Este archivo forma parte de Adalid.
+ *
+ * Adalid es software libre; usted puede redistribuirlo y/o modificarlo bajo los terminos de la
+ * licencia "GNU General Public License" publicada por la Fundacion "Free Software Foundation".
+ * Adalid se distribuye con la esperanza de que pueda ser util, pero SIN NINGUNA GARANTIA; sin
+ * siquiera las garantias implicitas de COMERCIALIZACION e IDONEIDAD PARA UN PROPOSITO PARTICULAR.
+ *
+ * Para mas detalles vea la licencia "GNU General Public License" en http://www.gnu.org/licenses
+ */
+package adalid.core.properties.ext;
+
+import adalid.core.properties.BigDecimalProperty;
+
+/**
+ * @author Jorge Campins
+ */
+public class LatitudeProperty extends BigDecimalProperty {
+
+    {
+        /**/
+        setMaxValue(90);
+        setMinValue(-90);
+        setPrecision(18);
+        setScale(15);
+        /**/
+        setLocalizedDescription(ENGLISH, ""
+            + "this is a geographic latitude in decimal degrees; "
+            + "its value must be in the range from -90 to 90; "
+            + "for example: 10.498430406747026"
+            + "");
+        setLocalizedDescription(SPANISH, ""
+            + "esta es una latitud geográfica expresada en grados decimales; "
+            + "su valor debe estar en el rango de -90 a 90; "
+            + "por ejemplo: 10.498430406747026"
+            + "");
+        /**/
+    }
+
+}

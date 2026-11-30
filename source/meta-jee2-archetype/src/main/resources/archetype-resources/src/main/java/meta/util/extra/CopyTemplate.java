@@ -26,7 +26,7 @@ import adalid.util.velocity.CopyVelocityTemplate;
  * personalizar una plantilla que se encuentra en {@code source${backslash}development${backslash}resources${backslash}velocity${backslash}templates${backslash}database${backslash}postgresql}, esta utilidad la
  * copiará al subdirectorio correspondiente en {@code resources${backslash}velocity${backslash}templates${backslash}database${backslash}postgresql} del proyecto meta.
  *
- * @author ADALID meta-jee2-archetype, version 6.4.0
+ * @author ADALID meta-jee2-archetype, version 7.0.0
  */
 public class CopyTemplate extends CopyVelocityTemplate {
 

@@ -70,7 +70,7 @@ public class ReanudarImportacionArchivoCSV extends ProcessOperation {
         super.settleExpressions();
         /**/
         check101 = archivo.condicion.isIn(archivo.condicion.EJECUTADO_CON_ERRORES, archivo.condicion.EJECUCION_CANCELADA);
-        check101.setLocalizedErrorMessage(ENGLISH, "file condition is neither \"Finished with errors\" nor \"Execution canceled\"");
+        check101.setLocalizedErrorMessage(ENGLISH, "file condition is neither \"Finished with errors\" nor \"Execution cancelled\"");
         check101.setLocalizedErrorMessage(SPANISH, "la condición del archivo no es \"Ejecutado con errores\" ni \"Ejecución cancelada\"");
         /**/
     }

@@ -19,7 +19,8 @@ import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -43,7 +44,7 @@ public class Bundle {
         new SpanishLinguist()
     };
 
-    private static final Logger logger = Logger.getLogger(Bundle.class);
+    private static final Logger logger = LogManager.getLogger(Bundle.class);
 
     private static final String BASE_NAME = Bundle.class.getName();
 

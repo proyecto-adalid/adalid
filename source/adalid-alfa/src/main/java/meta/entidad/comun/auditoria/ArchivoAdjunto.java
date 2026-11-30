@@ -131,7 +131,7 @@ public class ArchivoAdjunto extends AbstractPersistentEntity {
     public StringProperty tipoContenido;
 
     @ColumnField(nullable = Kleenean.TRUE)
-    @PropertyField(table = Kleenean.FALSE)
+    @PropertyField(table = Kleenean.FALSE, overlay = Kleenean.TRUE)
     @StringField(maxLength = 100)
     public StringProperty conjuntoCaracteres;
 
@@ -251,8 +251,8 @@ public class ArchivoAdjunto extends AbstractPersistentEntity {
         tipoContenido.setLocalizedLabel(ENGLISH, "content type");
         tipoContenido.setLocalizedLabel(SPANISH, "tipo contenido");
         /**/
-        conjuntoCaracteres.setLocalizedDescription(ENGLISH, "character set used for file encoding; only applies to text files");
-        conjuntoCaracteres.setLocalizedDescription(SPANISH, "conjunto de caracteres utilizado para la codificación del archivo; solo aplica a archivos de texto");
+        conjuntoCaracteres.setLocalizedDescription(ENGLISH, "character set used to encode the file; applies only to text files");
+        conjuntoCaracteres.setLocalizedDescription(SPANISH, "conjunto de caracteres utilizado para codificar el archivo; aplica solo a archivos de texto");
         conjuntoCaracteres.setLocalizedLabel(ENGLISH, "character set");
         conjuntoCaracteres.setLocalizedLabel(SPANISH, "conjunto de caracteres");
         /**/
@@ -336,6 +336,8 @@ public class ArchivoAdjunto extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "delete the file from the web server");
             setLocalizedLabel(SPANISH, "eliminar el archivo del servidor web");
+            setLocalizedActionLabel(ENGLISH, "delete the file from the web server");
+            setLocalizedActionLabel(SPANISH, "eliminar el archivo del servidor web");
             /**/
             setLocalizedDescription(ENGLISH, "delete the file only from the web server's file system; "
                 + "if the file is stored in the database, "
@@ -391,6 +393,8 @@ public class ArchivoAdjunto extends AbstractPersistentEntity {
             // <editor-fold defaultstate="collapsed" desc="localization of RestaurarArchivoServidorWeb's attributes">
             setLocalizedLabel(ENGLISH, "restore the file on the web server");
             setLocalizedLabel(SPANISH, "restaurar el archivo del servidor web");
+            setLocalizedActionLabel(ENGLISH, "restore the file to the web server");
+            setLocalizedActionLabel(SPANISH, "restaurar el archivo en el servidor web");
             setLocalizedDescription(ENGLISH, "restore the file on the web server's file system using the file stored in the database");
             setLocalizedDescription(SPANISH, "restaurar el archivo al sistema de archivos del servidor web con el contenido del archivo almacenado en la base de datos");
             setLocalizedSuccessMessage(ENGLISH, "the file was restored to the web server's file system");
@@ -438,6 +442,8 @@ public class ArchivoAdjunto extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "completely delete the file");
             setLocalizedLabel(SPANISH, "eliminar totalmente el archivo");
+            setLocalizedActionLabel(ENGLISH, "completely delete the attached file");
+            setLocalizedActionLabel(SPANISH, "eliminar totalmente el archivo adjunto");
             /**/
             setLocalizedDescription(ENGLISH, "delete the file from both the web server's file system and the database;"
                 + "after completely deleting the file, it can no longer be restored");

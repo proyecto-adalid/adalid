@@ -14,7 +14,8 @@ package adalid.commons.util;
 
 import java.io.PrintStream;
 import java.nio.charset.Charset;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -23,7 +24,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
  */
 public class SysUtils {
 
-    private static final Logger logger = Logger.getLogger(SysUtils.class);
+    private static final Logger logger = LogManager.getLogger(SysUtils.class);
 
     public static void setOut() {
         setOut(UTF_8);

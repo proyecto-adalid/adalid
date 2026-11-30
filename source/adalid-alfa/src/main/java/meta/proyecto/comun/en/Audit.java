@@ -33,13 +33,30 @@ public class Audit extends Project {
     protected void settleAttributes() {
         super.settleAttributes();
         setImmutableModule(true);
-        // <editor-fold defaultstate="collapsed" desc="localization of Auditoria's attributes">
+        // <editor-fold defaultstate="collapsed" desc="localization of Audit's attributes">
         setLocalizedLabel(ENGLISH, "Audit");
         setLocalizedLabel(SPANISH, "Auditoría");
-//      setLocalizedShortDescription(ENGLISH, "Audit Module");
-//      setLocalizedShortDescription(SPANISH, "Módulo de Auditoría");
+        /* until 10/11/2026
+        setLocalizedShortDescription(ENGLISH, "Audit Module");
+        setLocalizedShortDescription(SPANISH, "Módulo de Auditoría");
+        /**/
+        setLocalizedShortDescription(ENGLISH, """
+                                              The Audit module maintains a centralized historical record of the execution of all application \
+                                              functions, processes, and reports, as well as uploaded files, with access personalized and \
+                                              segmented by performing user and supervision. \
+                                              """);
+        setLocalizedShortDescription(SPANISH, """
+                                              El módulo de Auditoría mantiene un registro histórico centralizado de la ejecución de todas las \
+                                              funciones, procesos e informes de la aplicación y de los archivos cargados al servidor, con acceso \
+                                              personalizado y segmentado por ejecutante y supervisión. \
+                                              """);
+        /* until 10/11/2026
         setLocalizedDescription(ENGLISH, meta.proyecto.comun.help.en.Auditoria.getHelpText());
         setLocalizedDescription(SPANISH, meta.proyecto.comun.help.es.Auditoria.getHelpText());
+        /**/
+        setLocalizedDescription(ENGLISH, ResourceReader.readHtml("meta/proyecto/comun/help/en/Auditoria", this));
+        setLocalizedDescription(SPANISH, ResourceReader.readHtml("meta/proyecto/comun/help/es/Auditoria", this));
+        /**/
         // </editor-fold>
     }
 

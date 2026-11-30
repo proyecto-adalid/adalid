@@ -12,14 +12,24 @@
  */
 package meta.proyecto.comun.help.en;
 
-import static adalid.commons.util.MarkupUtils.*;
+import adalid.jee2.help.AbstractHelpProvider;
 
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
-public class ControlAcceso {
+@Deprecated(since = "7.0", forRemoval = false)
+public class ControlAcceso extends AbstractHelpProvider {
+
+    private static final ControlAcceso instance = new ControlAcceso();
 
     public static String getHelpText() {
+        return instance.getHelpPageText();
+    }
+
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
+    @Override
+    public String getLegacyText() {
         String str = ""
             + "The access control module allows you to establish the permissions of each user to execute the functions of the application. "
             + "The access control module is based on the access control model by roles, where functions (operations) and "
@@ -62,8 +72,8 @@ public class ControlAcceso {
                 "User Groups"
             )
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

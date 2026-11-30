@@ -122,6 +122,8 @@ public class UsuarioSegmento extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "add user segment");
             setLocalizedLabel(SPANISH, "agregar segmento de usuario");
+            setLocalizedActionLabel(ENGLISH, "assign segment to the user");
+            setLocalizedActionLabel(SPANISH, "asignar segmento al usuario");
             /**/
             setLocalizedSuccessMessage(ENGLISH, "a user/segment association was successfully added");
             setLocalizedSuccessMessage(SPANISH, "una asociación usuario/segmento se agregó con éxito");
@@ -170,6 +172,8 @@ public class UsuarioSegmento extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "delete all user segments");
             setLocalizedLabel(SPANISH, "eliminar todos los segmentos del usuario");
+            setLocalizedActionLabel(ENGLISH, "delete all user segments");
+            setLocalizedActionLabel(SPANISH, "eliminar todos los segmentos del usuario");
             /**/
             setLocalizedSuccessMessage(ENGLISH, "all user's user/segment associations were removed");
             setLocalizedSuccessMessage(SPANISH, "todas las asociaciones usuario/segmento del usuario fueron eliminadas");
@@ -204,11 +208,13 @@ public class UsuarioSegmento extends AbstractPersistentEntity {
             super.settleAttributes();
             // <editor-fold defaultstate="collapsed" desc="localization of Remover's attributes">
             /**/
-            setLocalizedLabel(ENGLISH, "delete all user and set segments");
-            setLocalizedLabel(SPANISH, "eliminar todos los segmentos del usuario y conjunto");
+            setLocalizedLabel(ENGLISH, "delete all user segments in the set");
+            setLocalizedLabel(SPANISH, "eliminar todos los segmentos del usuario en el conjunto");
+            setLocalizedActionLabel(ENGLISH, "delete all user segments in the set");
+            setLocalizedActionLabel(SPANISH, "eliminar todos los segmentos del usuario en el conjunto");
             /**/
-            setLocalizedSuccessMessage(ENGLISH, "all user and set segments were removed");
-            setLocalizedSuccessMessage(SPANISH, "todos los segmentos del usuario y conjunto fueron eliminados");
+            setLocalizedSuccessMessage(ENGLISH, "all user segments in the set were removed");
+            setLocalizedSuccessMessage(SPANISH, "todos los segmentos del usuario en el conjunto fueron eliminados");
             /**/
             // </editor-fold>
         }

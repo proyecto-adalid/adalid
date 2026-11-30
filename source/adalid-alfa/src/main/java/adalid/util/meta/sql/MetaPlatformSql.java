@@ -32,8 +32,9 @@ import org.apache.commons.collections.ExtendedProperties;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.apache.velocity.VelocityContext;
 
 /**
@@ -142,7 +143,7 @@ public class MetaPlatformSql {
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="static final fields">
-    private static final Logger logger = Logger.getLogger(MetaPlatformSql.class);
+    private static final Logger logger = LogManager.getLogger(MetaPlatformSql.class);
 
     private static final String FILE_RESOURCE_LOADER_PATH = "file.resource.loader.path";
 

@@ -17,14 +17,15 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class SqlRow extends SqlArtifact {
 
-    private static final Logger logger = Logger.getLogger(SqlRow.class);
+    private static final Logger logger = LogManager.getLogger(SqlRow.class);
 
     // <editor-fold defaultstate="collapsed" desc="instance fields">
     private final SqlTable _table;

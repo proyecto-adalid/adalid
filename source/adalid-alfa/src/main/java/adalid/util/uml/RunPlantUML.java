@@ -30,7 +30,8 @@ import org.apache.commons.io.filefilter.FileFilterUtils;
 import org.apache.commons.io.filefilter.IOFileFilter;
 import org.apache.commons.io.filefilter.RegexFileFilter;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -38,7 +39,7 @@ import org.apache.log4j.Logger;
 public class RunPlantUML extends Utility {
 
     // <editor-fold defaultstate="collapsed" desc="static fields">
-    private static final Logger logger = Logger.getLogger(RunPlantUML.class);
+    private static final Logger logger = LogManager.getLogger(RunPlantUML.class);
 
     private static final String B = "^";
 

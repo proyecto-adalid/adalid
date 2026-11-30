@@ -12,6 +12,7 @@
  */
 package adalid.core.properties.ext;
 
+import adalid.core.enums.Kleenean;
 import adalid.core.properties.StringProperty;
 
 /**
@@ -42,6 +43,7 @@ public class CloakedStringProperty extends StringProperty {
 //      setImmutableField(false);
 //      setSerializableField(false);
 //      setSerializableIUID(false);
+        setSpeakable(Kleenean.FALSE);
         /**/
     }
 

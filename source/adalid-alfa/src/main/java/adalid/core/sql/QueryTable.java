@@ -371,9 +371,6 @@ public class QueryTable {
         if (rightColumn == null) {
             return;
         }
-//      if (rightEntity.isAbstractClass()) {
-//          return;
-//      }
         QueryJoinOp operator = queryJoinOp(leftColumn);
         QueryTable rightTable = new QueryTable(rightEntity, maxDepth, null, depth + 1,
             this, joinedEntity, joiningEntity);

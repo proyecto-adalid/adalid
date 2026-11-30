@@ -12,8 +12,8 @@
  */
 package adalid.commons.util;
 
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -38,7 +38,7 @@ public class LogUtils {
     }
 
     public static boolean fair(Logger logger, Level level) {
-        return logger != null && fair(level) && logger.isEnabledFor(level);
+        return logger != null && fair(level) && logger.isEnabled(level);
     }
 
     public static boolean foul(Logger logger, Level level) {
@@ -48,13 +48,13 @@ public class LogUtils {
     public static Level maximum(Level level1, Level level2) {
         Level l1 = coalesce(level1, Level.ALL);
         Level l2 = coalesce(level2, Level.ALL);
-        return l1.isGreaterOrEqual(l2) ? l1 : l2;
+        return l1.isMoreSpecificThan(l2) ? l1 : l2;
     }
 
     public static Level minimum(Level level1, Level level2) {
         Level l1 = coalesce(level1, Level.OFF);
         Level l2 = coalesce(level2, Level.OFF);
-        return l1.isGreaterOrEqual(l2) ? l2 : l1;
+        return l1.isMoreSpecificThan(l2) ? l2 : l1;
     }
 
 }

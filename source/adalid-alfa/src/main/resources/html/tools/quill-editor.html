@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Quill Editor</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"/>
+        <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                margin: 24px auto;
+                min-width: 960px;
+                max-width: 960px;
+                padding: 0 16px;
+                background: #f7f9fa;
+                color: #333;
+            }
+            .fa {
+                font-family: "FontAwesome" !important;
+            }
+            .header {
+                margin-bottom: 12px;
+            }
+            .header h2 {
+                color: #0066cc;
+                margin-top: 0;
+                margin-bottom: 12px;
+            }
+            .file-bar {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                margin-bottom: 10px;
+            }
+            .file-bar button {
+                padding: 6px 14px;
+                font-weight: 600;
+                border: 1px solid #0052a3;
+                background: #0066cc;
+                color: #fff;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            .file-bar button.sec {
+                background: #fff;
+                color: #333;
+                border-color: #ccc;
+            }
+            .status {
+                font-size: 0.85rem;
+                color: #666;
+                margin-left: 8px;
+            }
+            /* Quill Snow Toolbar & Container Styling */
+            .ql-snow .ql-icon {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                color: #444;
+            }
+            .ql-snow .ql-icon:hover {
+                color: #0066cc;
+            }
+            .ql-toolbar.ql-snow {
+                background: #fff;
+                border: 1px solid #ccc;
+                border-radius: 4px 4px 0 0;
+            }
+            .ql-container.ql-snow {
+                background: #fff;
+                border: 1px solid #ccc;
+                border-top: none;
+                border-radius: 0 0 4px 4px;
+                font-family: inherit;
+                font-size: 1rem;
+                height: auto;
+            }
+            .ql-editor {
+                height: auto;
+                line-height: 1.6;
+                min-height: 480px;
+                max-height: 480px;
+                overflow-y: auto;
+            }
+            /* Disc list bullets for standard ul li */
+            .ql-snow .ql-editor ul li {
+                list-style-type: disc;
+                padding-left: 0.25rem;
+            }
+            /* Header Picker Customization: display "Paragraph" instead of "Normal" to avoid confusion with Font Size */
+            .ql-snow .ql-picker.ql-header {
+                width: 96px;
+            }
+            .ql-snow .ql-picker.ql-header .ql-picker-label::before,
+            .ql-snow .ql-picker.ql-header .ql-picker-item::before {
+                content: 'Paragraph' !important;
+            }
+            .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="1"]::before,
+            .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="1"]::before {
+                content: 'Heading 1' !important;
+            }
+            .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before,
+            .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before {
+                content: 'Heading 2' !important;
+            }
+            .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before,
+            .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before {
+                content: 'Heading 3' !important;
+            }
+            .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="4"]::before,
+            .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="4"]::before {
+                content: 'Heading 4' !important;
+            }
+            .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="5"]::before,
+            .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="5"]::before {
+                content: 'Heading 5' !important;
+            }
+            .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="6"]::before,
+            .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="6"]::before {
+                content: 'Heading 6' !important;
+            }
+            #badBrowser {
+                display: none;
+                background: #fff3cd;
+                color: #856404;
+                border: 1px solid #ffeeba;
+                border-left: 5px solid #ffc107;
+                padding: 12px 16px;
+                margin-bottom: 12px;
+                border-radius: 4px;
+                font-size: 1rem;
+                line-height: 1.4;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <h2>Quill Rich Text Editor for Desktop Browsers</h2>
+            <div id="badBrowser">
+                <b>&#9888; Warning: File System Access API is not supported in this browser.</b>
+                Direct in-place file saving and folder memory are disabled.
+                Saving will fall back to browser file downloads.
+                For seamless, in-place disk overwrites with <code>Ctrl+S</code>,
+                switch to <b>Google Chrome</b> or any other Chromium-based desktop browser.
+            </div>
+            <div class="file-bar">
+                <input type="file" id="picker" accept=".html" style="display:none">
+                <button type="button" class="sec" onclick="newDoc()">New</button>
+                <button type="button" class="sec" onclick="openDoc()">Open</button>
+                <button type="button" class="sec" id="reopenBtn" onclick="reopenLastDoc()" style="display:none"></button>
+                <button type="button" onclick="saveDoc()">Save</button>
+                <button type="button" class="sec" id="saveAsBtn" onclick="saveDocAs()">Save As...</button>
+                <span class="status" id="status">untitled.html</span>
+            </div>
+        </div>
+        <div id="editor"></div>
+        <script>
+            const DEFAULT_NAME = 'untitled.html';
+            const picker = document.getElementById('picker');
+            const statusLbl = document.getElementById('status');
+            const reopenBtn = document.getElementById('reopenBtn');
+            const saveAsBtn = document.getElementById('saveAsBtn');
+            let currentName = DEFAULT_NAME;
+            let fileHandle = null;
+            let cachedLastHandle = null;
+            if (!('showOpenFilePicker' in window && 'showSaveFilePicker' in window)) {
+                const badBrowser = document.getElementById('badBrowser');
+                if (badBrowser) {
+                    badBrowser.style.display = 'block';
+                }
+                if (saveAsBtn) {
+                    saveAsBtn.style.display = 'none';
+                }
+            }
+            // Register Font Awesome Icon Embed Blot
+            const Embed = Quill.import('blots/embed');
+            const Delta = Quill.import('delta');
+            class IconBlot extends Embed {
+                static blotName = 'icon';
+                static tagName = 'i';
+                static create(value) {
+                    const node = super.create();
+                    node.setAttribute('class', value || 'fa');
+                    return node;
+                }
+                static value(node) {
+                    return node.getAttribute('class');
+                }
+            }
+            Quill.register(IconBlot, true);
+            // Register Custom Link Blot to allow relative URLs, in-page anchors, and template expressions (${...}, #{...})
+            const Link = Quill.import('formats/link');
+            class CustomLink extends Link {
+                static sanitize(url) {
+                    if (!url) {
+                        return 'about:blank';
+                    }
+                    const trimmed = url.trim();
+                    if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.includes('${') || trimmed.includes('#{')) {
+                        return trimmed;
+                    }
+                    return super.sanitize(url);
+                }
+                static create(value) {
+                    const node = super.create(value);
+                    node.setAttribute('href', this.sanitize(value));
+                    if (value && (value.startsWith('/') || value.startsWith('#') || value.includes('${') || value.includes('#{'))) {
+                        node.removeAttribute('target');
+                        node.removeAttribute('rel');
+                    }
+                    return node;
+                }
+            }
+            Quill.register(CustomLink, true);
+            // Initialize Quill 2.0.3 with the full Snow toolbar matching PrimeFaces 15
+            const quill = new Quill('#editor', {
+                theme: 'snow',
+                modules: {
+                    toolbar: {
+                        container: [
+                            [{'font': []}, {'size': []}, {'header': [false, 1, 2, 3, 4, 5, 6]}],
+                            [
+                                'bold', 'italic', 'underline', 'strike',
+                                {'color': []}, {'background': []},
+                                {'script': 'sub'}, {'script': 'super'},
+                                {'list': 'ordered'}, {'list': 'bullet'},
+                                {'indent': '-1'}, {'indent': '+1'},
+                                {'align': []},
+                                'blockquote', 'code-block',
+                                'link', 'image', 'video', 'icon'
+                            ],
+                            ['clean']
+                        ],
+                        handlers: {
+                            'icon': function () {
+                                const iconClass = prompt('Enter Font Awesome class (e.g. "fa fa-home"):');
+                                if (iconClass && iconClass.trim()) {
+                                    const range = quill.getSelection(true);
+                                    quill.insertEmbed(range.index, 'icon', iconClass.trim(), 'user');
+                                    quill.setSelection(range.index + 1);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Set icon and tooltip for the custom icon toolbar button
+            const iconBtn = document.querySelector('.ql-icon');
+            if (iconBtn) {
+                iconBtn.innerHTML = '<i class="fa fa-font-awesome" style="font-size:15px;"></i>';
+                iconBtn.title = 'Insert Font Awesome Icon';
+            }
+            // Matcher for Font Awesome icons to prevent Quill treating <i> as empty italic
+            quill.clipboard.addMatcher('i', (node, delta) => {
+                if (node.className && node.className.includes('fa')) {
+                    return new Delta().insert({icon: node.className});
+                }
+                return delta;
+            });
+            // --- IndexedDB Persistence for Last File Handle ---
+            function openDB() {
+                return new Promise((resolve) => {
+                    if (!window.indexedDB)
+                        return resolve(null);
+                    const req = indexedDB.open('AdalidQuillEditorDB', 1);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains('handles')) {
+                            db.createObjectStore('handles');
+                        }
+                    };
+                    req.onsuccess = (e) => resolve(e.target.result);
+                    req.onerror = () => resolve(null);
+                });
+            }
+            async function saveLastHandle(handle) {
+                if (!handle)
+                    return;
+                cachedLastHandle = handle;
+                if (reopenBtn) {
+                    reopenBtn.textContent = 'Reopen ' + handle.name;
+                    reopenBtn.style.display = 'inline-block';
+                }
+                const db = await openDB();
+                if (!db)
+                    return;
+                try {
+                    const tx = db.transaction('handles', 'readwrite');
+                    tx.objectStore('handles').put(handle, 'lastFileHandle');
+                } catch (e) {
+                    console.warn('Error saving handle to IndexedDB:', e);
+                }
+            }
+            async function getLastHandle() {
+                const db = await openDB();
+                if (!db)
+                    return null;
+                return new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction('handles', 'readonly');
+                        const getReq = tx.objectStore('handles').get('lastFileHandle');
+                        getReq.onsuccess = () => resolve(getReq.result || null);
+                        getReq.onerror = () => resolve(null);
+                    } catch (e) {
+                        resolve(null);
+                    }
+                });
+            }
+            async function initLastHandle() {
+                cachedLastHandle = await getLastHandle();
+                if (cachedLastHandle && reopenBtn) {
+                    reopenBtn.textContent = 'Reopen ' + cachedLastHandle.name;
+                    reopenBtn.style.display = 'inline-block';
+                }
+            }
+            initLastHandle();
+            function setEditorContent(html) {
+                if (!html || html.trim() === '') {
+                    quill.setText('');
+                } else {
+                    const delta = quill.clipboard.convert({html: html});
+                    quill.setContents(delta, 'silent');
+                }
+            }
+            // THIS FUNCTION SHALL BE REVISED WHEN UPGRADING TO PRIMEFACES 16
+            function getCleanContent() {
+                let clean = quill.root.innerHTML.trim();
+                if (clean === '<p><br></p>') {
+                    return '';
+                }
+                clean = clean.replace(/<i([^>]*)>[\s\uFEFF]*(?:<span[^>]*><\/span>)?[\s\uFEFF]*<\/i>/gi, '<i$1></i>');
+                return clean;
+            }
+            async function reopenLastDoc() {
+                if (!cachedLastHandle)
+                    return;
+                try {
+                    const opts = {mode: 'readwrite'};
+                    if (await cachedLastHandle.queryPermission(opts) !== 'granted') {
+                        const perm = await cachedLastHandle.requestPermission(opts);
+                        if (perm !== 'granted')
+                            return;
+                    }
+                    fileHandle = cachedLastHandle;
+                    saveLastHandle(fileHandle);
+                    const file = await fileHandle.getFile();
+                    currentName = file.name;
+                    statusLbl.textContent = file.name;
+                    const text = await file.text();
+                    setEditorContent(text);
+                    quill.focus();
+                } catch (err) {
+                    console.warn('Reopen error:', err);
+                    if (reopenBtn)
+                        reopenBtn.style.display = 'none';
+                }
+            }
+            function newDoc() {
+                quill.setText('');
+                currentName = DEFAULT_NAME;
+                fileHandle = null;
+                statusLbl.textContent = DEFAULT_NAME;
+                quill.focus();
+            }
+            async function openDoc() {
+                if ('showOpenFilePicker' in window) {
+                    try {
+                        const pickerOptions = {
+                            types: [{
+                                    description: 'HTML Files (*.html)',
+                                    accept: {'text/html': ['.html']}
+                                }],
+                            excludeAcceptAllOption: true,
+                            multiple: false
+                        };
+                        const startHandle = fileHandle || cachedLastHandle || await getLastHandle();
+                        if (startHandle) {
+                            pickerOptions.startIn = startHandle;
+                        }
+                        const [handle] = await window.showOpenFilePicker(pickerOptions);
+                        fileHandle = handle;
+                        saveLastHandle(fileHandle);
+                        const file = await fileHandle.getFile();
+                        currentName = file.name;
+                        statusLbl.textContent = file.name;
+                        const text = await file.text();
+                        setEditorContent(text);
+                        quill.focus();
+                    } catch (err) {
+                        if (err.name !== 'AbortError') {
+                            console.error('File open error:', err);
+                        }
+                    }
+                } else {
+                    picker.value = '';
+                    picker.click();
+                }
+            }
+            picker.onchange = function (e) {
+                const file = e.target.files[0];
+                if (!file)
+                    return;
+                fileHandle = null;
+                currentName = file.name;
+                statusLbl.textContent = file.name;
+                const reader = new FileReader();
+                reader.onload = function (evt) {
+                    setEditorContent(evt.target.result);
+                    quill.focus();
+                };
+                reader.readAsText(file);
+            };
+            async function saveDoc() {
+                if (fileHandle && 'createWritable' in fileHandle) {
+                    try {
+                        const clean = getCleanContent();
+                        const writable = await fileHandle.createWritable();
+                        await writable.write(new TextEncoder().encode(clean));
+                        await writable.close();
+                        saveLastHandle(fileHandle);
+                        const orig = fileHandle.name;
+                        statusLbl.textContent = orig + ' (Saved)';
+                        setTimeout(() => {
+                            if (statusLbl.textContent === orig + ' (Saved)') {
+                                statusLbl.textContent = orig;
+                            }
+                        }, 2000);
+                        return;
+                    } catch (err) {
+                        console.error('In-place save error, falling back:', err);
+                    }
+                }
+                await saveDocAs();
+            }
+            async function saveDocAs() {
+                const clean = getCleanContent();
+                if ('showSaveFilePicker' in window) {
+                    try {
+                        const pickerOptions = {
+                            suggestedName: currentName,
+                            types: [{
+                                    description: 'HTML Files (*.html)',
+                                    accept: {'text/html': ['.html']}
+                                }],
+                            excludeAcceptAllOption: true
+                        };
+                        const startHandle = fileHandle || cachedLastHandle || await getLastHandle();
+                        if (startHandle) {
+                            pickerOptions.startIn = startHandle;
+                        }
+                        const handle = await window.showSaveFilePicker(pickerOptions);
+                        fileHandle = handle;
+                        saveLastHandle(fileHandle);
+                        currentName = handle.name;
+                        const writable = await fileHandle.createWritable();
+                        await writable.write(new TextEncoder().encode(clean));
+                        await writable.close();
+                        statusLbl.textContent = handle.name + ' (Saved)';
+                        setTimeout(() => {
+                            if (statusLbl.textContent === handle.name + ' (Saved)') {
+                                statusLbl.textContent = handle.name;
+                            }
+                        }, 2000);
+                        return;
+                    } catch (err) {
+                        if (err.name === 'AbortError')
+                            return;
+                        console.error('Save As error:', err);
+                    }
+                }
+                // Fallback to Blob download (e.g. Firefox)
+                const blob = new Blob([clean], {type: 'text/html;charset=utf-8'});
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = currentName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+                statusLbl.textContent = currentName + ' (Downloaded)';
+                setTimeout(() => {
+                    if (statusLbl.textContent === currentName + ' (Downloaded)') {
+                        statusLbl.textContent = currentName;
+                    }
+                }, 2000);
+            }
+            document.addEventListener('keydown', function (e) {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                    e.preventDefault();
+                    if (e.shiftKey) {
+                        saveDocAs();
+                    } else {
+                        saveDoc();
+                    }
+                }
+            });
+        </script>
+    </body>
+</html>

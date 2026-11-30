@@ -26,13 +26,30 @@ public class TaskControl extends Project {
     protected void settleAttributes() {
         super.settleAttributes();
         setImmutableModule(true);
-        // <editor-fold defaultstate="collapsed" desc="localization of ControlTareas's attributes">
+        // <editor-fold defaultstate="collapsed" desc="localization of TaskControl's attributes">
         setLocalizedLabel(ENGLISH, "Task Control");
         setLocalizedLabel(SPANISH, "Control de Tareas");
-//      setLocalizedShortDescription(ENGLISH, "Task Control Module");
-//      setLocalizedShortDescription(SPANISH, "Módulo de Control de Tareas");
+        /* until 10/11/2026
+        setLocalizedShortDescription(ENGLISH, "Task Control Module");
+        setLocalizedShortDescription(SPANISH, "Módulo de Control de Tareas");
+        /**/
+        setLocalizedShortDescription(ENGLISH, """
+                                              The Task Control module manages pending activities that each user must perform, evaluating \
+                                              constraints, states, and triggers to automatically notify responsible users when entities reach \
+                                              specific states in their workflows. \
+                                              """);
+        setLocalizedShortDescription(SPANISH, """
+                                              El módulo de Control de Tareas gestiona las actividades pendientes que cada usuario debe realizar, \
+                                              evaluando restricciones, estados y disparadores para notificar automáticamente a los usuarios \
+                                              responsables cuando las entidades alcanzan estados específicos en sus flujos de trabajo. \
+                                              """);
+        /* until 10/11/2026
         setLocalizedDescription(ENGLISH, meta.proyecto.comun.help.en.ControlTareas.getHelpText());
         setLocalizedDescription(SPANISH, meta.proyecto.comun.help.es.ControlTareas.getHelpText());
+        /**/
+        setLocalizedDescription(ENGLISH, ResourceReader.readHtml("meta/proyecto/comun/help/en/ControlTareas", this));
+        setLocalizedDescription(SPANISH, ResourceReader.readHtml("meta/proyecto/comun/help/es/ControlTareas", this));
+        /**/
         // </editor-fold>
     }
 

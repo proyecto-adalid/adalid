@@ -85,27 +85,27 @@ public class EscenarioPrueba extends PersistentEntityBase {
     public StringProperty descripcion;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty comentarios;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty precondiciones;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty validaciones;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty acciones;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty poscondiciones;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty invariantes;
 
     @PropertyField(create = Kleenean.TRUE)
@@ -113,7 +113,7 @@ public class EscenarioPrueba extends PersistentEntityBase {
     public StringProperty pseudocodigo;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty resultados;
 
     @ColumnField(nullable = Kleenean.FALSE)
@@ -193,15 +193,15 @@ public class EscenarioPrueba extends PersistentEntityBase {
         linkForeignOwnerProperty(caso.propietario);
     }
 
-    Key key1;
+    protected Key uk_escenario_prueba_0001;
 
     @Override
     protected void settleKeys() {
         super.settleKeys();
-        key1.newKeyField(caso, numero, id);
-        key1.setUnique(true);
+        uk_escenario_prueba_0001.setUnique(true);
+        uk_escenario_prueba_0001.newKeyField(caso, numero, id);
         /**/
-        setOrderBy(key1);
+        setOrderBy(uk_escenario_prueba_0001);
         /**/
     }
 

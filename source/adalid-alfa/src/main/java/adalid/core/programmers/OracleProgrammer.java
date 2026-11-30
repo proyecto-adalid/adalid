@@ -30,14 +30,15 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class OracleProgrammer extends AbstractSqlProgrammer {
 
-    private static final Logger logger = Logger.getLogger(OracleProgrammer.class);
+    private static final Logger logger = LogManager.getLogger(OracleProgrammer.class);
 
     private static final String ORACLE_VERSION = "oracle.version";
 
@@ -67,14 +68,16 @@ public class OracleProgrammer extends AbstractSqlProgrammer {
         };
     }
 
+    // Oracle introduced native BOOLEAN data types for table columns starting in Oracle 23c/23ai.
+    // The SQL engine and the PL/SQL engine and they have slightly different rules, but both accept X = TRUE and X = FALSE
     @Override
     protected String primitiveIsTruePattern() {
-        return ARG0 + " = 'true'";
+        return ARG0 + " = true";
     }
 
     @Override
     protected String primitiveIsFalsePattern() {
-        return ARG0 + " = 'false'";
+        return ARG0 + " = false";
     }
     // </editor-fold>
 
@@ -101,6 +104,7 @@ public class OracleProgrammer extends AbstractSqlProgrammer {
     // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="keywords">
+    /* Oracle introduced native BOOLEAN data types for table columns starting in Oracle 23c/23ai.
     @Override
     protected String getTrue() {
         return "'true'";
@@ -111,6 +115,7 @@ public class OracleProgrammer extends AbstractSqlProgrammer {
         return "'false'";
     }
 
+    /**/
     @Override
     protected String getCurrentDate() {
         return "current_date";
@@ -195,9 +200,15 @@ public class OracleProgrammer extends AbstractSqlProgrammer {
     // <editor-fold defaultstate="collapsed" desc="Java/SQL types">
     protected static final String BINARY = "blob";
 
+    /* Oracle introduced native BOOLEAN data types for table columns starting in Oracle 23c/23ai.
     protected static final String BOOLEANX = "varchar2";
 
     protected static final String BOOLEAN = BOOLEANX + "(5)";
+
+    /**/
+    protected static final String BOOLEANX = "boolean";
+
+    protected static final String BOOLEAN = BOOLEANX;
 
     protected static final String CHARX = NATIONAL_CHARACTER_SET ? "nchar" : "char";
 
@@ -950,6 +961,10 @@ public class OracleProgrammer extends AbstractSqlProgrammer {
             case CAPITALIZE -> {
                 arg1 = StrUtils.discloseSqlExpression(arg1);
                 pattern = "initcap({0})";
+            }
+            case CAPITALIZE_NAME -> {
+                arg1 = StrUtils.discloseSqlExpression(arg1);
+                pattern = "util_capitalize_name({0})";
             }
             case UNCAPITALIZE -> {
                 arg1 = StrUtils.discloseSqlExpression(arg1);

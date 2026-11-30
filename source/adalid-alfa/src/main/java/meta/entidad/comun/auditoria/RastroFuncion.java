@@ -84,7 +84,7 @@ public class RastroFuncion extends AbstractPersistentEntity {
 
     @ColumnField(nullable = Kleenean.TRUE)
     @PropertyField(table = Kleenean.FALSE, hiddenWhenNull = Kleenean.TRUE)
-    @StringField(maxLength = Constants.DEFAULT_URL_PROPERTY_MAX_LENGTH)
+    @StringField(maxLength = Project.URL_PROPERTY_MAX_LENGTH)
     public StringProperty localizador;
 
 //  20171213: remove foreign-key referring to Funcion
@@ -729,7 +729,7 @@ public class RastroFuncion extends AbstractPersistentEntity {
 
     protected ExportarArchivoRastrosPorFuncion archivoRastrosPorFuncion;
 
-    @ExportOperationClass(viewField = "rastrosPorFuncion")
+    @ExportOperationClass(viewField = "rastrosPorFuncion", fileTypes = {ExportFileType.CSV, ExportFileType.JSON})
     @OperationClass(access = OperationAccess.RESTRICTED)
     public class ExportarArchivoRastrosPorFuncion extends ExportOperation {
 
@@ -739,6 +739,8 @@ public class RastroFuncion extends AbstractPersistentEntity {
             // <editor-fold defaultstate="collapsed" desc="localization of ExportarArchivoRastros's attributes">
             setLocalizedLabel(ENGLISH, "export function trails file per function");
             setLocalizedLabel(SPANISH, "exportar archivo de rastros de función por función");
+            setLocalizedActionLabel(ENGLISH, "export trail file per function");
+            setLocalizedActionLabel(SPANISH, "exportar archivo de rastros por función");
             setLocalizedShortLabel(ENGLISH, "function trails file per function");
             setLocalizedShortLabel(SPANISH, "archivo de rastros de función por función");
             setLocalizedCollectionLabel(ENGLISH, "Function Audit Trails per Function");
@@ -807,6 +809,8 @@ public class RastroFuncion extends AbstractPersistentEntity {
             // <editor-fold defaultstate="collapsed" desc="localization of EmitirInformeRastros's attributes">
             setLocalizedLabel(ENGLISH, "issue function trails report per function");
             setLocalizedLabel(SPANISH, "emitir informe de rastros de función por función");
+            setLocalizedActionLabel(ENGLISH, "issue trail report per function");
+            setLocalizedActionLabel(SPANISH, "emitir informe de rastros por función");
             setLocalizedShortLabel(ENGLISH, "function trails report per function");
             setLocalizedShortLabel(SPANISH, "informe de rastros de función por función");
             setLocalizedCollectionLabel(ENGLISH, "Function Audit Trails per Function");
@@ -892,7 +896,7 @@ public class RastroFuncion extends AbstractPersistentEntity {
 
     protected ExportarArchivoRastrosPorUsuario archivoRastrosPorUsuario;
 
-    @ExportOperationClass(viewField = "rastrosPorUsuario")
+    @ExportOperationClass(viewField = "rastrosPorUsuario", fileTypes = {ExportFileType.CSV, ExportFileType.JSON})
     @OperationClass(access = OperationAccess.RESTRICTED)
     public class ExportarArchivoRastrosPorUsuario extends ExportOperation {
 
@@ -902,6 +906,8 @@ public class RastroFuncion extends AbstractPersistentEntity {
             // <editor-fold defaultstate="collapsed" desc="localization of ExportarArchivoRastros's attributes">
             setLocalizedLabel(ENGLISH, "export function trails file per user");
             setLocalizedLabel(SPANISH, "exportar archivo de rastros de función por usuario");
+            setLocalizedActionLabel(ENGLISH, "export function trail file per user");
+            setLocalizedActionLabel(SPANISH, "exportar archivo de rastros de función por usuario");
             setLocalizedShortLabel(ENGLISH, "function trails file per user");
             setLocalizedShortLabel(SPANISH, "archivo de rastros de función por usuario");
             setLocalizedCollectionLabel(ENGLISH, "Function Audit Trails per User");
@@ -970,6 +976,8 @@ public class RastroFuncion extends AbstractPersistentEntity {
             // <editor-fold defaultstate="collapsed" desc="localization of EmitirInformeRastros's attributes">
             setLocalizedLabel(ENGLISH, "issue function trails report per user");
             setLocalizedLabel(SPANISH, "emitir informe de rastros de función por usuario");
+            setLocalizedActionLabel(ENGLISH, "issue function trail report per user");
+            setLocalizedActionLabel(SPANISH, "emitir informe de rastros de función por usuario");
             setLocalizedShortLabel(ENGLISH, "function trails report per user");
             setLocalizedShortLabel(SPANISH, "informe de rastros de función por usuario");
             setLocalizedCollectionLabel(ENGLISH, "Function Audit Trails per User");
@@ -1055,7 +1063,7 @@ public class RastroFuncion extends AbstractPersistentEntity {
 
     protected ExportarArchivoRastrosPorFuncionConOrigen archivoFuncionConOrigen;
 
-    @ExportOperationClass(viewField = "rastrosPorFuncionConOrigen")
+    @ExportOperationClass(viewField = "rastrosPorFuncionConOrigen", fileTypes = {ExportFileType.CSV, ExportFileType.JSON})
     @OperationClass(access = OperationAccess.RESTRICTED)
     public class ExportarArchivoRastrosPorFuncionConOrigen extends ExportOperation {
 
@@ -1065,6 +1073,8 @@ public class RastroFuncion extends AbstractPersistentEntity {
             // <editor-fold defaultstate="collapsed" desc="localization of ExportarArchivoRastrosPorFuncionConOrigen's attributes">
             setLocalizedLabel(ENGLISH, "export function trails file per function with origin");
             setLocalizedLabel(SPANISH, "exportar archivo de rastros de función por función con origen");
+            setLocalizedActionLabel(ENGLISH, "export trail file per function with origin");
+            setLocalizedActionLabel(SPANISH, "exportar archivo de rastros por función con origen");
             setLocalizedShortLabel(ENGLISH, "function trails file with origin");
             setLocalizedShortLabel(SPANISH, "archivo de rastros de función con origen");
             setLocalizedCollectionLabel(ENGLISH, "Function Audit Trails per Function with Origin");
@@ -1127,6 +1137,8 @@ public class RastroFuncion extends AbstractPersistentEntity {
             // <editor-fold defaultstate="collapsed" desc="localization of EmitirInformeRastrosPorFuncionConOrigen's attributes">
             setLocalizedLabel(ENGLISH, "issue function trails report per function with origin");
             setLocalizedLabel(SPANISH, "emitir informe de rastros de función por función con origen");
+            setLocalizedActionLabel(ENGLISH, "issue trail report per function with origin");
+            setLocalizedActionLabel(SPANISH, "emitir informe de rastros por función con origen");
             setLocalizedShortLabel(ENGLISH, "function trails report with origin");
             setLocalizedShortLabel(SPANISH, "informe de rastros de función con origen");
             setLocalizedCollectionLabel(ENGLISH, "Function Audit Trails per Function with Origin");

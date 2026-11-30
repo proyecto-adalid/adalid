@@ -6,7 +6,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.proyecto-adalid.meta</groupId>
     <artifactId>meta-jee2-archetype</artifactId>
-    <version>6.4.0</version><!--adalid-->
+    <version>7.0.0</version><!--adalid-->
     <packaging>maven-archetype</packaging>
     <name>meta-jee2-archetype</name>
     <description>Adalid platform JEE2 meta-project archetype</description>
@@ -14,7 +14,7 @@
 
     <properties>
         <maven.build.timestamp.format>yyyyMMdd-HHmm</maven.build.timestamp.format>
-        <maven.compiler.release>17</maven.compiler.release>
+        <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.build.timestamp>${maven.build.timestamp}</project.build.timestamp>
     </properties>
@@ -46,7 +46,7 @@
             <extension>
                 <groupId>org.apache.maven.archetype</groupId>
                 <artifactId>archetype-packaging</artifactId>
-                <version>3.2.1</version><!--maven-archetype-packaging-->
+                <version>3.4.1</version><!--maven-archetype-packaging-->
             </extension>
         </extensions>
         <pluginManagement><!-- lock down plugins versions to avoid using Maven defaults (may be moved to parent pom) -->
@@ -57,7 +57,7 @@
                 </plugin>
                 <plugin>
                     <artifactId>maven-archetype-plugin</artifactId>
-                    <version>3.4.0</version><!--maven-archetype-plugin-->
+                    <version>3.4.1</version><!--maven-archetype-plugin-->
                     <configuration>
                         <!-- needed to include .gitignore -->
                         <useDefaultExcludes>false</useDefaultExcludes>
@@ -65,7 +65,7 @@
                 </plugin>
                 <plugin>
                     <artifactId>maven-resources-plugin</artifactId>
-                    <version>3.3.1</version><!--maven-resources-plugin-->
+                    <version>3.5.0</version><!--maven-resources-plugin-->
                     <configuration>
                         <!-- needed to include .gitignore -->
                         <addDefaultExcludes>false</addDefaultExcludes>
@@ -76,12 +76,8 @@
                     <version>3.1.4</version><!--maven-install-plugin-->
                 </plugin>
                 <plugin>
-                    <artifactId>maven-deploy-plugin</artifactId>
-                    <version>3.1.4</version><!--maven-deploy-plugin-->
-                </plugin>
-                <plugin>
                     <artifactId>maven-jar-plugin</artifactId>
-                    <version>3.4.2</version><!--maven-jar-plugin-->
+                    <version>3.5.0</version><!--maven-jar-plugin-->
                 </plugin>
             </plugins>
         </pluginManagement>
@@ -95,7 +91,7 @@
                     <plugin>
                         <groupId>org.sonatype.central</groupId>
                         <artifactId>central-publishing-maven-plugin</artifactId>
-                        <version>0.8.0</version>
+                        <version>0.11.0</version>
                         <extensions>true</extensions>
                         <configuration>
                             <publishingServerId>central</publishingServerId>
@@ -141,9 +137,9 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-javadoc-plugin</artifactId>
-                        <version>3.11.2</version><!--maven-javadoc-plugin-->
+                        <version>3.12.0</version><!--maven-javadoc-plugin-->
                         <configuration>
-                            <source>${maven.compiler.source}</source>
+                            <source>${maven.compiler.release}</source>
                             <detectJavaApiLink>false</detectJavaApiLink>
                             <doclint>all,-missing</doclint>
                             <maxmemory>4096</maxmemory>
@@ -171,7 +167,7 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-source-plugin</artifactId>
-                        <version>3.3.1</version><!--maven-source-plugin-->
+                        <version>3.4.0</version><!--maven-source-plugin-->
                         <executions>
                             <execution>
                                 <id>attach-sources</id>

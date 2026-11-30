@@ -73,7 +73,7 @@ public class ProgramaPrueba extends PersistentEntityBase {
     public StringProperty descripcion;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty comentarios;
 
     @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)

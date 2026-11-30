@@ -17,14 +17,15 @@ import com.google.cloud.translate.TranslateOptions;
 import java.util.Locale;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class BasicTranslator {
 
-    private static final Logger logger = Logger.getLogger(BasicTranslator.class);
+    private static final Logger logger = LogManager.getLogger(BasicTranslator.class);
 
     private Translate.TranslateOption sourceLanguage, targetLanguage;
 

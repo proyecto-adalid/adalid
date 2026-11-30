@@ -17,6 +17,7 @@ import adalid.core.annotations.*;
 import adalid.core.enums.*;
 import adalid.core.expressions.*;
 import adalid.core.properties.*;
+import adalid.core.properties.ext.*;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Locale;
@@ -634,13 +635,6 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
     Property getBusinessKeyProperty();
 
     /**
-     * @return the business key type
-     */
-    /* until 21/05/2025
-    BusinessKeyType getBusinessKeyType();
-
-    /**/
-    /**
      * @return the state property
      */
     Entity getStateProperty();
@@ -739,6 +733,13 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
      * @return true if the segment property and the primary key property are the same property
      */
     boolean isSegmentEqualToPrimaryKey();
+
+    /**
+     * @return the importable entity indicator
+     */
+    default boolean isImportableEntity() {
+        return isCsvCodeGenEnabled() || isJsonCodeGenEnabled();
+    }
 
     /**
      * @return the resource yype
@@ -1009,6 +1010,12 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
     void setTableViewEnabled(boolean enabled);
 
     /**
+     * @param mode the entity view mode
+     * @return the table view enabled indicator for the specified entity view mode
+     */
+    boolean isTableViewEnabledFor(EntityViewMode mode);
+
+    /**
      * @return the table-view-with-insert-enabled indicator
      */
     boolean isTableViewWithInsertEnabled();
@@ -1069,6 +1076,12 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
     void setDetailViewEnabled(boolean enabled);
 
     /**
+     * @param mode the entity view mode
+     * @return the detail view enabled indicator for the specified entity view mode
+     */
+    boolean isDetailViewEnabledFor(EntityViewMode mode);
+
+    /**
      * @return the detail view help document
      */
     String getDetailViewHelpDocument();
@@ -1087,6 +1100,12 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
      * @param enabled the tree view enabled indicator to set
      */
     void setTreeViewEnabled(boolean enabled);
+
+    /**
+     * @param mode the entity view mode
+     * @return the tree view enabled indicator for the specified entity view mode
+     */
+    boolean isTreeViewEnabledFor(EntityViewMode mode);
 
     /**
      * @return the tree view help document
@@ -1169,9 +1188,14 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
     boolean isCsvCodeGenEnabled();
 
     /**
-     * @param enabled the import CSV files code generation enabled indicator to set
+     * @return the import JSON files code generation enabled indicator
      */
-    void setCsvCodeGenEnabled(boolean enabled);
+    boolean isJsonCodeGenEnabled();
+
+    /**
+     * @return the import ZIP files code generation enabled indicator
+     */
+    boolean isZipCodeGenEnabled();
 
     /**
      * @return the data access object code generation enabled indicator
@@ -1468,6 +1492,21 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
     void setDefaultValue(SpecialEntityValue defaultValue);
 
     /**
+     * @return the GeoJSON coordinates, an array containing longitude, latitude and elevation.
+     */
+    BigDecimalProperty[] getGeoJsonCoordinates();
+
+    /**
+     * Define las propiedades que representan las coordenadas geográficas de esta entidad. Estos valores se utilizan típicamente para mapear la
+     * ubicación del punto de la instancia, obtenida usualmente mediante la importación de un archivo GeoJSON.
+     *
+     * @param longitude propiedad que almacena la longitud geográfica
+     * @param latitude propiedad que almacena la latitud geográfica
+     * @param elevation propiedad que almacena la elevación geográfica
+     */
+    void setGeoJsonCoordinates(LongitudeProperty longitude, LatitudeProperty latitude, ElevationProperty elevation);
+
+    /**
      * @return true if the entity has at least one display
      */
     boolean isDisplayAvailable();
@@ -1546,6 +1585,58 @@ public interface Entity extends Comparable<Entity>, DataArtifact, EntityReferenc
      * @return the accesible operations overlay entities map
      */
     Map<String, Entity> getAccesibleOperationsOverlayEntitiesMap();
+
+    /**
+     * Determines whether the specified property is used directly or indirectly by any expression within this entity.
+     *
+     * @param property the property to check
+     * @return true if the property is used by any expression; false otherwise
+     */
+    boolean isUsedByExpressions(Property property);
+
+    /**
+     * Determines whether the specified property is used directly or indirectly by any expression of a specific type within this entity.
+     *
+     * @param property the property to check
+     * @param clazz the class representing the specific type of expression to check against
+     * @return true if the property is used by any expression of the specified type; false otherwise
+     */
+    boolean isUsedByExpressions(Property property, Class<? extends Expression> clazz);
+
+    /**
+     * Determines whether the specified property is unused directly or indirectly by any expression within this entity.
+     *
+     * @param property the property to check
+     * @return true if the property is unused by any expression; false otherwise
+     */
+    boolean isUnusedByExpressions(Property property);
+
+    /**
+     * Determines whether the specified property is unused directly or indirectly by any expression of a specific type within this entity.
+     *
+     * @param property the property to check
+     * @param clazz the class representing the specific type of expression to check against
+     * @return true if the property is unused by any expression of the specified type; false otherwise
+     */
+    boolean isUnusedByExpressions(Property property, Class<? extends Expression> clazz);
+
+    /**
+     * Retrieves a list of all expressions containing the specified property, directly or indirectly.
+     *
+     * @param property the property to search for within the expressions
+     * @return a list of expressions containing the property
+     */
+    List<Expression> getContainingExpressions(Property property);
+
+    /**
+     * Retrieves a list of all expressions of a specific type containing the specified property, directly or indirectly.
+     *
+     * @param <T> the specific type of expression to return
+     * @param property the property to search for within the expressions
+     * @param clazz the class representing the specific type of expression to filter by
+     * @return a list of expressions of the specified type containing the property
+     */
+    <T extends Expression> List<T> getContainingExpressions(Property property, Class<T> clazz);
 
     /**
      * @param <T> generic operation type

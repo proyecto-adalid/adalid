@@ -65,6 +65,8 @@ public class VersionAdalid extends AbstractPersistentEnumerationEntity {
 
     public Instance V6R0, V6R1, V6R2, V6R3, V6R4;
 
+    public Instance V7R0;
+
     @Override
     protected void settleAttributes() {
         super.settleAttributes();
@@ -129,6 +131,7 @@ public class VersionAdalid extends AbstractPersistentEnumerationEntity {
         V6R2.newInstanceField(codigo, "V6R2");
         V6R3.newInstanceField(codigo, "V6R3");
         V6R4.newInstanceField(codigo, "V6R4");
+        V7R0.newInstanceField(codigo, "V7R0");
     }
 
 }

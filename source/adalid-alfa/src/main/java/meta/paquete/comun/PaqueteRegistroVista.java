@@ -30,6 +30,7 @@ public class PaqueteRegistroVista extends PaqueteRegistroBase {
         setFragmentoVisorEnabled(false);
         setFragmentoCabezaBotonAbrirFavoritosEnabled(false);
         setFragmentoCabezaBotonAgregarFavoritosEnabled(false);
+        setFragmentoCabezaBotonAbrirRutinasEnabled(false);
         setFragmentoCabezaBotonAbrirTareasEnabled(false);
         setFragmentoCabezaBotonCambiarPasswordEnabled(false);
         // <editor-fold defaultstate="collapsed" desc="localization of PaqueteRegistroVista's attributes">

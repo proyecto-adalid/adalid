@@ -19,6 +19,7 @@ import meta.entidad.comun.control.acceso.ColumnasOcultas;
 import meta.entidad.comun.control.acceso.ConjuntoSegmento;
 import meta.entidad.comun.control.acceso.ElementoSegmento;
 import meta.entidad.comun.control.acceso.GrupoUsuario;
+import meta.entidad.comun.control.acceso.Metodo2fa;
 import meta.entidad.comun.control.acceso.PaginaEspecial;
 import meta.entidad.comun.control.acceso.Rol;
 import meta.entidad.comun.control.acceso.RolAplicacion;
@@ -78,6 +79,8 @@ public class PaqueteConsultaControlAcceso extends PaqueteConsultaBase {
     protected ElementoSegmento ElementoSegmento;
 
     protected GrupoUsuario GrupoUsuario;
+
+    protected Metodo2fa Metodo2fa;
 
     protected PaginaEspecial PaginaEspecial;
 

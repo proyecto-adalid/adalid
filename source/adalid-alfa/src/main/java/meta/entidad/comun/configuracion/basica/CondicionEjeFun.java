@@ -163,7 +163,7 @@ public class CondicionEjeFun extends AbstractPersistentEnumerationEntity {
         EJECUTADO_CON_ERRORES.newInstanceField(nombre, "Finished with errors", ENGLISH);
         EJECUTADO_CON_ERRORES.newInstanceField(nombre, "Ejecutado con errores", SPANISH);
         /**/
-        EJECUCION_CANCELADA.newInstanceField(nombre, "Execution canceled", ENGLISH);
+        EJECUCION_CANCELADA.newInstanceField(nombre, "Execution cancelled", ENGLISH);
         EJECUCION_CANCELADA.newInstanceField(nombre, "Ejecución cancelada", SPANISH);
         /**/
         // </editor-fold>

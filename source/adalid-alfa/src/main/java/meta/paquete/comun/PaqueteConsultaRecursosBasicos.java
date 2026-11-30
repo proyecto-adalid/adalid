@@ -12,6 +12,7 @@
  */
 package meta.paquete.comun;
 
+import meta.entidad.comun.configuracion.basica.AccionArchivoCargado;
 import meta.entidad.comun.configuracion.basica.Aplicacion;
 import meta.entidad.comun.configuracion.basica.AtributoAplicacion;
 import meta.entidad.comun.configuracion.basica.ClaseJava;
@@ -27,6 +28,9 @@ import meta.entidad.comun.configuracion.basica.ModuloAplicacion;
 import meta.entidad.comun.configuracion.basica.Pagina;
 import meta.entidad.comun.configuracion.basica.PaginaInicio;
 import meta.entidad.comun.configuracion.basica.Parametro;
+import meta.entidad.comun.configuracion.basica.RangoAgregacion;
+import meta.entidad.comun.configuracion.basica.RangoComparacion;
+import meta.entidad.comun.configuracion.basica.SeveridadMensaje;
 import meta.entidad.comun.configuracion.basica.TipoClaseRecurso;
 import meta.entidad.comun.configuracion.basica.TipoComparacion;
 import meta.entidad.comun.configuracion.basica.TipoDatoPar;
@@ -42,6 +46,8 @@ import meta.entidad.comun.configuracion.basica.TipoValor;
 import meta.entidad.comun.configuracion.basica.VersionAdalid;
 import meta.entidad.comun.operacion.basica.DialogoDinamicoRemoto;
 import meta.entidad.comun.operacion.basica.PaginaUsuario;
+import meta.entidad.comun.operacion.basica.PorUltimaVez;
+import meta.entidad.comun.operacion.basica.RecursoUsuario;
 import meta.entidad.comun.operacion.basica.RecursoValor;
 import meta.paquete.base.PaqueteConsultaBase;
 
@@ -54,6 +60,7 @@ public class PaqueteConsultaRecursosBasicos extends PaqueteConsultaBase {
     protected void settleAttributes() {
         super.settleAttributes();
         setAlias("RecursosBasicos");
+        setFragmentoCabezaBotonAbrirRutinasEnabled(false);
         setFragmentoCabezaBotonAbrirTareasEnabled(false);
         // <editor-fold defaultstate="collapsed" desc="localization of PaqueteConsultaRecursosBasicos's attributes">
         setLocalizedLabel(ENGLISH, "Basic Resources Inquiry");
@@ -64,6 +71,8 @@ public class PaqueteConsultaRecursosBasicos extends PaqueteConsultaBase {
         setLocalizedShortLabel(SPANISH, "Gestión de Recursos Básicos");
         // </editor-fold>
     }
+
+    protected AccionArchivoCargado AccionArchivoCargado;
 
     protected Aplicacion Aplicacion;
 
@@ -115,7 +124,17 @@ public class PaqueteConsultaRecursosBasicos extends PaqueteConsultaBase {
 
     protected Parametro Parametro;
 
+    protected PorUltimaVez PorUltimaVez;
+
+    protected RangoAgregacion RangoAgregacion;
+
+    protected RangoComparacion RangoComparacion;
+
+    protected RecursoUsuario RecursoUsuario;
+
     protected RecursoValor RecursoValor;
+
+    protected SeveridadMensaje SeveridadMensaje;
 
 //  protected Tarea Tarea;
 //
@@ -148,9 +167,9 @@ public class PaqueteConsultaRecursosBasicos extends PaqueteConsultaBase {
     protected TipoRecurso TipoRecurso;
 
     protected TipoValor TipoValor;
-//
-//  protected TipoValorCriterio TipoValorCriterio;
 
+//  protected TipoValorCriterio TipoValorCriterio;
+//
     protected VersionAdalid VersionAdalid;
 
 //  protected VistaFuncion VistaFuncion;

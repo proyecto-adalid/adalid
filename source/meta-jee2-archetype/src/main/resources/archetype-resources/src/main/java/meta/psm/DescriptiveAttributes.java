@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * @author ADALID meta-jee2-archetype, version 6.4.0
+ * @author ADALID meta-jee2-archetype, version 7.0.0
  */
 public class DescriptiveAttributes {
 

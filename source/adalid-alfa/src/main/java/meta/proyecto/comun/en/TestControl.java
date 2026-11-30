@@ -47,7 +47,7 @@ public class TestControl extends Project {
     protected void settleAttributes() {
         super.settleAttributes();
         setImmutableModule(true);
-        // <editor-fold defaultstate="collapsed" desc="localization of ControlPruebas's attributes">
+        // <editor-fold defaultstate="collapsed" desc="localization of TestControl's attributes">
         setLocalizedLabel(ENGLISH, "Test Control");
         setLocalizedLabel(SPANISH, "Control de Pruebas");
 //      setLocalizedShortDescription(ENGLISH, "Test Control Module");

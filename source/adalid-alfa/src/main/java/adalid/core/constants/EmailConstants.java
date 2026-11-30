@@ -21,6 +21,12 @@ public class EmailConstants {
 
     public static final int MAX_EMAIL_ADDRESS_LENGTH = Constants.MAX_EMAIL_ADDRESS_LENGTH;
 
+    /*
+    public static final String AT_NULL_IS_INVALID = "@null.is.invalid";
+
+    public static final String EMAIL_NOT_NULL_WITH_DEFAULT_CONVERTER = "convertidorCorreoNotNullWithDefault";
+
+    /**/
     public static final String EMAIL_ADDRESS_LIST_VALIDATOR = "emailAddressListValidator";
 
     public static final String EMAIL_REGEX = Constants.EMAIL_REGEX;

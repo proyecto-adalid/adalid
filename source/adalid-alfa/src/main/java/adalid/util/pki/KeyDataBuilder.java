@@ -25,7 +25,8 @@ import java.util.List;
 import java.util.regex.Pattern;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * KeyData builder.
@@ -35,7 +36,7 @@ import org.apache.log4j.Logger;
  */
 public abstract class KeyDataBuilder<T extends KeyDataBuilder<T>> {
 
-    private static final Logger logger = Logger.getLogger(KeyDataBuilder.class);
+    private static final Logger logger = LogManager.getLogger(KeyDataBuilder.class);
 
     // <editor-fold defaultstate="collapsed" desc="private instance fields">
     private KeyType type;

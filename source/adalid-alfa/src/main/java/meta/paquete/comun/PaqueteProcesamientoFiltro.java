@@ -33,6 +33,7 @@ public class PaqueteProcesamientoFiltro extends PaqueteProcesamientoBase {
         setFragmentoFiltroBotonFiltroEnabled(false);
         setFragmentoCabezaBotonAbrirFavoritosEnabled(false);
         setFragmentoCabezaBotonAgregarFavoritosEnabled(false);
+        setFragmentoCabezaBotonAbrirRutinasEnabled(false);
         setFragmentoCabezaBotonAbrirTareasEnabled(false);
         setFragmentoCabezaBotonCambiarPasswordEnabled(false);
         // <editor-fold defaultstate="collapsed" desc="localization of PaqueteProcesamientoFiltro's attributes">

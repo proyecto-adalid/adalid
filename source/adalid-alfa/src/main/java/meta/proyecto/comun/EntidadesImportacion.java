@@ -24,7 +24,7 @@ public class EntidadesImportacion extends Project {
     protected void settleAttributes() {
         super.settleAttributes();
         setImmutableModule(true);
-        // <editor-fold defaultstate="collapsed" desc="localization of ControlServicios's attributes">
+        // <editor-fold defaultstate="collapsed" desc="localization of EntidadesImportacion's attributes">
         setLocalizedLabel(ENGLISH, "File Import");
         setLocalizedLabel(SPANISH, "Importación de Archivos");
         setLocalizedShortDescription(ENGLISH, "File Import Module");
@@ -41,5 +41,7 @@ public class EntidadesImportacion extends Project {
     protected LineaArchivoImportado LineaArchivoImportado;
 
     protected TipoArchivoImportado TipoArchivoImportado;
+
+    protected FormatoArchivoImportado FormatoArchivoImportado;
 
 }

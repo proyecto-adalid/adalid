@@ -22,14 +22,15 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.text.MessageFormat;
 import org.apache.commons.io.FileUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class FileDownloader extends Utility {
 
-    private static final Logger logger = Logger.getLogger(FileDownloader.class);
+    private static final Logger logger = LogManager.getLogger(FileDownloader.class);
 
     /*
     private static final File UD, PD, WS;

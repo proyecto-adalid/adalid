@@ -109,6 +109,13 @@ public class ProjectAttributeKeys {
     public static final String DISABLE_CSV_IMPORTER_GENERATION = "disable_csv_importer_generation";
 
     /**
+     * true si no desea generar plantillas de implementación de componentes de importación de archivos JSON; de lo contrario false. El valor por
+     * omisión es false. Las plantillas se almacenan en subdirectorios del directorio srx del módulo EJB del proyecto generado; srx no es está entre
+     * los directorios java ese módulo; copie las plantillas que necesite al correspondiente subdirectorio del directorio src del módulo EJB.
+     */
+    public static final String DISABLE_JSON_IMPORTER_GENERATION = "disable_json_importer_generation";
+
+    /**
      * true si no desea generar plantillas de asistentes de página; de lo contrario false. El valor predeterminado es false. Las plantillas se
      * almacenan en subdirectorios del directorio srx del módulo Web del proyecto generado; srx no es está entre los directorios java de ese módulo;
      * copie las plantillas que necesite al correspondiente subdirectorio del directorio src del módulo Web.
@@ -308,6 +315,7 @@ public class ProjectAttributeKeys {
      * atributo. Por ejemplo, si es 0, el ancho de la ventana de ayuda será igual al ancho disponible de la pantalla; si es 5, 2/7 del ancho
      * disponible de la pantalla; y si es 10, 1/6 del ancho disponible de la pantalla.
      */
+    @Deprecated(since = "7.0", forRemoval = true)
     public static final String HELP_WINDOW_WIDTH_KEY = "help_window_width_key";
 
     /**

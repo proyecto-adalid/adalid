@@ -28,14 +28,15 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 class SysCmdCommand {
 
-    private static final Logger logger = Logger.getLogger(SysCmdCommand.class);
+    private static final Logger logger = LogManager.getLogger(SysCmdCommand.class);
 
     private static final String WIN_CLI = "cmd.exe";
 

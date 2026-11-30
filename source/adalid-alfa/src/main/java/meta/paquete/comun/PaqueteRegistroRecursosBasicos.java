@@ -42,6 +42,8 @@ import meta.entidad.comun.configuracion.basica.TipoValor;
 import meta.entidad.comun.configuracion.basica.VersionAdalid;
 import meta.entidad.comun.operacion.basica.DialogoDinamicoRemoto;
 import meta.entidad.comun.operacion.basica.PaginaUsuario;
+import meta.entidad.comun.operacion.basica.PorUltimaVez;
+import meta.entidad.comun.operacion.basica.RecursoUsuario;
 import meta.entidad.comun.operacion.basica.RecursoValor;
 import meta.paquete.base.PaqueteRegistroBase;
 
@@ -54,6 +56,7 @@ public class PaqueteRegistroRecursosBasicos extends PaqueteRegistroBase {
     protected void settleAttributes() {
         super.settleAttributes();
         setAlias("RecursosBasicos");
+        setFragmentoCabezaBotonAbrirRutinasEnabled(false);
         setFragmentoCabezaBotonAbrirTareasEnabled(false);
         // <editor-fold defaultstate="collapsed" desc="localization of PaqueteRegistroRecursosBasicos's attributes">
         setLocalizedLabel(ENGLISH, "Basic Resources Registration");
@@ -115,6 +118,10 @@ public class PaqueteRegistroRecursosBasicos extends PaqueteRegistroBase {
 
     protected Parametro Parametro;
 
+    protected PorUltimaVez PorUltimaVez;
+
+    protected RecursoUsuario RecursoUsuario;
+
     protected RecursoValor RecursoValor;
 
 //  protected Tarea Tarea;
@@ -148,9 +155,9 @@ public class PaqueteRegistroRecursosBasicos extends PaqueteRegistroBase {
     protected TipoRecurso TipoRecurso;
 
     protected TipoValor TipoValor;
-//
-//  protected TipoValorCriterio TipoValorCriterio;
 
+//  protected TipoValorCriterio TipoValorCriterio;
+//
     protected VersionAdalid VersionAdalid;
 
 //  protected VistaFuncion VistaFuncion;

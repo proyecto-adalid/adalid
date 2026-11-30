@@ -60,10 +60,28 @@ public class ControlAcceso extends Project {
         // <editor-fold defaultstate="collapsed" desc="localization of ControlAcceso's attributes">
         setLocalizedLabel(ENGLISH, "Access Control");
         setLocalizedLabel(SPANISH, "Control de Acceso");
-//      setLocalizedShortDescription(ENGLISH, "Access Control Module");
-//      setLocalizedShortDescription(SPANISH, "Módulo de Control de Acceso");
+        /* until 10/11/2026
+        setLocalizedShortDescription(ENGLISH, "Access Control Module");
+        setLocalizedShortDescription(SPANISH, "Módulo de Control de Acceso");
+        /**/
+        setLocalizedShortDescription(ENGLISH, """
+                                              The Access Control module manages user permissions to execute application functions through a \
+                                              role-based access control (RBAC) model, supplemented by personalization, segmentation, supervision \
+                                              schemes, field-level permissions, and advanced authentication mechanisms. \
+                                              """);
+        setLocalizedShortDescription(SPANISH, """
+                                              El módulo de Control de Acceso gestiona las autorizaciones de los usuarios para ejecutar las \
+                                              funciones del sistema mediante un modelo de control de acceso basado en roles (RBAC), \
+                                              complementado con esquemas de personalización, segmentación, supervisión, permisos a nivel de campo \
+                                              y mecanismos avanzados de autenticación. \
+                                              """);
+        /* until 10/11/2026
         setLocalizedDescription(ENGLISH, meta.proyecto.comun.help.en.ControlAcceso.getHelpText());
         setLocalizedDescription(SPANISH, meta.proyecto.comun.help.es.ControlAcceso.getHelpText());
+        /**/
+        setLocalizedDescription(ENGLISH, ResourceReader.readHtml("meta/proyecto/comun/help/en/ControlAcceso", this));
+        setLocalizedDescription(SPANISH, ResourceReader.readHtml("meta/proyecto/comun/help/es/ControlAcceso", this));
+        /**/
         // </editor-fold>
     }
 

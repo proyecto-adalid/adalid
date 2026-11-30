@@ -17,14 +17,15 @@ import java.net.URL;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.Set;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class KeyTreeScanner {
 
-    private static final Logger logger = Logger.getLogger(KeyTreeScanner.class);
+    private static final Logger logger = LogManager.getLogger(KeyTreeScanner.class);
 
     public static Set<Class<? extends KeyEntry>> scan(Class<? extends KeyEntry> baseClass) {
         Set<Class<? extends KeyEntry>> classes = new LinkedHashSet<>();

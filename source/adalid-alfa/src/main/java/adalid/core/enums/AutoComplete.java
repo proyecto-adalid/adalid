@@ -17,7 +17,30 @@ package adalid.core.enums;
  */
 public enum AutoComplete {
 
-    UNSPECIFIED, OFF, ON, NEW_PASSWORD;
+    UNSPECIFIED(true, true), OFF(true, true), ON(true, true),
+    // Passwords & Security
+    CURRENT_PASSWORD(true, false), NEW_PASSWORD(true, false), ONE_TIME_CODE(true, true),
+    // Identity & Contact
+    NAME(false, true), GIVEN_NAME(false, true), FAMILY_NAME(false, true), USERNAME(false, true), EMAIL(false, true), TEL(false, true),
+    // Address
+    ORGANIZATION(false, true), STREET_ADDRESS(false, true), POSTAL_CODE(false, true), COUNTRY(false, true);
+
+    private final boolean forPassword;
+
+    private final boolean forString;
+
+    private AutoComplete(boolean forPassword, boolean forString) {
+        this.forPassword = forPassword;
+        this.forString = forString;
+    }
+
+    public boolean isForPassword() {
+        return forPassword;
+    }
+
+    public boolean isForString() {
+        return forString;
+    }
 
     public String getAttributeValue() {
         String name = name();

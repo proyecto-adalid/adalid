@@ -36,14 +36,15 @@ import java.util.Set;
 import org.apache.commons.collections.ExtendedProperties;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public abstract class AbstractSqlProgrammer extends AbstractProgrammer implements SqlProgrammer {
 
-    private static final Logger logger = Logger.getLogger(SqlProgrammer.class);
+    private static final Logger logger = LogManager.getLogger(SqlProgrammer.class);
 
     private static final String EMPTY = "";
 
@@ -485,9 +486,8 @@ public abstract class AbstractSqlProgrammer extends AbstractProgrammer implement
     public String getString(Object obj) {
         if (obj == null) {
             return null;
-        } else if (obj instanceof String) {
-            String string = obj.toString();
-            String strong = MarkupUtils.isPseudoHTML(string) ? MarkupUtils.getPlainTextString(string) : string;
+        } else if (obj instanceof String string) {
+            String strong = MarkupUtils.getTextFormattedString(string);
             return escapeQuotes(strong);
         } else if (obj instanceof Date) {
             return TimeUtils.jdbcDateString(obj);

@@ -105,13 +105,13 @@ public class ParteAmbientePrueba extends PersistentEntityBase {
         // </editor-fold>
     }
 
-    Key key1;
+    protected Key uk_parte_ambiente_prueba_0001;
 
     @Override
     protected void settleKeys() {
         super.settleKeys();
-        key1.setUnique(true);
-        key1.newKeyField(ambiente, pieza);
+        uk_parte_ambiente_prueba_0001.setUnique(true);
+        uk_parte_ambiente_prueba_0001.newKeyField(ambiente, pieza);
     }
 
     @Override

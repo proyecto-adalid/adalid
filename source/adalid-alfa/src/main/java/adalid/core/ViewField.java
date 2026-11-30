@@ -17,14 +17,15 @@ import adalid.core.interfaces.*;
 import adalid.core.primitives.*;
 import adalid.core.sql.*;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class ViewField extends AbstractArtifact {
 
-    private static final Logger logger = Logger.getLogger(ViewField.class);
+    private static final Logger logger = LogManager.getLogger(ViewField.class);
 
     private static final String EOL = "\n";
 

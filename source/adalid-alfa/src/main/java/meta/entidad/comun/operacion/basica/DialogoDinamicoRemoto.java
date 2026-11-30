@@ -76,7 +76,7 @@ public class DialogoDinamicoRemoto extends AbstractPersistentEntity {
     public StringProperty clase;
 
     @PropertyField(export = Kleenean.TRUE, report = Kleenean.TRUE)
-    @StringField(maxLength = Constants.MAX_STRING_LENGTH)
+    @StringField(maxLength = Project.STRING_FIELD_MAX_LENGTH)
     public StringProperty valor;
 
     @Override

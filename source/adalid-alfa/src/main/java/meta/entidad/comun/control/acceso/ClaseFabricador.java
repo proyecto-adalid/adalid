@@ -22,7 +22,8 @@ import adalid.core.properties.*;
 import java.lang.reflect.Field;
 import java.util.Locale;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
@@ -40,7 +41,7 @@ import org.apache.log4j.Logger;
 @EntityReferenceSearch(searchType = SearchType.LIST, listStyle = ListStyle.CHARACTER_KEY)
 public class ClaseFabricador extends AbstractPersistentEnumerationEntity {
 
-    private static final Logger logger = Logger.getLogger(ClaseFabricador.class);
+    private static final Logger logger = LogManager.getLogger(ClaseFabricador.class);
 
     private static final String PREFIJO_PAQUETE = "project_root_package_name.";
 

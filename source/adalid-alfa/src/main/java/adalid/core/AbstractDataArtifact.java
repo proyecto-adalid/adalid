@@ -41,7 +41,8 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import static adalid.core.WHR.*;
 
@@ -89,7 +90,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
     /**
      *
      */
-    private static final Logger logger = Logger.getLogger(DataArtifact.class);
+    private static final Logger logger = LogManager.getLogger(DataArtifact.class);
 
     private static final String EOL = "\n";
 
@@ -262,6 +263,16 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
     /**
      *
      */
+    private String _defaultJsonPointer;
+
+    /**
+     *
+     */
+    private JsonPointerType _defaultJsonPointerType = JsonPointerType.PRIMARY;
+
+    /**
+     *
+     */
     private String _anchorFieldName;
 
     /**
@@ -369,7 +380,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
     /**
      *
      */
-    private boolean _indexed;
+    private Boolean _indexed;
 
     /**
      *
@@ -1252,11 +1263,12 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isSearchField() {
-        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject() && !isEmbeddedDocumentField() && !isFileReferenceField() && !isVariantStringField()
+        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject()
+            && !isEmbeddedDocumentField() && !isFileReferenceField() && !isVariantStringField()
             && !_password && BitUtils.valueOf(_searchField, implicitSearchField());
     }
 
-    private boolean implicitSearchField() {
+    boolean implicitSearchField() {
         return implicitSearchFieldDisjunction() && unrestrictedReadingField();
     }
 
@@ -1280,11 +1292,12 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isFilterField() {
-        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject() && !isVariantStringField()
+        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject()
+            && !isVariantStringField()
             && !_password && BitUtils.valueOf(_filterField, implicitFilterField());
     }
 
-    private boolean implicitFilterField() {
+    boolean implicitFilterField() {
         return isSearchField() || unrestrictedReadingField();
     }
 
@@ -1305,7 +1318,9 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isSortField() {
-        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject() && !isEmbeddedDocumentField() && !isFileReferenceField() && !isVariantStringField() && !_password && BitUtils.valueOf(_sortField, unrestrictedReadingField());
+        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject()
+            && !isEmbeddedDocumentField() && !isFileReferenceField() && !isVariantStringField()
+            && !_password && BitUtils.valueOf(_sortField, unrestrictedReadingField());
     }
 
     protected void setSortField(Boolean sortField) {
@@ -1317,7 +1332,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isTableField() {
-        return !isHiddenField() && !isUndisplayableBinaryData() && !_password && BitUtils.valueOf(_tableField, implicitTableField());
+        return !isHiddenField() && !isUndisplayableBinaryData()
+            && !_password && BitUtils.valueOf(_tableField, implicitTableField());
     }
 
     private boolean implicitTableField() {
@@ -1357,7 +1373,9 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isColumnField() { // since 25/06/2024 CLOBs are also excluded from columns (views), reports, exports, etc.
-        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject() && !isEmbeddedDocumentField() && !isFileReferenceField() && !_password && BitUtils.valueOf(_columnField, unrestrictedReadingField());
+        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject()
+            && !isEmbeddedDocumentField() && !isFileReferenceField() && !isVariantStringField()
+            && !_password && BitUtils.valueOf(_columnField, unrestrictedReadingField());
     }
 
     protected void setColumnField(Boolean columnField) {
@@ -1369,7 +1387,9 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isReportField() { // since 25/06/2024 CLOBs are also excluded from columns (views), reports, exports, etc.
-        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject() && !isEmbeddedDocumentField() && !isFileReferenceField() && !_password && BitUtils.valueOf(_reportField, implicitReportField());
+        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject()
+            && !isEmbeddedDocumentField() && !isFileReferenceField() && !isVariantStringField()
+            && !_password && BitUtils.valueOf(_reportField, implicitReportField());
     }
 
     private boolean implicitReportField() {
@@ -1396,7 +1416,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isExportField() { // since 25/06/2024 CLOBs are also excluded from columns (views), reports, exports, etc.
-        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject() && !_password && BitUtils.valueOf(_exportField, unrestrictedReadingField());
+        return !isHiddenField() && !isBinaryData() && !isCharacterLargeObject()
+            && !_password && BitUtils.valueOf(_exportField, unrestrictedReadingField());
     }
 
     protected void setExportField(Boolean exportField) {
@@ -1420,8 +1441,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isHeadingField() {
-        // since 06/06/2022 unrestrictedReadingField instead of !restrictedReadingAccess()
-        return !isHiddenField() && !isUndisplayableBinaryData() && !isCharacterLargeObject() && !isVariantStringField() && unrestrictedReadingField()
+        return !isHiddenField() && !isUndisplayableBinaryData() && !isCharacterLargeObject()
+            && !isEmbeddedDocumentField() && !isFileReferenceField() && !isVariantStringField() && unrestrictedReadingField()
             && !_password && BitUtils.valueOf(_headingField, implicitHeadingField());
     }
 
@@ -1446,7 +1467,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      */
     @Override
     public boolean isOverlayField() {
-        return !isHiddenField() && !isUndisplayableBinaryData() && !isCharacterLargeObject() && !isEmbeddedDocumentField() && !isFileReferenceField() && !isVariantStringField() && unrestrictedReadingField()
+        return !isHiddenField() && !isUndisplayableBinaryData() && !isCharacterLargeObject()
+            && !isEmbeddedDocumentField() && !isFileReferenceField() && !isVariantStringField() && unrestrictedReadingField()
             && !_password && BitUtils.valueOf(_overlayField, implicitOverlayField());
     }
 
@@ -1519,7 +1541,9 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
      * @return the prominent field indicator
      */
     public boolean isProminentField() { // since 25/06/2024 CLOBs are also excluded from columns (views), reports, exports, etc.
-        return !isHiddenField() && !isUndisplayableBinaryData() && !isCharacterLargeObject() && !restrictedReadingAccess() && BitUtils.valueOf(_prominentField, implicitProminentField());
+        return !isHiddenField() && !isUndisplayableBinaryData() && !isCharacterLargeObject()
+            && !isEmbeddedDocumentField() && !isFileReferenceField() && !isVariantStringField() && unrestrictedReadingField()
+            && !_password && BitUtils.valueOf(_prominentField, implicitProminentField());
     }
 
     private boolean implicitProminentField() {
@@ -1633,6 +1657,30 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
 
     protected void setDefaultFunction(String defaultFunction) {
         _defaultFunction = StringUtils.trimToNull(defaultFunction);
+    }
+
+    /**
+     * @return the default JSON Pointer
+     */
+    @Override
+    public String getDefaultJsonPointer() {
+        return _defaultJsonPointer;
+    }
+
+    protected void setDefaultJsonPointer(String defaultJsonPointer) {
+        _defaultJsonPointer = StringUtils.trimToNull(defaultJsonPointer);
+    }
+
+    /**
+     * @return the default JSON Pointer type
+     */
+    @Override
+    public JsonPointerType getDefaultJsonPointerType() {
+        return _defaultJsonPointerType == null ? JsonPointerType.PRIMARY : _defaultJsonPointerType;
+    }
+
+    protected void setDefaultJsonPointerType(JsonPointerType defaultJsonPointerType) {
+        _defaultJsonPointerType = defaultJsonPointerType;
     }
 
     /**
@@ -2103,7 +2151,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
 
     @Override
     public boolean isIndexed() {
-        return _indexed
+        return isIndexable() // since 15/09/2026
             || isNameProperty()
             || isIndexableEntityReference();
     }
@@ -2112,8 +2160,18 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
         _indexed = indexed;
     }
 
+    protected boolean isIndexable() { // since 15/09/2026
+        return BitUtils.valueOf(_indexed, isInvariantEntityReference());
+    }
+
     protected boolean isIndexableEntityReference() {
-        return isEntity() && ((Entity) this).getRoot().isInvariantEntity();
+        return isIndexable() && isInvariantEntityReference(); // since 15/09/2026
+    }
+
+    protected boolean isInvariantEntityReference() { // since 15/09/2026
+        return this instanceof PersistentEntityReference entt
+            && entt.getRoot() instanceof Entity root
+            && root.isInvariantEntity();
     }
 
     /**
@@ -4234,7 +4292,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             _insertable = annotation.insertable().toBoolean(!_calculable && _insertable);
             _updateable = annotation.updateable().toBoolean(!_calculable && _updateable);
             _unique = annotation.unique().toBoolean(!_calculable && _unique);
-            _indexed = annotation.indexed().toBoolean(!_calculable && _indexed);
+            _indexed = annotation.indexed().toBoolean(!_calculable && isIndexable());
         }
         if (log) {
             checkColumnFieldElements(field);
@@ -4260,7 +4318,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
                 logger.error(fieldName + " is calculable and therefore cannot be unique");
                 Project.increaseParserErrorCount();
             }
-            if (_indexed) {
+            if (isIndexable()) {
                 logger.error(fieldName + " is calculable and therefore cannot be indexed");
                 Project.increaseParserErrorCount();
             }
@@ -4274,7 +4332,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
                 logger.error(fieldName + " is nullable and therefore cannot be unique");
                 Project.increaseParserErrorCount();
             }
-            if (_indexed) {
+            if (isIndexable()) {
                 if (this instanceof StringData data) {
                     int maxLength = IntUtils.valueOf(data.getMaxLength());
                     if (maxLength < 1) {
@@ -4558,6 +4616,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
         String validator = "";
         FetchType fetchType = FetchType.UNSPECIFIED;
         AutoComplete autoComplete = AutoComplete.UNSPECIFIED;
+        Kleenean speakable = Kleenean.UNSPECIFIED;
         LetterCase letterCase = LetterCase.UNSPECIFIED;
         boolean allowDiacritics = false;
         boolean richTextFormat = false;
@@ -4577,6 +4636,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             letterCase = data.getLetterCase();
             allowDiacritics = data.isAllowDiacritics();
             richTextFormat = data.isRichTextFormat();
+            speakable = data.getSpeakable();
             translatable = data.isTranslatable();
         }
         /**/
@@ -4608,7 +4668,16 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             letterCase = specified(annotation.letterCase(), letterCase);
             allowDiacritics = annotation.allowDiacritics().toBoolean(allowDiacritics);
             richTextFormat = annotation.richTextFormat().toBoolean(richTextFormat);
+            speakable = specified(annotation.speakable(), speakable);
             translatable = annotation.translatable().toBoolean(translatable);
+            if (!autoComplete.isForString()) {
+                if (log) {
+                    String message = autoComplete + " is not a valid autoComplete value for the @StringField of " + getFullName();
+                    logger.error(message);
+                    Project.increaseParserErrorCount();
+                }
+                autoComplete = AutoComplete.UNSPECIFIED;
+            }
             if (richTextFormat) {
                 displayLength = 0;
                 if (log && adl > 0) {
@@ -4713,7 +4782,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
                 }
             }
             data.setDisplayLength(displayLength < 1 ? null : displayLength);
-            data.setMaxLength(maxLength < 1 ? null : maxLength);
+            data.setMaxLength(maxLength);
             data.setMinLength(minLength);
             data.setInputMask(mask);
             data.setSlotChar(slotChar);
@@ -4722,6 +4791,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             data.setLetterCase(letterCase);
             data.setAllowDiacritics(allowDiacritics);
             data.setRichTextFormat(richTextFormat);
+            data.setSpeakable(speakable);
             data.setTranslatable(translatable);
             data.setPattern(pattern);
             data.setSpecialConverterName(converter);
@@ -5819,7 +5889,6 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             ParameterField annotation = field.getAnnotation(ParameterField.class);
             _annotatedWithParameterField = true;
             _auditable = annotation.auditable().toBoolean(_auditable);
-            _password = annotation.password().toBoolean(_password); // deprecated since 21/10/2025
             _required = _annotatedWithInstanceReference ? Boolean.TRUE : annotation.required().toBoolean(_required);
             _hiddenField = !_annotatedWithInstanceReference && annotation.hidden().toBoolean(_hiddenField);
             _linkedFieldName = annotation.linkedField();
@@ -5925,7 +5994,6 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             _annotatedWithPropertyField = true;
             _propertyAccess = specified(annotation.access(), _propertyAccess);
             _auditable = annotation.auditable().toBoolean(_auditable);
-            _password = annotation.password().toBoolean(_password); // deprecated since 21/10/2025
             _required = annotation.required().toBoolean(_required);
             _hiddenField = annotation.hidden().toBoolean(_hiddenField);
             _hiddenWhenNullField = annotation.hiddenWhenNull().toBoolean(_hiddenWhenNullField);
@@ -5952,6 +6020,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             _defaultCondition = specified(annotation.defaultCondition(), _defaultCondition);
             _defaultCheckpoint = specified(annotation.defaultCheckpoint(), _defaultCheckpoint);
             _defaultFunction = StringUtils.defaultIfBlank(StringUtils.trimToNull(annotation.defaultFunction()), _defaultFunction);
+            _defaultJsonPointer = StringUtils.defaultIfBlank(StringUtils.trimToNull(annotation.defaultJsonPointer()), _defaultJsonPointer);
+            _defaultJsonPointerType = specified(annotation.defaultJsonPointerType(), _defaultJsonPointerType);
             setAnchorProperty(annotation);
             _responsivePriority = annotation.responsivePriority();
 //          _sequenceNumber = Math.max(0, annotation.sequence());
@@ -6025,6 +6095,8 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
         }
     }
 
+    private static final Pattern json_pointer_pattern = Pattern.compile("^(/([^/~]|~0|~1)*)*$");
+
     private void checkPropertyFieldElements() {
         if (_defaultFunction != null && _defaultFunction.matches("^.*\\bold\\..*$")) {
             switch (_defaultCondition) {
@@ -6037,6 +6109,10 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
                     Project.increaseParserErrorCount();
                 }
             }
+        }
+        if (_defaultJsonPointer != null && !json_pointer_pattern.matcher(_defaultJsonPointer).matches()) {
+            logger.error(getFullName() + " default JSON pointer is invalid");
+            Project.increaseParserErrorCount();
         }
         if (restrictedReadingAccess()) {
             if (BitUtils.valueOf(_headingField)) {
@@ -6087,6 +6163,14 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
             ignoreLastPass = specified(annotation.ignoreLastPass(), ignoreLastPass);
             redisplay = specified(annotation.redisplay(), redisplay);
             toggleMask = specified(annotation.toggleMask(), toggleMask);
+            if (!autoComplete.isForPassword()) {
+                if (log) {
+                    String message = autoComplete + " is not a valid autoComplete value for the @PasswordField of " + getFullName();
+                    logger.error(message);
+                    Project.increaseParserErrorCount();
+                }
+                autoComplete = AutoComplete.UNSPECIFIED;
+            }
         }
         if (data != null && (aye || !casting(field))) {
             data.setAutoComplete(autoComplete);
@@ -8889,7 +8973,7 @@ public abstract class AbstractDataArtifact extends AbstractArtifact implements A
                         string += fee + tab + "insertable" + faa + _insertable + foo;
                         string += fee + tab + "updateable" + faa + _updateable + foo;
                         string += fee + tab + "unique" + faa + _unique + foo;
-                        string += fee + tab + "indexed" + faa + _indexed + foo;
+                        string += fee + tab + "indexed" + faa + isIndexable() + foo;
                     }
                 }
             }

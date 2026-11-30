@@ -14,7 +14,8 @@ package adalid.util.io;
 
 import adalid.commons.util.ThrowableUtils;
 import java.io.*;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Utility class to attach the current console to a running Process, handling its output and error streams asynchronously while forwarding user input
@@ -27,7 +28,7 @@ import org.apache.log4j.Logger;
  */
 public class InteractiveConsole {
 
-    private static final Logger logger = Logger.getLogger(InteractiveConsole.class);
+    private static final Logger logger = LogManager.getLogger(InteractiveConsole.class);
 
     /**
      * Attaches the current console to the given process. This method:

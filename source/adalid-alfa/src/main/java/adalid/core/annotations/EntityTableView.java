@@ -134,6 +134,16 @@ public @interface EntityTableView {
     TableResponsiveMode responsiveMode() default TableResponsiveMode.UNSPECIFIED;
 
     /**
+     * mode especifica el tipo de vistas (páginas) de presentación tabular que se generan para la entidad. Este elemento es relevante solo si el valor
+     * especificado, o determinado, para el elemento enabled es TRUE. Su valor es uno de los elementos de la enumeración EntityViewMode. Seleccione
+     * READING o WRITING para generar solo vistas de consulta o de registro, respectivamente. Seleccione BOTH u omita el elemento para generar vistas
+     * de consulta y de registro. El valor predeterminado del atributo es BOTH.
+     *
+     * @return mode
+     */
+    EntityViewMode mode() default EntityViewMode.BOTH;
+
+    /**
      * menu especifica el tipo de vistas (páginas) generadas que deben ser accesibles desde el menú principal de la aplicación. Su valor es uno de los
      * elementos de la enumeración ViewMenuOption. Seleccione ALL para agregar una opción de menú para todas las vistas generadas, sin importar su
      * tipo. Seleccione READING o WRITING para agregar una opción solo para las vistas de consulta o las de registro, respectivamente. Seleccione NONE

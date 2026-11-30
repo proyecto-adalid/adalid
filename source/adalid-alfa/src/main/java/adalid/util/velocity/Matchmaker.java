@@ -17,14 +17,15 @@ import java.nio.file.Path;
 import java.util.Set;
 import java.util.TreeSet;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class Matchmaker {
 
-    private static final Logger logger = Logger.getLogger(Matchmaker.class);
+    private static final Logger logger = LogManager.getLogger(Matchmaker.class);
 
     private static final String separator = System.getProperty("file.separator");
 

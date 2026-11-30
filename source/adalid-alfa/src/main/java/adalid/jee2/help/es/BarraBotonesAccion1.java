@@ -15,21 +15,26 @@ package adalid.jee2.help.es;
 import adalid.core.Project;
 import adalid.jee2.help.AbstractHelpWriter;
 
-import static adalid.commons.util.MarkupUtils.*;
-
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
+@Deprecated(since = "7.0", forRemoval = false)
 public class BarraBotonesAccion1 extends AbstractHelpWriter {
+
+    public BarraBotonesAccion1() {
+        this(null);
+    }
 
     public BarraBotonesAccion1(Project project) {
         super(project);
     }
 
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
     @Override
-    public String getHelpPageText() {
+    public String getLegacyText() {
         String str = ""
-            /*
+            /+
             + h3("Páginas para gestión de entidades")
             + "Cada entidad de la aplicación puede tener varios tipos de páginas de consulta y registro. "
             + "Éstos pueden ser cualquier combinación de las modalidades, formatos y presentaciones disponibles. "
@@ -54,7 +59,7 @@ public class BarraBotonesAccion1 extends AbstractHelpWriter {
             + "Adicionalmente, cada entidad también puede tener una página para la ejecución de procesos de negocio y otros procesos, "
             + "tales como generación de informes, carga y descarga de archivos, etc. "
             + "Estas páginas son conocidas como " + b("Consolas de Procesamiento") + "."
-            /**/
+            /++/
             + h3("Barra de Botones de Acción")
             + "Los botones que aparecen en la barra varían dependiendo del tipo de la página actual; "
             + "aquellos botones que no puedan ser utilizados en un momento dado estarán inhabilitados. "
@@ -131,7 +136,7 @@ public class BarraBotonesAccion1 extends AbstractHelpWriter {
                 ic("fa fa-arrow-left") + " Retornar el(los) registro(s) seleccionado(s). Solo aparece en diálogos de búsqueda.",
                 ic("fa fa-close") + " Cerrar el diálogo sin retornar ningún registro. Solo aparece en diálogos.",
                 ic("fa fa-question") + " Mostrar la ayuda para la página actual.",
-                ic("fa fa-youtube") + " Mostrar el tutorial para la página actual.",
+                ic("fa fa-youtube-play") + " Mostrar el tutorial para la página actual.",
                 ic("fa fa-book") + " Abrir la página de documentación de la aplicación.",
                 ic("fa fa-question-circle") + " Mostrar esta ayuda.",
                 ic("fa fa-sign-out") + " Finalizar la sesión de trabajo."
@@ -149,7 +154,7 @@ public class BarraBotonesAccion1 extends AbstractHelpWriter {
             + h3("Personalización")
             + "Las funciones de la página " + b("Personalización") + " le permiten personalizar la apariencia y el comportamiento de la aplicación. "
             + "En el encabezado de página hay un botón para abrir la página " + b("Personalización") + ". "
-            + "La imagen original de ese botón es " + img("user.jpe", 18, 18) + " y puede ser sustituida en " + b("Personalización") + " ejecutando "
+            + "La imagen original de ese botón es " + ic("fa fa-user") + " y puede ser sustituida en " + b("Personalización") + " ejecutando "
             + "las funciones " + b("Cargar retrato") + " o " + b("Tomar retrato") + "."
             + h3("Botones Agregar, Buscar, Ver Detalle y Dar un vistazo")
             + "En las páginas de consulta y/o registro, "
@@ -170,8 +175,8 @@ public class BarraBotonesAccion1 extends AbstractHelpWriter {
                 ic("fa fa-eye") + " Mostrar el cuadro de consulta rápida de la entidad referenciada."
             )
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

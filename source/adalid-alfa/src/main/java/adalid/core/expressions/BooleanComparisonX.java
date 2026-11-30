@@ -21,7 +21,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import static adalid.core.enums.ComparisonOp.*;
 
@@ -30,7 +31,7 @@ import static adalid.core.enums.ComparisonOp.*;
  */
 public class BooleanComparisonX extends AbstractComparisonX implements Check, State {
 
-    private static final Logger logger = Logger.getLogger(BooleanComparisonX.class);
+    private static final Logger logger = LogManager.getLogger(BooleanComparisonX.class);
 
     BooleanComparisonX(Object x, ComparisonOp operator) {
         super(x, operator);

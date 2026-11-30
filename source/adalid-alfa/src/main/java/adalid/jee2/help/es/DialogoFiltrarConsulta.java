@@ -15,19 +15,24 @@ package adalid.jee2.help.es;
 import adalid.core.Project;
 import adalid.jee2.help.AbstractHelpWriter;
 
-import static adalid.commons.util.MarkupUtils.*;
-
 /**
  * @author Jorge Campins
+ * @deprecated scheduled for removal in version 7.1.0; use {@link adalid.core.ResourceReader#readHtml} instead.
  */
+@Deprecated(since = "7.0", forRemoval = false)
 public class DialogoFiltrarConsulta extends AbstractHelpWriter {
+
+    public DialogoFiltrarConsulta() {
+        this(null);
+    }
 
     public DialogoFiltrarConsulta(Project project) {
         super(project);
     }
 
+    /* commented out in version 7.0.0; scheduled for removal in version 7.1.0
     @Override
-    public String getHelpPageText() {
+    public String getLegacyText() {
         String str = ""
             + "Este diálogo le permite realizar consultas a través de campos de búsqueda predefinidos o de filtros previamente definidos por usted. "
             + BR + BR
@@ -86,8 +91,8 @@ public class DialogoFiltrarConsulta extends AbstractHelpWriter {
             + "para ser procesado con una aplicación instalada en su computador. "
             + "El botón " + ic("fa fa-file-text") + " de la barra de botones de acción muestra el menú de opciones para guardar el resultado de la consulta. "
             + "";
-        /**/
+        /++/
         return str;
     }
-
+    /**/
 }

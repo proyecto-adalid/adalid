@@ -96,15 +96,15 @@ public class LineaPrueba extends PersistentEntityBase {
     public ProgramaPrueba subprograma;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty condiciones;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty repeticiones;
 
     @PropertyField(create = Kleenean.TRUE)
-    @StringField(maxLength = 0)
+    @StringField(maxLength = 0, speakable = Kleenean.TRUE)
     public StringProperty comentarios;
 
     @Override
@@ -148,15 +148,15 @@ public class LineaPrueba extends PersistentEntityBase {
         linkForeignOwnerProperty(programa.propietario);
     }
 
-    Key key1;
+    protected Key uk_linea_prueba_0001;
 
     @Override
     protected void settleKeys() {
         super.settleKeys();
-        key1.newKeyField(programa, numero, id);
-        key1.setUnique(true);
+        uk_linea_prueba_0001.setUnique(true);
+        uk_linea_prueba_0001.newKeyField(programa, numero, id);
         /**/
-        setOrderBy(key1);
+        setOrderBy(uk_linea_prueba_0001);
         /**/
     }
 

@@ -438,7 +438,7 @@ public class RastroFuncionPar extends AbstractPersistentEntity {
 
     protected ExportarArchivoRastrosConParametros archivoRastrosConParametros;
 
-    @ExportOperationClass(viewField = "rastrosConParametros")
+    @ExportOperationClass(viewField = "rastrosConParametros", fileTypes = {ExportFileType.CSV, ExportFileType.JSON})
     @OperationClass(access = OperationAccess.PROTECTED)
     public class ExportarArchivoRastrosConParametros extends ExportOperation {
 
@@ -446,8 +446,10 @@ public class RastroFuncionPar extends AbstractPersistentEntity {
         protected void settleAttributes() {
             super.settleAttributes();
             // <editor-fold defaultstate="collapsed" desc="localization of ExportarArchivoRastrosConParametros's attributes">
-            setLocalizedLabel(ENGLISH, "generate function trail file with parameters");
-            setLocalizedLabel(SPANISH, "generar archivo de rastros con parámetros");
+            setLocalizedLabel(ENGLISH, "export function trail file with parameters");
+            setLocalizedLabel(SPANISH, "exportar archivo de rastros de función con parámetros");
+            setLocalizedActionLabel(ENGLISH, "export function trail file with parameters");
+            setLocalizedActionLabel(SPANISH, "exportar archivo de rastros de función con parámetros");
             setLocalizedShortLabel(ENGLISH, "function trail file with parameters");
             setLocalizedShortLabel(SPANISH, "archivo de rastros con parámetros");
 //          setLocalizedCollectionLabel(ENGLISH, "Function Trails with Parameters");
@@ -530,8 +532,10 @@ public class RastroFuncionPar extends AbstractPersistentEntity {
         protected void settleAttributes() {
             super.settleAttributes();
             // <editor-fold defaultstate="collapsed" desc="localization of EmitirInformeRastrosConParametros's attributes">
-            setLocalizedLabel(ENGLISH, "generate function trail report with parameters");
-            setLocalizedLabel(SPANISH, "generar informe de rastros con parámetros");
+            setLocalizedLabel(ENGLISH, "issue function trail report with parameters");
+            setLocalizedLabel(SPANISH, "emitir informe de rastros de función con parámetros");
+            setLocalizedActionLabel(ENGLISH, "issue function trail report with parameters");
+            setLocalizedActionLabel(SPANISH, "emitir informe de rastros de función con parámetros");
             setLocalizedShortLabel(ENGLISH, "function trail report with parameters");
             setLocalizedShortLabel(SPANISH, "informe de rastros con parámetros");
 //          setLocalizedCollectionLabel(ENGLISH, "Function Trails with Parameters");

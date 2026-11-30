@@ -41,6 +41,12 @@ public class Rol extends AbstractPersistentEntity {
     }
     // </editor-fold>
 
+    @Override
+    protected void addAllocationStrings() {
+        super.addAllocationStrings();
+        super.addAllocationStrings("usuario.grupo");
+    }
+
     @PrimaryKey
     public LongProperty id;
 
@@ -78,8 +84,14 @@ public class Rol extends AbstractPersistentEntity {
     @PropertyField(responsivePriority = 5, create = Kleenean.FALSE, update = Kleenean.FALSE, table = Kleenean.TRUE, report = Kleenean.TRUE, overlay = Kleenean.TRUE)
     public TipoRol tipoRol;
 
+    @UserProperty
+    @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
+    @ManyToOne(navigability = Navigability.UNIDIRECTIONAL, view = MasterDetailView.NONE)
+    @PropertyField(hidden = Kleenean.TRUE)
+    public Usuario usuario;
+
     @SegmentProperty
-    @EntityReferenceSearch(searchType = SearchType.LIST, listStyle = ListStyle.CHARACTER_KEY_AND_NAME, displayMode = DisplayMode.WRITING)
+    @EntityReferenceSearch(searchType = SearchType.LIST, listStyle = ListStyle.CHARACTER_KEY_AND_NAME, displayMode = DisplayMode.WRITING, returnUponCommit = Kleenean.TRUE)
     @ForeignKey(onDelete = OnDeleteAction.NONE, onUpdate = OnUpdateAction.NONE)
     @ManyToOne(view = MasterDetailView.TABLE_AND_DETAIL)
     @PropertyField(responsivePriority = 6, create = Kleenean.TRUE, update = Kleenean.TRUE, required = Kleenean.TRUE, table = Kleenean.TRUE, report = Kleenean.TRUE, heading = Kleenean.TRUE, overlay = Kleenean.TRUE)
@@ -125,6 +137,8 @@ public class Rol extends AbstractPersistentEntity {
         /**/
 //      grupo.setInitialValue(esRolEspecial.then(grupo.USUARIOS_ESPECIALES).otherwise(grupo.USUARIOS_ORDINARIOS));
 //      grupo.setDefaultValue(esRolEspecial.then(grupo.USUARIOS_ESPECIALES).otherwise(grupo.USUARIOS_ORDINARIOS));
+        grupo.setInitialValue(usuario.grupo);
+        grupo.setDefaultValue(usuario.grupo);
         /**/
         // <editor-fold defaultstate="collapsed" desc="localization of Rol's properties">
         /**/
@@ -164,6 +178,11 @@ public class Rol extends AbstractPersistentEntity {
         tipoRol.setLocalizedLabel(SPANISH, "tipo de rol");
         tipoRol.setLocalizedShortLabel(ENGLISH, "type");
         tipoRol.setLocalizedShortLabel(SPANISH, "tipo");
+        /**/
+        usuario.setLocalizedLabel(ENGLISH, "user");
+        usuario.setLocalizedLabel(SPANISH, "usuario");
+        usuario.setLocalizedDescription(ENGLISH, "user who added or last modified the role");
+        usuario.setLocalizedDescription(SPANISH, "usuario que agregó el rol o lo modificó por última vez");
         /**/
         grupo.setLocalizedLabel(ENGLISH, "user group");
         grupo.setLocalizedLabel(SPANISH, "grupo de usuarios");
@@ -526,7 +545,7 @@ public class Rol extends AbstractPersistentEntity {
     }
 
     @OperationClass(confirmation = Kleenean.TRUE)
-    @ProcessOperationClass
+    @ProcessOperationClass(repeatable = true)
     public class ModificarConjunto extends ProcessOperation {
 
         @Override
@@ -534,7 +553,9 @@ public class Rol extends AbstractPersistentEntity {
             super.settleAttributes();
             // <editor-fold defaultstate="collapsed" desc="localization of ModificarConjunto's attributes">
             setLocalizedLabel(ENGLISH, "change segment set");
-            setLocalizedLabel(SPANISH, "modificar conjunto");
+            setLocalizedLabel(SPANISH, "modificar conjunto de segmentos");
+            setLocalizedActionLabel(ENGLISH, "change segment set of the role's functions");
+            setLocalizedActionLabel(SPANISH, "modificar conjunto de segmentos de las funciones del rol");
             setLocalizedDescription(ENGLISH, "modify the segment set of the functions of the role");
             setLocalizedDescription(SPANISH, "modificar el conjunto de segmentos de las funciones asociadas al rol");
             setLocalizedSuccessMessage(ENGLISH, "the segment set of the functions of the role have been successfully changed");
@@ -611,7 +632,9 @@ public class Rol extends AbstractPersistentEntity {
             super.settleAttributes();
             // <editor-fold defaultstate="collapsed" desc="localization of SuprimirConjunto's attributes">
             setLocalizedLabel(ENGLISH, "suppress segment set");
-            setLocalizedLabel(SPANISH, "suprimir conjunto");
+            setLocalizedLabel(SPANISH, "suprimir conjunto de segmentos");
+            setLocalizedActionLabel(ENGLISH, "suppress segment set of the role's functions");
+            setLocalizedActionLabel(SPANISH, "suprimir conjunto de segmentos de las funciones del rol");
             setLocalizedDescription(ENGLISH, "suppress the segment set to all the functions of the role");
             setLocalizedDescription(SPANISH, "suprimir el conjunto de segmentos a todas las funciones del rol");
             setLocalizedSuccessMessage(ENGLISH, "all the functions of the role that had a segment set have been successfully changed");
@@ -664,8 +687,10 @@ public class Rol extends AbstractPersistentEntity {
         protected void settleAttributes() {
             super.settleAttributes();
             // <editor-fold defaultstate="collapsed" desc="localization of Personalizar's attributes">
-            setLocalizedLabel(ENGLISH, "set personalized access");
-            setLocalizedLabel(SPANISH, "dar acceso personalizado");
+            setLocalizedLabel(ENGLISH, "personalize access");
+            setLocalizedLabel(SPANISH, "personalizar acceso");
+            setLocalizedActionLabel(ENGLISH, "personalize access to the role's functions");
+            setLocalizedActionLabel(SPANISH, "personalizar acceso a las funciones del rol");
             setLocalizedDescription(ENGLISH, "set personalized access to all the functions of the role that can be personalized");
             setLocalizedDescription(SPANISH, "dar acceso personalizado para todas las funciones personalizables del rol");
             setLocalizedSuccessMessage(ENGLISH, "all the functions of the role that can be personalized have been successfully changed");
@@ -718,8 +743,10 @@ public class Rol extends AbstractPersistentEntity {
         protected void settleAttributes() {
             super.settleAttributes();
             // <editor-fold defaultstate="collapsed" desc="localization of Impersonalizar's attributes">
-            setLocalizedLabel(ENGLISH, "suppress personalized access");
-            setLocalizedLabel(SPANISH, "suprimir acceso personalizado");
+            setLocalizedLabel(ENGLISH, "impersonalize access");
+            setLocalizedLabel(SPANISH, "impersonalizar acceso");
+            setLocalizedActionLabel(ENGLISH, "suppress personalized access to the role's functions");
+            setLocalizedActionLabel(SPANISH, "suprimir acceso personalizado a las funciones del rol");
             setLocalizedDescription(ENGLISH, "suppress personalized access to all the functions of the role");
             setLocalizedDescription(SPANISH, "suprimir el acceso personalizado a todas las funciones del rol");
             setLocalizedSuccessMessage(ENGLISH, "all the functions of the role that had personalized access have been successfully changed");
@@ -765,7 +792,7 @@ public class Rol extends AbstractPersistentEntity {
     }
 
     @OperationClass(asynchronous = Kleenean.TRUE)
-    @ProcessOperationClass
+    @ProcessOperationClass(repeatable = true)
     public class PropagarFavoritos extends ProcessOperation {
 
         @Override
@@ -800,7 +827,7 @@ public class Rol extends AbstractPersistentEntity {
     }
 
     @OperationClass(asynchronous = Kleenean.TRUE)
-    @ProcessOperationClass
+    @ProcessOperationClass(repeatable = true)
     public class PropagarFiltros extends ProcessOperation {
 
         @Override
@@ -835,7 +862,7 @@ public class Rol extends AbstractPersistentEntity {
     }
 
     @OperationClass(asynchronous = Kleenean.TRUE)
-    @ProcessOperationClass
+    @ProcessOperationClass(repeatable = true)
     public class PropagarVistas extends ProcessOperation {
 
         @Override

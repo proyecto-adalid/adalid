@@ -21,18 +21,23 @@ import java.util.Map;
 import java.util.Set;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public class SqlTable extends SqlArtifact {
 
-    private static final Logger logger = Logger.getLogger(SqlTable.class);
+    private static final Logger logger = LogManager.getLogger(SqlTable.class);
 
     private static final String[] no_pk_table_names = {
-        "call_stack"
+        "call_stack", "system_global_area"
     };
+
+    static boolean isNoPkTable(String tabname) {
+        return ArrayUtils.contains(no_pk_table_names, tabname);
+    }
 
     // <editor-fold defaultstate="collapsed" desc="instance fields">
     private final SqlReader _reader;
@@ -542,9 +547,9 @@ public class SqlTable extends SqlArtifact {
         String colname, text;
         if (_primaryKey == null) {
             // a table w/o primary key would be later rejected by IsFairTable predicate
-            if (ArrayUtils.contains(no_pk_table_names, tabname)) {
+            if (isNoPkTable(tabname)) {
                 text = "table " + getQualifiedName() + " does not have a proper primary key";
-                logger.info(text);
+                logger.debug(text);
             } else {
                 text = "table " + getQualifiedName() + " does not have a primary key";
                 logger.warn(SqlUtil.highlight(text));

@@ -251,6 +251,8 @@ public class FiltroFuncion extends AbstractPersistentEntity {
             /**/
             setLocalizedLabel(ENGLISH, "send a copy");
             setLocalizedLabel(SPANISH, "enviar copia");
+            setLocalizedActionLabel(ENGLISH, "send copy of a query filter");
+            setLocalizedActionLabel(SPANISH, "enviar copia de un filtro de búsqueda");
             /**/
             setLocalizedDescription(ENGLISH, "send a copy of the filter to the specified recipient");
             setLocalizedDescription(SPANISH, "enviar una copia del filtro al destinatario especificado");

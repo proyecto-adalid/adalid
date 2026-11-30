@@ -31,14 +31,15 @@ import meta.psm.PageAttributeKeys;
 import meta.psm.ProjectAttributeKeys;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public abstract class ProyectoJava2 extends ProyectoJava1 {
 
-    private static final Logger logger = Logger.getLogger(Project.class);
+    private static final Logger logger = LogManager.getLogger(Project.class);
 
     public ProyectoJava2() {
         super();
@@ -129,11 +130,18 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
         "VistaFuncion"
     };
 
-    private static final String[] NECESSARY_CSV_ENTITY_NAMES = {
+    private static final String[] NECESSARY_IMPORT_ENTITY_NAMES = {
         "ArchivoImportado",
         "CodigoCaracteres",
+        "FormatoArchivoImportado",
         "LineaArchivoImportado",
         "TipoArchivoImportado"
+    };
+
+    private static final String[] NECESSARY_JASPER_ENTITY_NAMES = {
+        "ClaseInformeJasper",
+        "DatoInformeJasper",
+        "ExpresionInformeJasper"
     };
 
     private static final String[] X_PAGE_ARCHETYPE_NAMES = {
@@ -150,12 +158,13 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
     };
 
     private static final String[] X_PAGE_NAMES = {
+        "EjecucionRutinaUsuario11",
         "Usuario34",
         "VistaFuncionCol21PorVista"
     };
 
     private static final String[] STRICTLY_PERSONALIZED_READING_PAGE_NAMES = {
-        //"UsuarioPasskey21",
+        // "UsuarioPasskey21",
         "FiltroFuncion21PorFuncion",
         "VistaFuncion21PorFuncion"
     };
@@ -197,15 +206,17 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
 
     private boolean checkRequiredArtifacts() {
         boolean ok = true;
-        Set<String> importSet = getCsvImportSet();
+        Set<String> entities = getEntitiesMap().keySet();
+        Set<String> importSet = new TreeSet<>();
+        importSet.addAll(getCsvImportSet());
+        importSet.addAll(getJsonImportSet());
+        importSet.addAll(getZipImportSet());
         if (!importSet.isEmpty()) {
-            logger.info("these entities have enabled the generation of CSV file import code: " + importSet);
-            Set<String> entities = getEntitiesMap().keySet();
-            Set<String> missingEntities = new TreeSet<>(Arrays.asList(NECESSARY_CSV_ENTITY_NAMES));
+            logger.info("these entities have enabled code generation for importing CSV, JSON or ZIP files: " + importSet);
+            Set<String> missingEntities = new TreeSet<>(Arrays.asList(NECESSARY_IMPORT_ENTITY_NAMES));
             missingEntities.removeAll(entities);
             if (!missingEntities.isEmpty()) {
                 ok = false;
-//              logger.warn("these entities are required to generate CSV file import code: " + ArrayUtils.toString(NECESSARY_CSV_ENTITY_NAMES));
                 logger.error("these entities must be added to the project: " + missingEntities);
             }
             Class<? extends Entity> c = getImportedFileTypeEntityClass();
@@ -227,6 +238,16 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
                         logger.error("these instances must be added to " + c.getSimpleName() + ": " + missingInstances);
                     }
                 }
+            }
+        }
+        Set<String> configSet = getJasperExpressionEditorSet();
+        if (!configSet.isEmpty()) {
+            logger.info("these entities have enabled code generation for advanced JasperReports configuration: " + configSet);
+            Set<String> missingEntities = new TreeSet<>(Arrays.asList(NECESSARY_JASPER_ENTITY_NAMES));
+            missingEntities.removeAll(entities);
+            if (!missingEntities.isEmpty()) {
+                ok = false;
+                logger.error("these entities must be added to the project: " + missingEntities);
             }
         }
         return ok;
@@ -328,6 +349,12 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
         addBeanAttribute(classSimpleName, beanName);
     }
 
+    /*
+    public String getAtNullIsInvalid() {
+        return EmailConstants.AT_NULL_IS_INVALID;
+    }
+
+    /**/
     /**
      * @param name attribute name
      * @return the help document
@@ -361,65 +388,121 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
     private void addHelpPageTextAttributes() {
         String pid, str;
         pid = "Favoritos";
+        /* until 10/11/2026
         str = (new adalid.jee2.help.en.Favoritos(this)).getHelpPageText();
+        /**/
+        str = ResourceReader.readHtml("adalid/jee2/help/en/Favoritos", this);
+        /**/
         addAttribute(Page.class, pid + ":en",
             KVP.join(PageAttributeKeys.HELP_PAGE_TEXT, str)
         );
+        /* until 10/11/2026
         str = (new adalid.jee2.help.es.Favoritos(this)).getHelpPageText();
+        /**/
+        str = ResourceReader.readHtml("adalid/jee2/help/es/Favoritos", this);
+        /**/
         addAttribute(Page.class, pid + ":es",
             KVP.join(PageAttributeKeys.HELP_PAGE_TEXT, str)
         );
         pid = "Menu";
+        /* until 10/11/2026
         str = (new adalid.jee2.help.en.Menu(this)).getHelpPageText();
+        /**/
+        str = ResourceReader.readHtml("adalid/jee2/help/en/Menu", this);
+        /**/
         addAttribute(Page.class, pid + ":en",
             KVP.join(PageAttributeKeys.HELP_PAGE_TEXT, str)
         );
+        /* until 10/11/2026
         str = (new adalid.jee2.help.es.Menu(this)).getHelpPageText();
+        /**/
+        str = ResourceReader.readHtml("adalid/jee2/help/es/Menu", this);
+        /**/
         addAttribute(Page.class, pid + ":es",
             KVP.join(PageAttributeKeys.HELP_PAGE_TEXT, str)
         );
         pid = "Personalizacion";
+        /* until 10/11/2026
         str = (new adalid.jee2.help.en.Personalizacion(this)).getHelpPageText();
+        /**/
+        str = ResourceReader.readHtml("adalid/jee2/help/en/Personalizacion", this);
+        /**/
         addAttribute(Page.class, pid + ":en",
             KVP.join(PageAttributeKeys.HELP_PAGE_TEXT, str)
         );
+        /* until 10/11/2026
         str = (new adalid.jee2.help.es.Personalizacion(this)).getHelpPageText();
+        /**/
+        str = ResourceReader.readHtml("adalid/jee2/help/es/Personalizacion", this);
+        /**/
         addAttribute(Page.class, pid + ":es",
             KVP.join(PageAttributeKeys.HELP_PAGE_TEXT, str)
         );
         pid = "barraBotonesAccion1";
+        /* until 10/11/2026
         str = (new adalid.jee2.help.en.BarraBotonesAccion1(this)).getHelpPageText();
+        /**/
+        str = ResourceReader.readHtml("adalid/jee2/help/en/BarraBotonesAccion1", this);
+        /**/
         addAttribute(Component.class, pid + ":en",
             KVP.join(PageAttributeKeys.HELP_PAGE_TEXT, str)
         );
+        /* until 10/11/2026
         str = (new adalid.jee2.help.es.BarraBotonesAccion1(this)).getHelpPageText();
+        /**/
+        str = ResourceReader.readHtml("adalid/jee2/help/es/BarraBotonesAccion1", this);
+        /**/
         addAttribute(Component.class, pid + ":es",
             KVP.join(PageAttributeKeys.HELP_PAGE_TEXT, str)
         );
         pid = "barraBotonesAccion2";
+        /* until 10/11/2026
         str = (new adalid.jee2.help.en.BarraBotonesAccion2(this)).getHelpPageText();
+        /**/
+        str = ResourceReader.readHtml("adalid/jee2/help/en/BarraBotonesAccion2", this);
+        /**/
         addAttribute(Component.class, pid + ":en",
             KVP.join(PageAttributeKeys.HELP_PAGE_TEXT, str)
         );
+        /* until 10/11/2026
         str = (new adalid.jee2.help.es.BarraBotonesAccion2(this)).getHelpPageText();
+        /**/
+        str = ResourceReader.readHtml("adalid/jee2/help/es/BarraBotonesAccion2", this);
+        /**/
         addAttribute(Component.class, pid + ":es",
             KVP.join(PageAttributeKeys.HELP_PAGE_TEXT, str)
         );
         pid = "dialogoFiltrarConsulta";
+        /* until 10/11/2026
         str = (new adalid.jee2.help.en.DialogoFiltrarConsulta(this)).getHelpPageText();
+        /**/
+        str = ResourceReader.readHtml("adalid/jee2/help/en/DialogoFiltrarConsulta", this);
+        /**/
         addAttribute(Component.class, pid + ":en",
             KVP.join(PageAttributeKeys.HELP_PAGE_TEXT, str)
         );
+        /* until 10/11/2026
         str = (new adalid.jee2.help.es.DialogoFiltrarConsulta(this)).getHelpPageText();
+        /**/
+        str = ResourceReader.readHtml("adalid/jee2/help/es/DialogoFiltrarConsulta", this);
+        /**/
         addAttribute(Component.class, pid + ":es",
             KVP.join(PageAttributeKeys.HELP_PAGE_TEXT, str)
         );
         pid = "dialogoGuardarConsulta";
+        /* until 10/11/2026
         str = (new adalid.jee2.help.en.DialogoGuardarConsulta(this)).getHelpPageText();
+        /**/
+        str = ResourceReader.readHtml("adalid/jee2/help/en/DialogoGuardarConsulta", this);
+        /**/
         addAttribute(Component.class, pid + ":en",
             KVP.join(PageAttributeKeys.HELP_PAGE_TEXT, str)
         );
+        /* until 10/11/2026
         str = (new adalid.jee2.help.es.DialogoGuardarConsulta(this)).getHelpPageText();
+        /**/
+        str = ResourceReader.readHtml("adalid/jee2/help/es/DialogoGuardarConsulta", this);
+        /**/
         addAttribute(Component.class, pid + ":es",
             KVP.join(PageAttributeKeys.HELP_PAGE_TEXT, str)
         );
@@ -621,6 +704,12 @@ public abstract class ProyectoJava2 extends ProyectoJava1 {
                 if (parameter instanceof Entity reference) {
                     addReferencedEntity(reference);
                 }
+            }
+        }
+        for (Class<?> subclass : entityRoot.getSubclassesList()) {
+            Entity subentity = getEntity(subclass);
+            if (subentity != null) {
+                addReferencedEntity(subentity);
             }
         }
     }

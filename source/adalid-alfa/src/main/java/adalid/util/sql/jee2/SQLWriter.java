@@ -15,7 +15,8 @@ package adalid.util.sql.jee2;
 import adalid.util.*;
 import adalid.util.sql.*;
 import meta.proyecto.comun.EntidadesComunes;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * SQLWriter genera meta-java de entidades a partir de las tablas de una base de datos. Para obtener información al respecto, consulte el apéndice
@@ -31,9 +32,9 @@ import org.apache.log4j.Logger;
  * <ul>
  * <li>meta.util.SQLWriter.args=postgresql, localhost, 5432, postgres, postgres, zxcvbnm, public
  * </ul>
- * <li>Para conectarse a Oracle XE 18c y generar a partir del esquema zxcvbnm de la base de datos de tipo "pluggable" (pluggable database) XEPDB1:
+ * <li>Para conectarse a Oracle XE o FREE y generar a partir del esquema zxcvbnm de la base de datos XEPDB1 o FREEPDB1:
  * <ul>
- * <li>meta.util.SQLWriter.args=oracle, localhost, 1521, JEE2AP112, oracle, XEPDB1, zxcvbnm
+ * <li>meta.util.SQLWriter.args=oracle, localhost, 1521, JEE2AP112, oracle, XEPDB1 o FREEPDB1, zxcvbnm
  * </ul>
  * </ul>
  * ADVERTENCIA: para conectarse a una base de datos Oracle es necesario agregar el correspondiente driver a las dependencias del proyecto. Revise los
@@ -46,9 +47,9 @@ import org.apache.log4j.Logger;
  * <ul>
  * <li>adalid.util.sql.SqlWriter.postgresql.args=localhost, 5432, postgres, postgres, zxcvbnm, public
  * </ul>
- * <li>Para conectarse a Oracle XE 18c y generar a partir del esquema zxcvbnm de la base de datos de tipo "pluggable" XEPDB1:
+ * <li>Para conectarse a Oracle XE o FREE y generar a partir del esquema zxcvbnm de la base de datos XEPDB1 o FREEPDB1:
  * <ul>
- * <li>adalid.util.sql.SqlWriter.oracle.args=localhost, 1521, JEE2AP112, oracle, XEPDB1, zxcvbnm
+ * <li>adalid.util.sql.SqlWriter.oracle.args=localhost, 1521, JEE2AP112, oracle, XEPDB1 o FREEPDB1, zxcvbnm
  * </ul>
  * </ul>
  * En este caso, se le pedirá que elija el manejador en tiempo de ejecución para determinar la lista de argumentos a utilizar.
@@ -63,7 +64,7 @@ import org.apache.log4j.Logger;
  */
 public class SQLWriter extends Utility {
 
-    private static final Logger logger = Logger.getLogger(SqlWriter.class);
+    private static final Logger logger = LogManager.getLogger(SqlWriter.class);
 
     private static final String[] TABLAS_EXCLUIDAS = {
         "dual",

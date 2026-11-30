@@ -126,6 +126,25 @@ public abstract class ModuloBase extends AbstractJavaWebModule {
     }
 
     /**
+     * propiedad enabled del boton botonRutinas1 de la clase FragmentoCabeza2
+     */
+    private boolean _fragmentoCabezaBotonAbrirRutinasEnabled = true;
+
+    /**
+     * @return la propiedad enabled del boton botonRutinas1 de la clase FragmentoCabeza2
+     */
+    public boolean isFragmentoCabezaBotonAbrirRutinasEnabled() {
+        return _fragmentoCabezaBotonAbrirRutinasEnabled;
+    }
+
+    /**
+     * @param enabled propiedad enabled del boton botonRutinas1 de la clase FragmentoCabeza2
+     */
+    public void setFragmentoCabezaBotonAbrirRutinasEnabled(boolean enabled) {
+        _fragmentoCabezaBotonAbrirRutinasEnabled = enabled;
+    }
+
+    /**
      * propiedad enabled del boton botonTareas1 de la clase FragmentoCabeza2
      */
     private boolean _fragmentoCabezaBotonAbrirTareasEnabled = true;

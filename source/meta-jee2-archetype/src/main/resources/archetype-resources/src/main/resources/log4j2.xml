@@ -1,0 +1,86 @@
+#set($dollar = '$')
+#set($pound = '#')
+#set($backslash = '\')
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Appenders>
+        <!-- CONSOLE APPENDER (stdoutError) -->
+        <Console name="stdoutError" target="SYSTEM_OUT">
+            <PatternLayout pattern="%style{%d{dd-MM-yy HH:mm:ss} | %-5p | %-20c{1} | %m%n}{red}"/>
+            <Filters>
+                <ThresholdFilter level="ERROR" onMatch="ACCEPT" onMismatch="DENY"/>
+            </Filters>
+        </Console>
+
+        <!-- CONSOLE APPENDER (stdoutWarn) -->
+        <Console name="stdoutWarn" target="SYSTEM_OUT">
+            <PatternLayout pattern="%style{%d{dd-MM-yy HH:mm:ss} | %-5p | %-20c{1} | %m%n}{blue}"/>
+            <Filters>
+                <LevelRangeFilter minLevel="WARN" maxLevel="WARN" onMatch="ACCEPT" onMismatch="DENY"/>
+            </Filters>
+        </Console>
+
+        <!-- CONSOLE APPENDER (stdoutInfo) -->
+        <Console name="stdoutInfo" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{dd-MM-yy HH:mm:ss} | %-5p | %-20c{1} | %m%n"/>
+            <Filters>
+                <LevelRangeFilter minLevel="INFO" maxLevel="INFO" onMatch="ACCEPT" onMismatch="DENY"/>
+            </Filters>
+        </Console>
+
+        <!-- CONSOLE APPENDER (stdoutDebug) -->
+        <Console name="stdoutDebug" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{dd-MM-yy HH:mm:ss} | %-5p | %-20c{1} | %m%n"/>
+            <Filters>
+                <LevelRangeFilter minLevel="DEBUG" maxLevel="DEBUG" onMatch="ACCEPT" onMismatch="DENY"/>
+            </Filters>
+        </Console>
+
+        <!-- CONSOLE APPENDER (stdoutTrace) -->
+        <Console name="stdoutTrace" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{dd-MM-yy HH:mm:ss} | %-5p | %-20c{1} | %m%n"/>
+            <Filters>
+                <LevelRangeFilter minLevel="TRACE" maxLevel="TRACE" onMatch="ACCEPT" onMismatch="DENY"/>
+            </Filters>
+        </Console>
+
+        <!-- CONSOLE APPENDER (stdout) -->
+        <Console name="stdout" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{dd-MM-yy HH:mm:ss} | %-5p | %-20c{1} | %m%n"/>
+        </Console>
+
+        <!-- ROLLING FILE APPENDER (rolling) -->
+        <RollingFile name="rolling" fileName="log4j.appender.rolling.log"
+                     filePattern="log4j.appender.rolling.log.%i">
+            <PatternLayout pattern="%d{dd-MM-yy HH:mm:ss} | %-5p | %-20c{1} | %m%n"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="1000 KB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="2"/>
+        </RollingFile>
+
+
+    </Appenders>
+
+    <Loggers>
+        <Logger name="adalid" level="INFO" additivity="true">
+            <AppenderRef ref="stdoutError"/>
+            <AppenderRef ref="stdoutWarn"/>
+            <AppenderRef ref="stdoutInfo"/>
+            <AppenderRef ref="stdoutDebug"/>
+            <AppenderRef ref="stdoutTrace"/>
+        </Logger>
+        
+        <Logger name="${package}" level="INFO" additivity="true">
+            <AppenderRef ref="stdoutError"/>
+            <AppenderRef ref="stdoutWarn"/>
+            <AppenderRef ref="stdoutInfo"/>
+            <AppenderRef ref="stdoutDebug"/>
+            <AppenderRef ref="stdoutTrace"/>
+        </Logger>
+
+        <Root level="ALL">
+            <AppenderRef ref="rolling"/>
+        </Root>
+    </Loggers>
+</Configuration>

@@ -15,6 +15,7 @@ package adalid.core;
 import adalid.core.exceptions.*;
 import adalid.core.expressions.*;
 import adalid.core.interfaces.*;
+import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -35,6 +36,10 @@ public class XS2 {
 
     public static boolean checkAccess() {
         return XS1.checkAccess();
+    }
+
+    public static InputStream getResourceAsStream(String name, ClassLoader classLoader) {
+        return classLoader == null ? null : classLoader.getResourceAsStream(name);
     }
 
     public static List<String> invalidURLs(String... specs) {

@@ -62,8 +62,13 @@ public @interface EntityCodeGen {
      * Kleenean. Seleccione TRUE para generar código código para importar; en caso contrario, seleccione FALSE. Alternativamente, omita el elemento o
      * seleccione UNSPECIFIED para utilizar el valor predeterminado del atributo. El valor predeterminado del atributo es FALSE.
      *
+     * Este elemento ha sido marcado como obsoleto y será eliminado en una versión posterior. A partir de la versión 7.0, cada entidad puede tener
+     * varias operaciones de importación, no solo de archivos CSV, también de archivos JSON; el código de importación se genera para las operaciones
+     * de clase que extiendan ProcessOperation e implementen CsvImportOperation o JsonImportOperation.
+     *
      * @return csv
      */
+    @Deprecated(since = "7.0", forRemoval = true)
     Kleenean csv() default Kleenean.UNSPECIFIED; // FALSE
 
     /**
@@ -122,13 +127,6 @@ public @interface EntityCodeGen {
      * @return state
      */
     Kleenean state() default Kleenean.UNSPECIFIED; // TRUE
-
-    /**
-     * importer especifica el nombre de la operación de importación de archivos CSV de la entidad. El valor predeterminado del atributo es "importar".
-     *
-     * @return importer
-     */
-    String importer() default "";
 
     /**
      * assistants especifica las clases de página de la entidad para las que se debe generar el asistente.

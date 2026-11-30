@@ -8,8 +8,19 @@
         <fileSet filtered="true" packaged="true">
             <directory>src/main/java</directory>
         </fileSet>
+        <!-- Filter everything in resources EXCEPT text files -->
         <fileSet filtered="true" packaged="false">
             <directory>src/main/resources</directory>
+            <excludes>
+                <exclude>**/*.txt</exclude>
+            </excludes>
+        </fileSet>
+        <!-- Do NOT filter text files (copies them as raw binary, saving the UTF-8 accents) -->
+        <fileSet filtered="false" packaged="false">
+            <directory>src/main/resources</directory>
+            <includes>
+                <include>**/*.txt</include>
+            </includes>
         </fileSet>
         <fileSet filtered="true" packaged="false">
             <directory/>

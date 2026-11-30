@@ -13,6 +13,7 @@
 package adalid.core.interfaces;
 
 import adalid.core.enums.*;
+import adalid.core.operations.*;
 import adalid.core.sql.*;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,26 @@ import java.util.Set;
  * @author Jorge Campins
  */
 public interface PersistentEntity extends DatabaseEntity {
+
+    /**
+     * @return the SELECT operation
+     */
+    SelectOperation getSelectOperation();
+
+    /**
+     * @return the INSERT operation
+     */
+    InsertOperation getInsertOperation();
+
+    /**
+     * @return the UPDATE operation
+     */
+    UpdateOperation getUpdateOperation();
+
+    /**
+     * @return the DELETE operation
+     */
+    DeleteOperation getDeleteOperation();
 
     /**
      * @return the base table class

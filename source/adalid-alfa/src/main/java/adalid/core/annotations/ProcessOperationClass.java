@@ -247,6 +247,15 @@ public @interface ProcessOperationClass {
     boolean builtIn() default false;
 
     /**
+     * repeatable especifica si el proceso puede ser ejecutado repetidamente sobre el mismo recurso o contexto. Especifique true para permitir su
+     * repetición (por ejemplo, en operaciones idempotentes, recálculos, propagaciones o pasos de rutinas de usuario ya completados); en caso
+     * contrario, especifique false. El valor predeterminado de este atributo es false.
+     *
+     * @return repeatable
+     */
+    boolean repeatable() default false;
+
+    /**
      * treeStructureModifier especifica si la operación modifica la propiedad padre de la entidad y, por lo tanto, su estructura de árbol.
      * <p>
      * Una estructura de árbol es una caracterización física de un objeto y sus componentes que por su configuración se asemeja o recuerda a un árbol,

@@ -12,11 +12,12 @@ import adalid.core.interfaces.*;
 import adalid.core.jee.JavaModule;
 import java.util.*;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ModuleBuilder extends adalid.util.Utility {
 
-    private static final Logger logger = Logger.getLogger(ModuleBuilder.class);
+    private static final Logger logger = LogManager.getLogger(ModuleBuilder.class);
 
     public final ModuleAssembler assembler = new ModuleAssembler();
 

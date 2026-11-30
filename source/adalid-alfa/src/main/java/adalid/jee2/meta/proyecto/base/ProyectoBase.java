@@ -50,15 +50,16 @@ import meta.proyecto.comun.ConfiguracionBasica;
 import meta.proyecto.comun.EntidadesBasicas;
 import meta.proyecto.comun.OperacionBasica;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public abstract class ProyectoBase extends Project implements DatabaseProject, SubjectProject, SpecialEntityPack {
 
-    private static final Logger logger = Logger.getLogger(ProyectoBase.class);
+    private static final Logger logger = LogManager.getLogger(ProyectoBase.class);
 
     private static final String BASE_NAME = ProyectoBase.class.getName();
 
@@ -161,7 +162,7 @@ public abstract class ProyectoBase extends Project implements DatabaseProject, S
     /**
      * URL del directorio third-party
      */
-    protected static final String URL_ZIP_THIRD_PARTY_DIR = "third.party.dir.zip.url";
+    protected static final String THIRD_PARTY_DIR_ZIP_URL = "third.party.dir.zip.url";
 
     /**
      * Ruta del directorio third-party en Linux
@@ -502,7 +503,6 @@ public abstract class ProyectoBase extends Project implements DatabaseProject, S
     @Override
     public void configureGenerator() {
         super.configureGenerator();
-//      putEnvironmentVariable(URL_ZIP_THIRD_PARTY_DIR, JEE2.THIRD_PARTY_DIR_ZIP); // commented on 04/02/2025
     }
 
     @Override
@@ -890,6 +890,18 @@ public abstract class ProyectoBase extends Project implements DatabaseProject, S
     }
 
     /**
+     * @param display display
+     * @return the page number
+     */
+    public String getPageNumber(Display display) {
+        if (display == null) {
+            return "?";
+        }
+        String key = display.getDisplayMode() + "_" + display.getDisplayFormat() + "_" + display.getName();
+        return getPageNumber(key);
+    }
+
+    /**
      * @param key key
      * @return the page number
      */
@@ -1051,10 +1063,9 @@ public abstract class ProyectoBase extends Project implements DatabaseProject, S
 
     /**
      * El método setRoleCodePrefix se utiliza para establecer el prefijo de código de rol del controlador de seguridad del proyecto. Esta propiedad
-     * solo se utiliza si el controlador de seguridad del proyecto es LDAP o CIAM. El prefijo de código de rol se antepone a los códigos de los roles
-     * definidos en la aplicación para determinar los correspondientes códigos en el directorio LDAP y/o en el gestor de CIAM. Dado que esta propiedad
-     * no tiene valor predeterminado, si no se establece su valor, el código de cada rol en el directorio LDAP y/o en el gestor de CIAM debe ser igual
-     * al código definido en la aplicación.
+     * solo se utiliza si el controlador de seguridad del proyecto es LDAP. El prefijo de código de rol se antepone a los códigos de los roles
+     * definidos en la aplicación para determinar los correspondientes códigos en el directorio LDAP. Dado que esta propiedad no tiene valor
+     * predeterminado, si no se establece su valor, el código de cada rol en el directorio LDAP debe ser igual al código definido en la aplicación.
      *
      * @param roleCodePrefix prefijo de código de rol del controlador de seguridad del proyecto.
      */

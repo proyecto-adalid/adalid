@@ -19,6 +19,9 @@ import meta.entidad.comun.auditoria.RastroInforme;
 import meta.entidad.comun.auditoria.RastroProceso;
 import meta.entidad.comun.auditoria.RastroProcesoNativo;
 import meta.entidad.comun.auditoria.TipoRastroAuditoria;
+import meta.entidad.comun.configuracion.basica.SubtipoGrafico;
+import meta.entidad.comun.configuracion.basica.TipoGrafico;
+import meta.entidad.comun.configuracion.basica.TipoInforme;
 import meta.paquete.base.PaqueteConsultaBase;
 
 /**
@@ -30,7 +33,6 @@ public class PaqueteConsultaAuditoria extends PaqueteConsultaBase {
     protected void settleAttributes() {
         super.settleAttributes();
         setAlias("RecursosAuditoria");
-//      setFragmentoCabezaBotonAgregarFavoritosEnabled(false);
         // <editor-fold defaultstate="collapsed" desc="localization of PaqueteConsultaAuditoria's attributes">
         setLocalizedLabel(ENGLISH, "Audit Trails Inquiry");
         setLocalizedLabel(SPANISH, "Consulta de Rastros de Auditoría");
@@ -52,6 +54,12 @@ public class PaqueteConsultaAuditoria extends PaqueteConsultaBase {
     protected RastroProceso RastroProceso;
 
     protected RastroProcesoNativo RastroProcesoNativo;
+
+    protected SubtipoGrafico SubtipoGrafico;
+
+    protected TipoGrafico TipoGrafico;
+
+    protected TipoInforme TipoInforme;
 
     protected TipoRastroAuditoria TipoRastroAuditoria;
 

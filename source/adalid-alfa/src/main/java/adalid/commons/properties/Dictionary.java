@@ -23,15 +23,16 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * @author Jorge Campins
  */
 public abstract class Dictionary {
 
-    static final Logger logger = Logger.getLogger(Dictionary.class);
+    static final Logger logger = LogManager.getLogger(Dictionary.class);
 
     static final String USER_DIR = System.getProperty("user.dir");
 
